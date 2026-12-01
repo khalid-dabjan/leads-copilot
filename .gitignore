@@ -1,9 +1,31 @@
+# Dependencies
 node_modules
+
+# Build output and caches
 dist
-.env
-.env.local
-*.log
-.DS_Store
+*.tsbuildinfo
+.vite
+.turbo
 coverage
+
+# Secrets and local env (keep .env.example committed)
+.env
+.env.*
+!.env.example
+*.pem
+
+# Claude Code: personal settings stay local; shared .claude/ config can be committed
+.claude/settings.local.json
+
+# Editors and OS
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+
+# Generated eval reports (keep the folder)
 evals/reports/*.md
 !evals/reports/.gitkeep
