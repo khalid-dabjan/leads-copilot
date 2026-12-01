@@ -44,6 +44,7 @@ docker compose up -d          # Postgres + pgvector on :5432
 pnpm db:migrate               # apply db/schema.sql (empty db) and db/migrations/*.sql once each
 pnpm db:load                  # upsert data/agency.json + data/listings.json into Postgres (idempotent)
 pnpm db:embed                 # embed listings with Voyage (missing, other model, or changed text only)
+pnpm mock-crm                 # messy mock CRM on MOCK_CRM_URL (:4010), in-memory state
 pnpm seed:generate            # regenerate data/*.json (deterministic)
 pnpm typecheck
 pnpm test

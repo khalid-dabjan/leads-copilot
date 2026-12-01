@@ -21,7 +21,7 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 ## M2. Inventory and CRM through MCP
 - [x] Load seed listings into Postgres, generate embeddings
 - [x] `mcp-inventory`: `search_listings`, `get_listing`, `list_communities` (plus `list_buildings`)
-- [ ] Mock CRM service with the messy seed data
+- [x] Mock CRM service with the messy seed data
 - [ ] CRM adapter: phone normalization, dedupe, status mapping
 - [ ] `mcp-crm`: `find_contact`, `upsert_lead`, `add_note`
 - [ ] Agent uses MCP tools instead of in-memory data
