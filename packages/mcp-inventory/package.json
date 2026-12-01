@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:load": "tsx scripts/load.ts"
+    "db:load": "tsx scripts/load.ts",
+    "db:embed": "tsx scripts/embed.ts"
   },
   "dependencies": {
     "@lead-copilot/shared": "workspace:*",

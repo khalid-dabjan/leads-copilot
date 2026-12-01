@@ -38,6 +38,9 @@ export const PRICES: Record<string, ModelPrice> = {
   "claude-opus-5-5": { input: 4, output: 20, cacheWrite5m: 5, cacheWrite1h: 8, cacheRead: 0.2 },
   "claude-sonnet-5": { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.2 },
   "claude-haiku-4-5": { input: 1, output: 5, cacheWrite5m: 1.25, cacheWrite1h: 2, cacheRead: 0.1 },
+  // Embeddings: input tokens only. Source: https://docs.voyageai.com/docs/pricing, checked 2026-12-01.
+  // List price; the first 200M tokens per account are free, which is not modelled here.
+  "voyage-4": { input: 0.06, output: 0, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0 },
 };
 
 export type CostResult = { costUsd: number; priceKnown: boolean };

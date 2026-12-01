@@ -5,6 +5,8 @@ import { fakeClient, type FakeReply } from "./testing/fake-client.js";
 import { TEST_RUN_ID, TEST_TODAY, emptyProfile, extraction, extractorOutput, inbound, testAgency, testConfig, testListing } from "./testing/fixtures.js";
 import { createInMemoryInventory } from "./tools/in-memory-inventory.js";
 import { decideAction, runTurn } from "./turn.js";
+import { createFakeEmbedder, createHangingEmbedder } from "./embeddings/fake.js";
+import { createLoggedEmbedder } from "./embeddings/logging.js";
 
 const inventory = createInMemoryInventory([
   testListing("lst_t01", 118_000, "2027-01-20", { reference: "TST-R-ABC-001", building: "Test Tower" }),
@@ -268,3 +270,59 @@ describe("decideAction", () => {
     expect(decideAction(extraction({ action: "close", confidence: 0.2 }), "buy followers")).toEqual({ action: "close", handoffReason: null });
   });
 });
+
+describe("runTurn: soft queries and embeddings", () => {
+  const listings = [
+    testListing("lst_e01", 118_000, null, { reference: "TST-R-ABC-101", building: "Sea Tower", description: "Apartment with a sea view and balcony." }),
+    testListing("lst_e02", 118_000, null, { reference: "TST-R-ABC-102", building: "Park Tower", description: "Apartment with a park view." }),
+    testListing("lst_e03", 118_000, null, { reference: "TST-R-ABC-103", building: "City Tower", description: "Apartment with a city view." }),
+  ];
+  const softReply = extractorOutput({ ...recommendReplyFields(), softQuery: "sea view" });
+  const seaDraft: DraftResult = {
+    reply: "TST-R-ABC-101 in Sea Tower is a 2-bedroom apartment at AED 118,000 per year.",
+    replyLanguage: "en",
+    citedListingIds: ["lst_e01"],
+    proposedViewingSlots: [],
+  };
+
+  async function withEmbeddings(embedder: ReturnType<typeof createLoggedEmbedder>, replies: FakeReply[]) {
+    const fake = createFakeEmbedder();
+    const docs = await fake.embed(listings.map((l) => l.description), "document");
+    const embeddings = new Map(listings.map((l, i) => [l.id, { model: fake.model, vector: docs.vectors[i] ?? [] }]));
+    const client = fakeClient(replies);
+    const deps = { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings, { embeddings }), embedder, newId: () => TEST_RUN_ID };
+    return runTurn(deps, input("2 bed in Test Community up to 120k, sea view please"));
+  }
+
+  it("embeds the soft query, logs it, and ranks semantically", async () => {
+    const out = await withEmbeddings(createLoggedEmbedder(createFakeEmbedder()), [json(softReply), json(seaDraft)]);
+    expect(out.search).toEqual({ ranking: "semantic", rankingNote: null });
+    expect(out.turn.listingsConsidered[0]).toBe("lst_e01");
+    expect(out.runs.map((r) => [r.step, r.outcome])).toEqual([
+      ["extract", "ok"],
+      ["embed", "ok"],
+      ["draft", "ok"],
+    ]);
+    expect(out.runs[1]).toMatchObject({ runId: TEST_RUN_ID, promptVersion: "query.v1", meta: { inputType: "query" } });
+  });
+
+  it("falls back to the default ranking when the embedder hangs, and logs the timeout", async () => {
+    const hanging = createLoggedEmbedder(createHangingEmbedder(), { timeoutMs: 20 });
+    const draftAny: DraftResult = { ...seaDraft, reply: "TST-R-ABC-101 in Sea Tower is a 2-bedroom at AED 118,000 per year." };
+    const out = await withEmbeddings(hanging, [json(softReply), json(draftAny)]);
+    expect(out.search).toEqual({ ranking: "default", rankingNote: null });
+    expect(out.turn.action).toBe("recommend");
+    expect(out.turn.listingsConsidered).toEqual(["lst_e01", "lst_e02", "lst_e03"]);
+    const embedLog = out.runs.find((r) => r.step === "embed");
+    expect(embedLog).toMatchObject({ outcome: "error", meta: { error: "embedding timed out after 20 ms" } });
+  });
+
+  it("does not embed anything without a soft query", async () => {
+    const out = await withEmbeddings(createLoggedEmbedder(createFakeEmbedder()), [json(extractorOutput(recommendReplyFields())), json(seaDraft)]);
+    expect(out.runs.some((r) => r.step === "embed")).toBe(false);
+  });
+});
+
+function recommendReplyFields() {
+  return { action: "recommend" as const, intent: "rent" as const, communities: ["Test Community"], bedroomsMin: 2, bedroomsMax: 2, budgetMaxAed: 120_000 };
+}

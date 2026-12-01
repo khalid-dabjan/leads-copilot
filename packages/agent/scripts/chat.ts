@@ -29,6 +29,7 @@ import {
   createLoggedClient,
   createMessagesClient,
   loadLlmConfig,
+  openEmbedder,
   openInventory,
   runTurn,
   type LlmConfig,
@@ -74,7 +75,8 @@ try {
   process.exit(1);
 }
 const tools = inventory.tools;
-const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools };
+const soft = openEmbedder();
+const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools, ...(soft.embedder ? { embedder: soft.embedder } : {}) };
 const byId = new Map(listings.map((l) => [l.id, l]));
 
 // ---------- session ----------
@@ -136,7 +138,7 @@ function listingLine(id: string): string {
   return `${l.id}  ${l.reference}  ${l.community}, ${l.building}  ${beds} ${l.propertyType}  ${aed(l.priceAed)}  ${when}${l.petsAllowed ? "  pets ok" : ""}${l.nearMetro ? "  metro" : ""}`;
 }
 
-function printTurn({ turn, runs, extraction }: TurnOutput, today: string): void {
+function printTurn({ turn, runs, extraction, search }: TurnOutput, today: string): void {
   console.log(`\n${bold(`--- turn ${session.turns} ---`)}  ${dim(`run ${turn.runId.slice(0, 8)}  today ${today}${session.today ? " (fixed)" : ""}`)}`);
   console.log(`${bold("profile")}   ${profileLine(turn.profile)}`);
 
@@ -147,6 +149,7 @@ function printTurn({ turn, runs, extraction }: TurnOutput, today: string): void 
   console.log(`${bold("action")}    ${actionColor(turn.action + reason)}${conf}${overridden}`);
   if (extraction && extraction.missingFields.length > 0) console.log(`${bold("missing")}   ${extraction.missingFields.join(", ")}`);
 
+  if (search) console.log(`${bold("search")}    ${search.ranking} ranking${search.rankingNote ? yellow(`  (${search.rankingNote})`) : ""}`);
   const cited = new Set(turn.draft?.citedListingIds ?? []);
   if (turn.listingsConsidered.length > 0) {
     console.log(bold("listings"));
@@ -248,7 +251,7 @@ async function handle(line: string): Promise<boolean> {
   return true;
 }
 
-console.log(bold(`Lead Copilot chat`) + dim(`  ${agency.name}  provider=${config.provider}  fast=${config.models.fast}  smart=${config.models.smart}  inventory=${inventory.kind}`));
+console.log(bold(`Lead Copilot chat`) + dim(`  ${agency.name}  provider=${config.provider}  fast=${config.models.fast}  smart=${config.models.smart}  inventory=${inventory.kind}  soft ranking ${soft.status}`));
 console.log(dim("You are the lead. Type a message, or /cases, /case <id>, /profile, /reset, /quit.\n"));
 
 const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });

@@ -19,6 +19,7 @@ import { draft } from "./draft.js";
 import { extract } from "./extract.js";
 import { detectHandoffTrigger, validateDraft } from "./guardrails/index.js";
 import { formatQuarter } from "./prompts/format.js";
+import { EmbedCallError, QUERY_TEXT_VERSION, type LoggedEmbedder } from "./embeddings/index.js";
 import type { LlmConfig, LoggedClient } from "./llm/index.js";
 import type { InventoryTools } from "./tools/tools.js";
 
@@ -33,6 +34,8 @@ export type TurnDeps = {
   llm: LoggedClient;
   config: LlmConfig;
   tools: InventoryTools;
+  /** Embeds soft queries for semantic ranking. Without it, results use the default ranking. */
+  embedder?: LoggedEmbedder;
   /** Injected for deterministic tests. Defaults to crypto.randomUUID. */
   newId?: () => string;
 };
@@ -71,6 +74,23 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
 
   const [communities, knownBuildings] = await Promise.all([tools.listCommunities(), tools.listBuildings()]);
 
+  /** Embed a soft query; on failure or timeout, log it and fall back to the default ranking (D19). */
+  const embedQuery = async (text: string): Promise<QueryEmbedding | null> => {
+    if (!deps.embedder) return null;
+    try {
+      const { vectors, log } = await deps.embedder.embed([text], "query", { ...ids, promptVersion: QUERY_TEXT_VERSION });
+      runs.push(log);
+      const vector = vectors[0];
+      return vector ? { model: deps.embedder.model, vector } : null;
+    } catch (err) {
+      if (err instanceof EmbedCallError) {
+        runs.push(err.log);
+        return null;
+      }
+      throw err;
+    }
+  };
+
   // 1. Extract.
   const extracted = await extract(llm, config, { ...ids, today: input.today, communities, profile: input.profile, messages: input.messages });
   runs.push(...extracted.logs);
@@ -90,7 +110,7 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
   // 3. Listings and notes for the drafter.
   const { listings, notes, search } =
     action === "recommend" || action === "propose_viewing"
-      ? await gatherListings(tools, action, profile, extraction, null)
+      ? await gatherListings(tools, action, profile, extraction, embedQuery)
       : { listings: [], notes: [], search: null };
   const listingsConsidered = listings.map((l) => l.id);
 
@@ -165,7 +185,7 @@ async function gatherListings(
   action: "recommend" | "propose_viewing",
   profile: LeadProfile,
   extraction: ExtractionResult,
-  queryEmbedding: QueryEmbedding | null,
+  embedQuery: (text: string) => Promise<QueryEmbedding | null>,
 ): Promise<{ listings: ListingCard[]; notes: string[]; search: SearchInfo | null }> {
   const notes: string[] = [];
   let info: SearchInfo | null = null;
@@ -187,6 +207,7 @@ async function gatherListings(
   const wantAlternatives = !(action === "propose_viewing" && enquiredActive);
   if (wantAlternatives && extraction.search && hasConstraint(extraction.search)) {
     const search = extraction.search;
+    const queryEmbedding = search.softQuery ? await embedQuery(search.softQuery) : null;
     let result = await tools.searchListings({ search, queryEmbedding });
     // Ready vs off-plan is a preference, not a D4 hard constraint. When it empties the result, offer
     // the other kind as clearly labelled alternatives instead of nothing (D18).

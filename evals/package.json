@@ -6,7 +6,8 @@
   "scripts": {
     "eval": "tsx src/run.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:retrieval": "tsx src/retrieval.ts"
   },
   "dependencies": {
     "@lead-copilot/agent": "workspace:*",

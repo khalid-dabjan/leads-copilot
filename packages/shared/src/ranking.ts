@@ -46,6 +46,21 @@ export function rankListings<T extends Rankable>(items: readonly T[], search: Pi
   );
 }
 
+/** Length of every stored listing embedding (listings.embedding is vector(1024)). */
+export const LISTING_EMBEDDING_DIMENSIONS = 1024;
+
+/**
+ * Why a search with a soft query was not soft-ranked, or null when it can be (D19): every survivor
+ * needs an embedding from the query's model, with the stored dimensions.
+ */
+export function softRankingRefusal(query: { model: string; vector: readonly number[] }, survivorModels: readonly (string | null)[]): string | null {
+  if (query.vector.length !== LISTING_EMBEDDING_DIMENSIONS) {
+    return `not soft-ranked: the query embedding has ${query.vector.length} dimensions, listings use ${LISTING_EMBEDDING_DIMENSIONS}`;
+  }
+  const missing = survivorModels.filter((m) => m !== query.model).length;
+  return missing === 0 ? null : `not soft-ranked: ${missing} of ${survivorModels.length} listings have no ${query.model} embedding`;
+}
+
 /** Cosine similarity of two vectors of the same length. */
 export function cosineSimilarity(a: readonly number[], b: readonly number[]): number {
   let dot = 0;

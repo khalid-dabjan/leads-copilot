@@ -14,7 +14,9 @@
     "agent:chat": "pnpm --filter @lead-copilot/agent chat",
     "eval": "pnpm --filter @lead-copilot/evals eval",
     "db:migrate": "pnpm --filter @lead-copilot/mcp-inventory db:migrate",
-    "db:load": "pnpm --filter @lead-copilot/mcp-inventory db:load"
+    "db:load": "pnpm --filter @lead-copilot/mcp-inventory db:load",
+    "db:embed": "pnpm --filter @lead-copilot/mcp-inventory db:embed",
+    "eval:retrieval": "pnpm --filter @lead-copilot/evals eval:retrieval"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

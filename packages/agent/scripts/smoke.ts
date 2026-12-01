@@ -16,6 +16,7 @@ import {
   loadLlmConfig,
   type LlmConfig,
 } from "../src/llm/index.js";
+import { openEmbedder } from "../src/embeddings/index.js";
 
 const envPath = fileURLToPath(new URL("../../../.env", import.meta.url));
 if (existsSync(envPath)) process.loadEnvFile(envPath);
@@ -64,6 +65,20 @@ for (const model of models) {
     console.log(`     Hint: ${hint(message)}`);
   }
 }
+// Embeddings (D19): one tiny query embedding through the configured provider.
+const { embedder, status } = openEmbedder();
+if (!embedder) {
+  console.log(`SKIP embeddings  ${status}`);
+} else {
+  try {
+    const { vectors, log } = await embedder.embed(["it works"], "query", { runId: crypto.randomUUID(), conversationId: null, promptVersion: "smoke" });
+    console.log(`OK   ${embedder.model}  ${log.latencyMs}ms  in=${log.inputTokens}  dims=${vectors[0]?.length ?? 0}`);
+  } catch (err) {
+    failed = true;
+    console.log(`FAIL ${embedder.model} (embeddings)\n     ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 process.exit(failed ? 1 : 0);
 
 function hint(message: string): string {

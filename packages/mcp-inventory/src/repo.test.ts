@@ -1,9 +1,10 @@
-import { createInMemoryInventory } from "@lead-copilot/agent";
+import { createFakeEmbedder, createInMemoryInventory, listingEmbeddingHash, listingEmbeddingText } from "@lead-copilot/agent";
 import { ListingSearch, type Listing } from "@lead-copilot/shared";
-import { afterAll, describe, expect, inject, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { z } from "zod";
 import { seedListings } from "../test/seed-data.js";
 import { connectDb } from "./db.js";
+import { staleEmbeddings, storeEmbeddings } from "./embeddings-store.js";
 import { createPgInventory } from "./repo.js";
 
 const url = inject("testDatabaseUrl");
@@ -57,6 +58,68 @@ describe.skipIf(!url)("Postgres inventory", () => {
     }
     // Make sure the parity test is not mostly comparing empty lists (this seed gives 90 of 200).
     expect(nonEmpty).toBeGreaterThanOrEqual(75);
+  });
+});
+
+describe.skipIf(!url)("Postgres soft ranking", () => {
+  const sql = connectDb(url ?? "postgres://unused", { max: 4 });
+  const pg = createPgInventory(sql);
+  const fake = createFakeEmbedder();
+  let memory: ReturnType<typeof createInMemoryInventory>;
+  afterAll(() => sql.end());
+
+  beforeAll(async () => {
+    const texts = seedListings.map(listingEmbeddingText);
+    const { vectors } = await fake.embed(texts, "document");
+    await storeEmbeddings(
+      sql,
+      seedListings.map((l, i) => ({ id: l.id, model: fake.model, inputHash: listingEmbeddingHash(l), vector: vectors[i] ?? [] })),
+    );
+    // pgvector stores float4: give the in-memory side the same rounded vectors.
+    memory = createInMemoryInventory(seedListings, {
+      embeddings: new Map(seedListings.map((l, i) => [l.id, { model: fake.model, vector: (vectors[i] ?? []).map(Math.fround) }])),
+    });
+  });
+
+  const query = async (text: string) => ({ model: fake.model, vector: (await fake.embed([text], "query")).vectors[0] ?? [] });
+
+  it("reports nothing stale once every listing has a current embedding", async () => {
+    const hashes = new Map(seedListings.map((l) => [l.id, listingEmbeddingHash(l)]));
+    expect(await staleEmbeddings(sql, fake.model, hashes)).toEqual([]);
+    expect((await staleEmbeddings(sql, "voyage-4", hashes)).length).toBe(seedListings.length);
+    const changed = new Map(hashes).set("lst_0001", "different");
+    expect(await staleEmbeddings(sql, fake.model, changed)).toEqual(["lst_0001"]);
+  });
+
+  it("ranks soft queries exactly like the in-memory inventory", async () => {
+    const cases: z.input<typeof ListingSearch>[] = [
+      { purpose: "rent", communities: ["Dubai Marina", "Palm Jumeirah"], softQuery: "sea view", limit: 10 },
+      { purpose: "rent", communities: ["Dubai Hills Estate", "Arabian Ranches"], softQuery: "golf course view", priceMaxAed: 400_000, limit: 10 },
+      { purpose: "rent", bedroomsMin: 1, bedroomsMax: 1, softQuery: "walking distance to the metro", moveInDate: "2027-02-01", limit: 10 },
+      { purpose: "sale", propertyTypes: ["villa"], softQuery: "private pool", limit: 10 },
+    ];
+    for (const c of cases) {
+      const search = ListingSearch.parse(c);
+      const q = await query(search.softQuery ?? "");
+      const [a, b] = await Promise.all([pg.searchListings({ search, queryEmbedding: q }), memory.searchListings({ search, queryEmbedding: q })]);
+      expect(a.ranking, JSON.stringify(c)).toBe("semantic");
+      expect(a.listings.map((l) => l.id), JSON.stringify(c)).toEqual(b.listings.map((l) => l.id));
+    }
+  });
+
+  it("refuses to soft-rank when the query model differs from the stored model", async () => {
+    const search = ListingSearch.parse({ purpose: "rent", communities: ["Dubai Marina"], softQuery: "sea view" });
+    const q = { ...(await query("sea view")), model: "voyage-4" };
+    const r = await pg.searchListings({ search, queryEmbedding: q });
+    expect(r.ranking).toBe("default");
+    expect(r.rankingNote).toMatch(/^not soft-ranked: \d+ of \d+ listings have no voyage-4 embedding$/);
+    expect(r.listings).toEqual((await pg.searchListings({ search, queryEmbedding: null })).listings);
+  });
+
+  it("refuses a query vector with the wrong dimensions instead of failing in SQL", async () => {
+    const search = ListingSearch.parse({ purpose: "rent", communities: ["Dubai Marina"], softQuery: "sea view" });
+    const r = await pg.searchListings({ search, queryEmbedding: { model: fake.model, vector: [1, 2, 3] } });
+    expect(r).toMatchObject({ ranking: "default", rankingNote: "not soft-ranked: the query embedding has 3 dimensions, listings use 1024" });
   });
 });
 

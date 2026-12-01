@@ -17,3 +17,4 @@ export { openInventory, INVENTORY_KINDS, type InventoryKind, type OpenedInventor
 export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
 export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";
 export * from "./llm/index.js";
+export * from "./embeddings/index.js";

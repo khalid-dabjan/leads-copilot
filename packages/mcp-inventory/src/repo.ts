@@ -1,4 +1,13 @@
-import { Listing, ListingCard, SearchListingsInput, rankListings, type InventorySearchResult, type ListingSearch } from "@lead-copilot/shared";
+import {
+  LISTING_EMBEDDING_DIMENSIONS,
+  Listing,
+  ListingCard,
+  SearchListingsInput,
+  rankListings,
+  softRankingRefusal,
+  type InventorySearchResult,
+  type ListingSearch,
+} from "@lead-copilot/shared";
 import type { Db } from "./db.js";
 
 /** What the MCP server exposes. Structurally the same as the agent's InventoryTools. */
@@ -26,14 +35,27 @@ export function createPgInventory(sql: Db): InventoryBackend {
 
   return {
     async searchListings(input) {
-      const { search } = SearchListingsInput.parse(input);
-      const rows = await sql`SELECT ${columns} FROM listings WHERE ${hardFilters(sql, search)}`;
+      const { search, queryEmbedding } = SearchListingsInput.parse(input);
+      const soft = search.softQuery !== null && queryEmbedding !== null;
+      const dimsOk = queryEmbedding?.vector.length === LISTING_EMBEDDING_DIMENSIONS;
+      // Similarity only for survivors of the hard filters (D4), and only when the vector fits the column.
+      const similarity = soft && dimsOk ? sql`CASE WHEN embedding IS NULL THEN NULL ELSE 1 - (embedding <=> ${toVectorLiteral(queryEmbedding.vector)}::vector) END` : sql`NULL::float8`;
+      const rows = await sql<Record<string, unknown>[]>`
+        SELECT ${columns}, embedding_model AS "embeddingModel", ${similarity} AS similarity
+        FROM listings WHERE ${hardFilters(sql, search)}`;
       const survivors = rows.map((r) => Listing.parse(r));
-      const ranked = rankListings(survivors, search);
+
+      let scores: Map<string, number> | undefined;
+      let rankingNote: string | null = null;
+      if (soft && survivors.length > 0) {
+        rankingNote = softRankingRefusal(queryEmbedding, rows.map((r) => (typeof r["embeddingModel"] === "string" ? r["embeddingModel"] : null)));
+        if (rankingNote === null) scores = new Map(rows.map((r) => [String(r["id"]), Number(r["similarity"])]));
+      }
+      const ranked = rankListings(survivors, search, scores);
       return {
         listings: ranked.slice(0, search.limit).map((l) => ListingCard.parse(l)),
-        ranking: "default",
-        rankingNote: null,
+        ranking: scores ? "semantic" : "default",
+        rankingNote,
       };
     },
 
@@ -73,3 +95,8 @@ export function hardFilters(sql: Db, s: ListingSearch) {
   return parts.reduce((acc, p) => sql`${acc} AND ${p}`);
 }
 
+
+/** pgvector text form: "[0.1,0.2,...]". */
+export function toVectorLiteral(v: readonly number[]): string {
+  return `[${v.join(",")}]`;
+}

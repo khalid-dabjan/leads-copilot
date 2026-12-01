@@ -4,6 +4,7 @@ import {
   SearchListingsInput,
   cosineSimilarity,
   rankListings,
+  softRankingRefusal,
   type InventorySearchResult,
   type Listing,
   type QueryEmbedding,
@@ -62,10 +63,8 @@ export function similarityFor(
 ): { scores: Map<string, number> | null; note: string | null } {
   if (search.softQuery === null || query === null) return { scores: null, note: null };
   if (survivors.length === 0) return { scores: null, note: null };
-  const mismatched = survivors.filter((l) => embeddings?.get(l.id)?.model !== query.model);
-  if (mismatched.length > 0) {
-    return { scores: null, note: `not soft-ranked: ${mismatched.length} of ${survivors.length} listings have no ${query.model} embedding` };
-  }
+  const refusal = softRankingRefusal(query, survivors.map((l) => embeddings?.get(l.id)?.model ?? null));
+  if (refusal) return { scores: null, note: refusal };
   return { scores: new Map(survivors.map((l) => [l.id, cosineSimilarity(query.vector, embeddings?.get(l.id)?.vector ?? [])])), note: null };
 }
 

@@ -18,6 +18,7 @@ export type ReportMeta = {
   today: string;
   provider: string;
   inventory: string;
+  softRanking: string;
   models: { fast: string; smart: string };
   promptVersions: string[];
   gitRef: string;
@@ -57,7 +58,7 @@ export function renderReport(results: CaseResult[], meta: ReportMeta): string {
   const out: string[] = [];
 
   out.push("# Eval report", "");
-  out.push(`Run ${meta.startedAt} on ${meta.gitRef}. Provider ${meta.provider}, inventory ${meta.inventory} (fast ${meta.models.fast}, smart ${meta.models.smart}). Prompts ${meta.promptVersions.join(", ")}. Today fixed to ${meta.today}.`);
+  out.push(`Run ${meta.startedAt} on ${meta.gitRef}. Provider ${meta.provider}, inventory ${meta.inventory}, soft ranking ${meta.softRanking} (fast ${meta.models.fast}, smart ${meta.models.smart}). Prompts ${meta.promptVersions.join(", ")}. Today fixed to ${meta.today}.`);
   if (meta.filter) out.push("", `Filtered to cases matching "${meta.filter}".`);
   out.push("", "Deterministic checks only. Model-judged criteria are listed as not judged yet.", "");
 

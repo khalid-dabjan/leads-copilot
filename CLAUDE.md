@@ -43,13 +43,15 @@ pnpm install
 docker compose up -d          # Postgres + pgvector on :5432
 pnpm db:migrate               # apply db/schema.sql (empty db) and db/migrations/*.sql once each
 pnpm db:load                  # upsert data/agency.json + data/listings.json into Postgres (idempotent)
+pnpm db:embed                 # embed listings with Voyage (missing, other model, or changed text only)
 pnpm seed:generate            # regenerate data/*.json (deterministic)
 pnpm typecheck
 pnpm test
-pnpm smoke                   # one tiny call per model tier through the provider in .env
+pnpm smoke                   # one tiny call per model tier, plus one embedding, through the providers in .env
 pnpm smoke --provider bedrock
 pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case (--inventory memory skips Postgres)
 pnpm eval                    # run evals/cases/*.json, deterministic checks, writes evals/reports/latest.md
+pnpm eval:retrieval          # soft-query retrieval with vs without embeddings (--embedder fake: no network)
 ```
 
 Add new scripts to the root `package.json` and list them here.
@@ -58,7 +60,7 @@ Add new scripts to the root `package.json` and list them here.
 
 - Types come from `packages/shared`. Never redefine a schema locally. Change the schema there first.
 - The agent package must stay pure: inputs in, `AgentTurn` + `RunLog` out. All side effects go through tools or the caller.
-- All model access goes through `packages/agent/src/llm/`: `loadLlmConfig()` and `createMessagesClient()`. Never import `@anthropic-ai/sdk` or `@anthropic-ai/bedrock-sdk` anywhere else, and never hard-code a model ID: ask for a tier (`"fast"` or `"smart"`) with `modelFor(config, tier)`.
+- All model access goes through `packages/agent/src/llm/` (`loadLlmConfig()`, `createMessagesClient()`) or, for embeddings, `packages/agent/src/embeddings/` (`loadEmbeddingConfig()`, `createEmbedder()`, `createLoggedEmbedder()`). Never import `@anthropic-ai/sdk` or `@anthropic-ai/bedrock-sdk` anywhere else, never call an embeddings API directly, and never hard-code a model ID: ask for a tier (`"fast"` or `"smart"`) with `modelFor(config, tier)`.
 - Every model call produces a `RunLog` (packages/shared): tokens, cost, latency, model, step, prompt version, outcome. The logging wrapper belongs in `packages/agent/src/llm/`, on top of `MessagesClient`. The agent only returns `RunLog[]`; it never writes them anywhere. The caller persists them: the CLI prints them in M1, the API writes them to the `agent_runs` table from M2/M3.
 - Prices per model live in one table in `packages/agent/src/llm/pricing.ts` (USD per million input and output tokens, plus cache reads/writes). Take them from the official pricing page and record the date checked. If a model's price is unknown, log cost as 0 and flag it; never guess.
 - Structured outputs: validate every model response with the zod schemas from `packages/shared`, and treat a parse failure like any other error (one retry, then handoff). Check the installed SDK types for the exact request parameter instead of assuming one.

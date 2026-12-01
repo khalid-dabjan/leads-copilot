@@ -7,3 +7,5 @@ export { createPgInventory, hardFilters, type InventoryBackend } from "./repo.js
 export { connectDb, type Db } from "./db.js";
 export { migrate } from "./migrate.js";
 export { loadSeed } from "./seed.js";
+export { staleEmbeddings, storeEmbeddings, type StoredEmbedding } from "./embeddings-store.js";
+export { insertRunLogs } from "./runs.js";

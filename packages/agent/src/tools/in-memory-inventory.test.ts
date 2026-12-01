@@ -177,7 +177,7 @@ describe("ranking", () => {
 
 describe("soft ranking with embeddings", () => {
   const listings = [mk("t_101", 100_000, null), mk("t_102", 100_000, null), mk("t_103", 100_000, null)];
-  const vec = (x: number, y: number) => [x, y];
+  const vec = (x: number, y: number) => [x, y, ...new Array<number>(1022).fill(0)];
   const embeddings = new Map([
     ["t_101", { model: "m1", vector: vec(1, 0) }],
     ["t_102", { model: "m1", vector: vec(0, 1) }],
@@ -202,6 +202,11 @@ describe("soft ranking with embeddings", () => {
     const partial = new Map([...embeddings].filter(([id]) => id !== "t_103"));
     const r = await createInMemoryInventory(listings, { embeddings: partial }).searchListings({ search, queryEmbedding: { model: "m1", vector: vec(0, 1) } });
     expect(r.ranking).toBe("default");
+  });
+
+  it("refuses a query embedding with the wrong dimensions", async () => {
+    const r = await createInMemoryInventory(listings, { embeddings }).searchListings({ search, queryEmbedding: { model: "m1", vector: [0, 1] } });
+    expect(r).toMatchObject({ ranking: "default", rankingNote: "not soft-ranked: the query embedding has 2 dimensions, listings use 1024" });
   });
 
   it("ignores a query embedding when the search has no soft query", async () => {

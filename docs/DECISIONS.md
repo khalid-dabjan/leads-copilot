@@ -77,6 +77,13 @@ The listing search is no longer written by the model. Code builds it from the me
 - **One ranking.** `rankListings` lives in `packages/shared` and is used by both inventories: SQL applies the hard filters and returns every survivor (a few hundred at most), then the shared function orders them. A parity test runs 200 random searches against both and requires identical results.
 - **Similarity in buckets.** With a soft query, the order is price band, then similarity bucket, then move-in date, then price, then id. Scores within `SIMILARITY_BUCKET = 0.05` of the top survivor's score count as equal, the same way price bands work (D16), so a marginally better match does not beat a unit that is free on the lead's move-in date. A clearly better match still wins.
 
+## D19. Embeddings: Voyage voyage-4, behind a provider interface, never on the critical path
+Resolves the embedding open question. Bedrock is blocked for our account (D10) and the Anthropic API has no embeddings endpoint, so listings and soft queries are embedded with Voyage `voyage-4` at 1024 dimensions (matches `vector(1024)`), `input_type` "document" for listings and "query" for soft queries.
+- **Interface.** `packages/agent/src/embeddings/` mirrors `src/llm/`: `EMBEDDING_PROVIDER=voyage`, `VOYAGE_API_KEY`, `EMBEDDING_MODEL`, optional `VOYAGE_BASE_URL`; plain `fetch`, no SDK. `bedrock` is a named slot that is not implemented. A deterministic hashed bag-of-words embedder serves tests.
+- **Model tracking.** `listings.embedding_model` and `embedding_input_hash` (migration 002). Soft ranking is refused, with a `rankingNote`, unless every survivor was embedded by the query's model with 1024 dimensions. `pnpm db:embed` re-embeds missing, other-model or changed-text listings.
+- **Never blocking.** Embeddings only rank survivors of the SQL hard filters (D4). Every call times out after 3 s (`EMBED_TIMEOUT_MS`); on a timeout or error the turn logs a failed `embed` RunLog and searches with the default ranking.
+- **Cost.** `voyage-4` is in the one price table at $0.06 per million input tokens (list price, checked 2026-12-01; the free tier is not modelled). A query is a few tokens; embedding all 200 listings is about 30k tokens.
+- **Measured** with `pnpm eval:retrieval`: 12 soft queries in English, Arabic and Arabizi, hit@3 and precision@3 with and without embeddings.
+
 ## Open questions
-- Embedding model: Cohere multilingual vs Titan Text Embeddings v2 on Bedrock. Decide with a quick retrieval eval on Arabic and Arabizi soft queries in M2. Both support 1024 dimensions.
 - Arabizi replies: answer in Arabic script or in Arabizi? Default to English plus Arabic script for now, revisit after talking to agents.

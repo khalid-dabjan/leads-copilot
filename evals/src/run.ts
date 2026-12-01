@@ -19,6 +19,7 @@ import {
   createLoggedClient,
   createMessagesClient,
   loadLlmConfig,
+  openEmbedder,
   openInventory,
   runTurn,
   type LlmConfig,
@@ -74,7 +75,8 @@ try {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);
 }
-const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools: opened.tools };
+const soft = openEmbedder();
+const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools: opened.tools, ...(soft.embedder ? { embedder: soft.embedder } : {}) };
 
 async function runCase(c: EvalCase): Promise<CaseResult> {
   const messages = c.conversation.map((m, i) => ({ ...m, at: `${EVAL_TODAY}T09:${String(i).padStart(2, "0")}:00Z` }));
@@ -110,7 +112,7 @@ function gitRef(): string {
 }
 
 const startedAt = new Date().toISOString();
-console.log(`Running ${cases.length} case(s) from ${caseFiles.join(", ")}, ${CONCURRENCY} at a time, provider=${config.provider}, inventory=${opened.kind}`);
+console.log(`Running ${cases.length} case(s) from ${caseFiles.join(", ")}, ${CONCURRENCY} at a time, provider=${config.provider}, inventory=${opened.kind}, soft ranking ${soft.status}`);
 let done = 0;
 const results = await mapLimit(cases, CONCURRENCY, async (c) => {
   const r = await runCase(c);
@@ -125,6 +127,7 @@ const meta = {
   today: EVAL_TODAY,
   provider: config.provider,
   inventory: opened.kind,
+  softRanking: soft.status,
   models: config.models,
   promptVersions: [EXTRACT_PROMPT_VERSION, DRAFT_PROMPT_VERSION],
   gitRef: gitRef(),

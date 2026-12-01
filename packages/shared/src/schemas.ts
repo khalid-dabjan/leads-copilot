@@ -323,6 +323,32 @@ export const EvalCase = z
   .strict();
 export type EvalCase = z.infer<typeof EvalCase>;
 
+/**
+ * One soft-query retrieval case (evals/retrieval/cases.json). Hard filters narrow the inventory;
+ * `relevant` is a predicate over listing fields, so the relevant ids follow the seed data.
+ * Every condition given must hold (AND); list conditions match any of their values.
+ */
+export const RetrievalCase = z
+  .object({
+    id: z.string(),
+    language: z.enum(["en", "ar", "arabizi"]),
+    query: z.string(),
+    search: ListingSearch.omit({ softQuery: true, limit: true }).partial().extend({ purpose: Purpose }),
+    relevant: z
+      .object({
+        view: z.array(z.string()),
+        amenitiesAll: z.array(z.string()),
+        amenitiesAny: z.array(z.string()),
+        nearMetro: z.boolean(),
+        petsAllowed: z.boolean(),
+        furnished: z.boolean(),
+      })
+      .partial()
+      .strict(),
+  })
+  .strict();
+export type RetrievalCase = z.infer<typeof RetrievalCase>;
+
 // ---------- Observability ----------
 
 export const RunStep = z.enum(["extract", "draft", "judge", "embed"]);
