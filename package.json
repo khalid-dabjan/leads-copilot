@@ -11,7 +11,8 @@
     "test": "pnpm -r --if-present test",
     "seed:generate": "tsx scripts/generate-seed.ts",
     "smoke": "pnpm --filter @lead-copilot/agent smoke",
-    "agent:chat": "pnpm --filter @lead-copilot/agent chat"
+    "agent:chat": "pnpm --filter @lead-copilot/agent chat",
+    "eval": "pnpm --filter @lead-copilot/evals eval"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

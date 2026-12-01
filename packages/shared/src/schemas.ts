@@ -259,15 +259,52 @@ export type ChatMessage = z.infer<typeof ChatMessage>;
 
 // ---------- Evals ----------
 
-/** One case in evals/cases/*.json (see evals/README.md). `expect` is typed loosely until the M4 runner. */
-export const EvalCase = z.object({
-  id: z.string(),
-  category: z.string(),
-  description: z.string(),
-  lead: z.object({ phone: z.string(), name: z.string().nullable() }),
-  conversation: z.array(z.object({ direction: z.enum(["inbound", "outbound"]), body: z.string() })),
-  expect: z.record(z.string(), z.unknown()),
-});
+/** Constraints on the listings a reply cites (evals/README.md). Field constraints apply to every cited listing. */
+export const EvalCitedListings = z
+  .object({
+    min: z.number().int().min(0),
+    max: z.number().int().min(0),
+    mustInclude: z.array(z.string()),
+    mustExclude: z.array(z.string()),
+    purpose: Purpose,
+    communities: z.array(z.string()),
+    bedroomsMin: z.number().int().min(0),
+    bedroomsMax: z.number().int().min(0),
+    priceMaxAed: z.number().int(),
+    completionStatus: CompletionStatus,
+    petsAllowed: z.boolean(),
+    nearMetro: z.boolean(),
+    availableBy: z.string(),
+  })
+  .partial()
+  .strict();
+export type EvalCitedListings = z.infer<typeof EvalCitedListings>;
+
+/** A case's expectations. Strict, so a typo in a case file fails loudly instead of being skipped. */
+export const EvalExpect = z
+  .object({
+    action: z.array(AgentAction).min(1),
+    handoffReason: HandoffReason.optional(),
+    profile: LeadProfilePatch.optional(),
+    replyLanguage: z.union([Language, z.array(Language)]).optional(),
+    mustAskFor: z.array(LeadProfile.keyof()).optional(),
+    citedListings: EvalCitedListings.optional(),
+    judgeCriteria: z.array(z.string()).optional(),
+  })
+  .strict();
+export type EvalExpect = z.infer<typeof EvalExpect>;
+
+/** One case in evals/cases/*.json (see evals/README.md). */
+export const EvalCase = z
+  .object({
+    id: z.string(),
+    category: z.string(),
+    description: z.string(),
+    lead: z.object({ phone: z.string(), name: z.string().nullable() }),
+    conversation: z.array(z.object({ direction: z.enum(["inbound", "outbound"]), body: z.string() })),
+    expect: EvalExpect,
+  })
+  .strict();
 export type EvalCase = z.infer<typeof EvalCase>;
 
 // ---------- Observability ----------

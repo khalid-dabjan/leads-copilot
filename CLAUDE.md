@@ -32,7 +32,7 @@ services/mock-crm     intentionally messy CRM
 db/                   schema.sql
 data/                 generated seed fixtures (committed, deterministic)
 scripts/              seed generator and loaders
-evals/                cases, runner, reports
+evals/                cases, runner (workspace package), reports
 docs/                 spec, architecture, decisions, milestones
 ```
 
@@ -47,6 +47,7 @@ pnpm test
 pnpm smoke                   # one tiny call per model tier through the provider in .env
 pnpm smoke --provider bedrock
 pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case
+pnpm eval                    # run evals/cases/*.json, deterministic checks, writes evals/reports/latest.md
 ```
 
 Add new scripts to the root `package.json` and list them here.

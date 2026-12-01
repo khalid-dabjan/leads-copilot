@@ -26,6 +26,5 @@ coverage
 # Logs
 *.log
 
-# Generated eval reports (keep the folder)
-evals/reports/*.md
-!evals/reports/.gitkeep
+# Eval reports: the latest run stays local; named baselines (e.g. baseline-m1.md) are committed
+evals/reports/latest.*

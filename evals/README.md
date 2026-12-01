@@ -21,6 +21,15 @@ Each case in `cases/*.json`:
 
 Implicit checks on every case: cited listings exist and are `active`, every number in the reply matches a cited listing, and the guardrail validator passes.
 
+## Running
+
+```
+pnpm eval              # every case, 4 at a time, today fixed to 2026-12-01
+pnpm eval handoff      # only cases whose id contains "handoff"
+```
+
+Writes `reports/latest.md` and `reports/latest.json`. Case files are validated strictly (`EvalCase` in `packages/shared`), so a typo in an `expect` key fails the run. `mustAskFor` is a keyword heuristic until the model judge exists.
+
 ## Scoring
 
 - **Deterministic**: action, handoff reason, profile fields, cited listing constraints, language detection, guardrails.

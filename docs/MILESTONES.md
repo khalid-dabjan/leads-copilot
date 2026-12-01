@@ -33,6 +33,7 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 - [ ] CRM record view
 
 ## M4. Evals and observability
+- [x] Minimal runner with deterministic checks
 - [ ] 40 to 50 cases across all categories in `evals/README.md`
 - [ ] Runner with deterministic checks and model-judged tone and language
 - [ ] Markdown report (`evals/reports/latest.md`)

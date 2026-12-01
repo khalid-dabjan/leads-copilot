@@ -7,7 +7,7 @@ export { extract, type Extraction, type ExtractInput } from "./extract.js";
 export { draft, type DraftInput } from "./draft.js";
 export { buildSearch, toProfilePatch } from "./extractor-output.js";
 export { mergeProfile, missingFields } from "./profile.js";
-export { validateDraft, detectHandoffTrigger, type ValidateInput } from "./guardrails/index.js";
+export { validateDraft, detectHandoffTrigger, detectScript, type ValidateInput } from "./guardrails/index.js";
 export { createInMemoryInventory, PRICE_BAND_SHARE } from "./tools/in-memory-inventory.js";
 export type { InventoryTools } from "./tools/tools.js";
 export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
