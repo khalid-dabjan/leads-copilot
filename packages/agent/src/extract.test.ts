@@ -36,6 +36,7 @@ describe("extract", () => {
     expect(r.value.result.missingFields).toEqual(["bedroomsMin", "budgetMaxAed", "moveIn"]);
     expect(r.value.result.profilePatch).toEqual({ language: "en", intent: "rent", communities: ["Jumeirah Village Circle"] });
     expect(r.value.result).toMatchObject({ action: "ask", handoffReason: null, search: null });
+    expect(r.value.hints).toEqual({ budgetIsApproximate: false, completionStatus: "any", nearMetro: false, softQuery: "" });
     expect(r.logs).toHaveLength(1);
     expect(r.logs[0]).toMatchObject({ step: "extract", promptVersion: EXTRACT_PROMPT_VERSION, outcome: "ok", meta: { attempt: 1 } });
   });

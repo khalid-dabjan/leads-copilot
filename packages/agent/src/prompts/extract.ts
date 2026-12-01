@@ -1,7 +1,7 @@
 import { REQUIRED_FIELDS, type ChatMessage, type LeadProfile } from "@lead-copilot/shared";
 import { formatConversation } from "./format.js";
 
-export const EXTRACT_PROMPT_VERSION = "extract.v1";
+export const EXTRACT_PROMPT_VERSION = "extract.v2";
 
 export type ExtractPromptInput = {
   today: string; // ISO date
@@ -47,7 +47,7 @@ These describe the whole conversation, not only the latest message.
 - budgetIsApproximate: true when the lead said "around", "about", "approx." or حوالي about their budget; false for "max", "up to" or a plain number.
 - completionStatus: "ready" when they want to move in soon or say ready; "off_plan" when they ask for off-plan; otherwise "any".
 - nearMetro: true only when the lead asks for metro access.
-- softQuery: other wishes in a few words ("sea view, quiet"), or "".
+- softQuery: other wishes in a few words, or "". Always write it in English, whatever language the lead uses: "إطلالة على البحر" becomes "sea view", "3ayez gym w pool" becomes "gym and pool". Listings are described in English, so an English softQuery matches best.
 
 # confidence
 0 to 1: how sure you are about the action. Below 0.5 means a human should look.

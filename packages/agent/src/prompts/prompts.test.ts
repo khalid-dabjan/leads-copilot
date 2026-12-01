@@ -32,6 +32,10 @@ describe("prompts", () => {
     for (const t of texts) expect(t).not.toContain("—");
   });
 
+  it("ask for the soft query in English (extract.v2)", () => {
+    expect(buildExtractSystem({ today: TEST_TODAY, communities: [] })).toMatch(/softQuery:.*Always write it in English/);
+  });
+
   it("label lead and agent messages", () => {
     const user = buildExtractUser({ profile: emptyProfile, messages: [inbound("hello"), outbound("hi there")] });
     expect(user).toContain("[lead] hello\n[agent] hi there");

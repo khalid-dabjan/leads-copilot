@@ -5,7 +5,7 @@
 export { runTurn, decideAction, LOW_CONFIDENCE, MAX_DRAFT_ATTEMPTS, type SearchInfo, type TurnDeps, type TurnInput, type TurnOutput } from "./turn.js";
 export { extract, type Extraction, type ExtractInput } from "./extract.js";
 export { draft, type DraftInput } from "./draft.js";
-export { buildSearch, toProfilePatch } from "./extractor-output.js";
+export { buildSearch, toProfilePatch, type SearchHints } from "./extractor-output.js";
 export { mergeProfile, missingFields } from "./profile.js";
 export { validateDraft, detectHandoffTrigger, detectScript, type ValidateInput } from "./guardrails/index.js";
 export { createInMemoryInventory, passesHardFilters, similarityFor, type ListingEmbedding } from "./tools/in-memory-inventory.js";

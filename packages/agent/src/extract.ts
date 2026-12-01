@@ -1,5 +1,5 @@
 import { ExtractorOutput, type ChatMessage, type ExtractionResult, type LeadProfile } from "@lead-copilot/shared";
-import { toExtractionResult, toProfilePatch } from "./extractor-output.js";
+import { toExtractionResult, toProfilePatch, type SearchHints } from "./extractor-output.js";
 import { callStructured, modelFor, type LlmConfig, type LoggedClient, type StepResult } from "./llm/index.js";
 import { mergeProfile, missingFields } from "./profile.js";
 import { EXTRACT_PROMPT_VERSION, buildExtractSystem, buildExtractUser } from "./prompts/extract.js";
@@ -20,6 +20,8 @@ export type Extraction = {
   result: ExtractionResult;
   /** The profile with the patch applied. */
   profile: LeadProfile;
+  /** The search hints as the model gave them, even when the action needs no search (for evals). */
+  hints: SearchHints;
 };
 
 /** Fast tier: conversation + current profile to a profile patch, an action and a search. */
@@ -40,5 +42,6 @@ export async function extract(llm: LoggedClient, config: LlmConfig, input: Extra
   // The model returns a flat shape (D17); patch, missingFields and search are derived here.
   const profile = mergeProfile(input.profile, toProfilePatch(step.value));
   const result = toExtractionResult(step.value, profile, missingFields(profile));
-  return { ok: true, value: { result, profile }, logs: step.logs };
+  const { budgetIsApproximate, completionStatus, nearMetro, softQuery } = step.value;
+  return { ok: true, value: { result, profile, hints: { budgetIsApproximate, completionStatus, nearMetro, softQuery } }, logs: step.logs };
 }
