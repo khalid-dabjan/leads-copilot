@@ -122,6 +122,17 @@ describe.skipIf(!url)("decisions, CRM sync, summary, auth, limits", () => {
       expect(decided).toMatchObject({ status: "edited", finalBody: reply, editRatio: 1 });
     });
 
+    it("checks text while it is being edited, without sending or deciding anything", async () => {
+      const h = open();
+      const { c, draft } = await turn(h);
+      const res = await postJson(h, `/api/drafts/${draft.id}/check`, { body: GOOD.reply.replace("227,000", "225,000") });
+      expect(res.body["warnings"]).toEqual([{ code: "number_not_in_listings", detail: expect.stringContaining("225,000") }]);
+      expect((await postJson(h, `/api/drafts/${draft.id}/check`, { body: GOOD.reply })).body["warnings"]).toEqual([]);
+      const d = await detail(h, c.id);
+      expect(d.drafts.at(-1)?.status).toBe("pending");
+      expect(d.messages.filter((m) => m.direction === "outbound")).toHaveLength(0);
+    });
+
     it("rejects an empty reply", async () => {
       const h = open();
       const { draft } = await turn(h);

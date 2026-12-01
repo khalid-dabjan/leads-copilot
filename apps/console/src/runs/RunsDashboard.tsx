@@ -1,8 +1,7 @@
 import type { AgentAction } from "@lead-copilot/shared";
 import { Link } from "react-router";
 import { ACTION_LABEL, ISSUE_LABEL, leadLabel, percent, relative, seconds, usd } from "../lib/format.js";
-import { useStore } from "../mock/store.js";
-import { mockSummary } from "../mock/summary.js";
+import { useDashboardData } from "../data/index.js";
 import { ChartCard, DataTable, Histogram, RankedBars, SegmentedBar, StatTile, type Bin } from "./charts.js";
 
 /** Colour follows the action's meaning (teal: the agent replied, amber: a human is needed, zinc: closed), never its rank. */
@@ -16,10 +15,11 @@ const ACTION_COLOR: Record<AgentAction, string> = {
 const ACTIONS: AgentAction[] = ["recommend", "ask", "propose_viewing", "handoff", "close"];
 
 export function RunsDashboard() {
-  const { conversations, now } = useStore();
-  const s = mockSummary(conversations);
-  const phones = new Map(conversations.map((c) => [c.id, c.leadPhone]));
-  const label = (id: string, name: string | null) => leadLabel(name, phones.get(id) ?? "");
+  const { now, summary: s, phones, state } = useDashboardData();
+  if (!s) {
+    return <div className="flex h-full items-center justify-center text-[13px] text-zinc-500">{state === "error" ? "Could not load the runs summary. Is the API running?" : "Loading runs"}</div>;
+  }
+  const label = (id: string, name: string | null) => leadLabel(name, phones[id] ?? "");
 
   const binSize = 2000;
   const top = Math.max(14_000, Math.ceil(Math.max(...s.timeToFirstDraft.samplesMs) / binSize) * binSize);
@@ -82,6 +82,9 @@ export function RunsDashboard() {
             <h3 className="text-[13px] font-semibold">Guardrail failures</h3>
             <p className="mt-0.5 text-xs text-zinc-500">Drafts the validator rejected before anyone saw them. Each was regenerated once; a second failure hands off.</p>
           </header>
+          {s.guardrailFailures.byCode.length === 0 ? (
+            <p className="text-xs text-zinc-500">No guardrail failures in this window.</p>
+          ) : (
           <div className="grid grid-cols-[220px_1fr] gap-6">
             <ul className="flex flex-col gap-1.5">
               {s.guardrailFailures.byCode.map((g) => (
@@ -116,6 +119,7 @@ export function RunsDashboard() {
               </tbody>
             </table>
           </div>
+          )}
         </section>
       </div>
     </div>

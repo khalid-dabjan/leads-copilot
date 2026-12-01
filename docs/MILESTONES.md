@@ -29,17 +29,17 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 ## M3. Console
 - [x] API core: idempotent WhatsApp webhook, one turn per conversation (queue + advisory lock, coalescing), persistence, SSE, startup recovery
 - [x] API: approve / edit / reject with CRM sync, runs summary, passcode, rate limits, daily budget
-- [ ] Chat simulator (lead side) posting WhatsApp-shaped payloads
-- [ ] Approval queue: approve / edit / reject, with diff stored on edit
-- [ ] Lead profile panel that fills in live
-- [ ] CRM record view
+- [x] Chat simulator (lead side) posting WhatsApp-shaped payloads
+- [x] Approval queue: approve / edit / reject, with diff stored on edit
+- [x] Lead profile panel that fills in live
+- [x] CRM record view
 
 ## M4. Evals and observability
 - [x] Minimal runner with deterministic checks
 - [ ] 40 to 50 cases across all categories in `evals/README.md`
 - [ ] Runner with deterministic checks and model-judged tone and language
 - [ ] Markdown report (`evals/reports/latest.md`)
-- [ ] Runs dashboard: cost per conversation, p95 latency, action mix, guardrail failures
+- [x] Runs dashboard: cost per conversation, p95 latency, action mix, guardrail failures
 
 ## M5. Ship
 - [ ] Deploy (API + console + Postgres) behind a passcode with rate limiting

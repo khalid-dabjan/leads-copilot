@@ -12,7 +12,7 @@ export function Button({ variant = "secondary", size = "md", className, ...rest 
     <button
       {...rest}
       className={cx(
-        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         size === "md" ? "h-8 px-3 text-[13px]" : "h-7 px-2.5 text-xs",
         variant === "primary" && "bg-teal-700 text-white hover:bg-teal-800",
         variant === "secondary" && "border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50",

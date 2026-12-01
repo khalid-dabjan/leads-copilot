@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppDeps } from "../app.js";
-import { DecisionError, approve, edit, reject } from "../decisions.js";
+import { DecisionError, approve, check, edit, reject } from "../decisions.js";
 
 const UUID = z.string().uuid();
 
@@ -31,6 +31,15 @@ export function draftRoutes(deps: AppDeps) {
     const body = z.object({ body: z.string() }).safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: "expected { body: string }" }, 422);
     const res = await handle(() => edit(d(), id.data, body.data.body));
+    return res.ok ? c.json(res.value) : c.json({ error: res.error }, res.status);
+  });
+
+  r.post("/:id/check", async (c) => {
+    const id = UUID.safeParse(c.req.param("id"));
+    if (!id.success) return c.json({ error: "draft not found" }, 404);
+    const body = z.object({ body: z.string().max(4000) }).safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: "expected { body: string }" }, 422);
+    const res = await handle(() => check(d(), id.data, body.data.body));
     return res.ok ? c.json(res.value) : c.json({ error: res.error }, res.status);
   });
 

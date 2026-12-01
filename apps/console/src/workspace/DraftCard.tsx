@@ -1,4 +1,4 @@
-import type { ConsoleDraft, ConversationDetail } from "@lead-copilot/shared";
+import type { ConsoleDraft, ConversationDetail, GuardrailIssue } from "@lead-copilot/shared";
 import { useEffect, useRef, useState } from "react";
 import { ACTION_LABEL, aedShort, isArabic, ISSUE_LABEL, REASON_LABEL, seconds, usd } from "../lib/format.js";
 import { Alert, Check, Hand } from "../components/icons.js";
@@ -15,13 +15,14 @@ type Props = {
   onSend: (body: string) => void;
   onReject: () => void;
   onOpenListing: (id: string) => void;
-  editWarnings: (text: string) => string[];
+  /** Guardrail warnings for the text being edited (the API runs validateDraft; nothing is sent). */
+  check: (text: string) => Promise<GuardrailIssue[]>;
   /** Text to start editing from instead of the draft (mock screenshots only). */
   initialText?: string | undefined;
 };
 
 /** The pending draft: what the agent proposes to send, why, what it cost, and the three decisions. */
-export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, onApprove, onSend, onReject, onOpenListing, editWarnings, initialText }: Props) {
+export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, onApprove, onSend, onReject, onOpenListing, check, initialText }: Props) {
   const [text, setText] = useState(initialText ?? draft.body ?? "");
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -33,7 +34,7 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
 
   const handoff = draft.action === "handoff";
   const noDraft = draft.body === null;
-  const warnings = editing ? editWarnings(text) : [];
+  const warnings = useWarnings(editing || noDraft ? text : "", check);
   const ar = isArabic(draft.body ?? "");
   const cited = draft.listings.filter((l) => draft.citedListingIds.includes(l.id));
 
@@ -90,7 +91,7 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
               </div>
               <ul className="mt-1 list-disc pl-5 text-zinc-700">
                 {warnings.map((w) => (
-                  <li key={w}>{w}</li>
+                  <li key={w.code + w.detail}>{w.detail}</li>
                 ))}
               </ul>
             </div>
@@ -114,7 +115,7 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
         </div>
 
         <div className="flex shrink-0 items-center gap-3 border-t border-zinc-100 bg-zinc-50/60 px-4 py-2.5">
-          {editing || noDraft ? <span className="text-xs text-zinc-500">Your text is checked by the guardrails when you send it.</span> : <GuardrailLine draft={draft} />}
+          {editing || noDraft ? <span className="text-xs text-zinc-500">Checked as you type. Warnings never block sending.</span> : <GuardrailLine draft={draft} />}
           <div className="ml-auto flex items-center gap-2">
             {editing || noDraft ? (
               <>
@@ -146,6 +147,30 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
       <span className="sr-only">Draft for {conversation.leadName ?? conversation.leadPhone}</span>
     </div>
   );
+}
+
+/** Warnings for the text, checked 400 ms after typing stops; stale answers are dropped. */
+function useWarnings(text: string, check: Props["check"]): GuardrailIssue[] {
+  const [warnings, setWarnings] = useState<GuardrailIssue[]>([]);
+  useEffect(() => {
+    if (text.trim() === "") {
+      setWarnings([]);
+      return;
+    }
+    let live = true;
+    const t = setTimeout(() => {
+      check(text)
+        .then((w) => live && setWarnings(w))
+        .catch(() => live && setWarnings([]));
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+    // check is recreated on every render; the text is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return warnings;
 }
 
 function GuardrailLine({ draft }: { draft: ConsoleDraft }) {

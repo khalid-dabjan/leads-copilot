@@ -1,23 +1,32 @@
-import type { Attention, ConversationDetail } from "@lead-copilot/shared";
+import type { Attention, ConversationSummary } from "@lead-copilot/shared";
+import { ATTENTION_ORDER, orderConversations } from "../lib/attention.js";
 import { isArabic, phone, REASON_LABEL, relative } from "../lib/format.js";
 import { Avatar, cx, Dot, type Tone } from "../components/ui.js";
-
-export const ATTENTION_ORDER: Attention[] = ["needs_review", "handoff", "waiting", "closed"];
 const GROUP_LABEL: Record<Attention, string> = { needs_review: "Needs review", handoff: "Needs a human", waiting: "Waiting on lead", closed: "Closed" };
 const TONE: Record<Attention, Tone> = { needs_review: "accent", handoff: "warning", waiting: "neutral", closed: "neutral" };
 
-/** Conversations in attention order; the order J/K walks through. */
-export function orderConversations(cs: ConversationDetail[]): ConversationDetail[] {
-  return ATTENTION_ORDER.flatMap((a) => cs.filter((c) => c.attention === a).sort((x, y) => Date.parse(y.lastMessage.at) - Date.parse(x.lastMessage.at)));
-}
-
-export function ConversationList({ conversations, selectedId, onSelect, now }: { conversations: ConversationDetail[]; selectedId: string | null; onSelect: (id: string) => void; now: number }) {
+export function ConversationList({
+  conversations,
+  selectedId,
+  onSelect,
+  now,
+  state = "ready",
+}: {
+  conversations: ConversationSummary[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  now: number;
+  state?: "loading" | "ready" | "error";
+}) {
   return (
     <nav aria-label="Conversations" className="flex h-full flex-col overflow-y-auto border-r border-zinc-200 bg-zinc-50/60">
       <div className="flex h-12 shrink-0 items-center justify-between px-4">
         <h2 className="text-[13px] font-semibold">Conversations</h2>
         <span className="tnum text-xs text-zinc-500">{conversations.length}</span>
       </div>
+      {state === "loading" && <p className="px-4 py-2 text-xs text-zinc-400">Loading conversations</p>}
+      {state === "error" && <p className="px-4 py-2 text-xs text-critical">Could not load conversations. Is the API running?</p>}
+      {state === "ready" && conversations.length === 0 && <p className="px-4 py-2 text-xs leading-relaxed text-zinc-500">No conversations yet. Send a message from the lead phone to start one.</p>}
       {ATTENTION_ORDER.map((a) => {
         const group = orderConversations(conversations).filter((c) => c.attention === a);
         if (group.length === 0) return null;
@@ -49,7 +58,7 @@ export function ConversationList({ conversations, selectedId, onSelect, now }: {
                           <span dir="auto" className={cx("truncate text-[13px] font-medium", isArabic(c.leadName ?? "") && "font-arabic")}>
                             {c.leadName ?? phone(c.leadPhone)}
                           </span>
-                          <span className="tnum shrink-0 text-[11px] text-zinc-400">{relative(c.lastMessage.at, now)}</span>
+                          <span className="tnum shrink-0 text-[11px] text-zinc-400">{c.turnRunning ? <span className="text-teal-700">drafting</span> : relative(c.lastMessage.at, now)}</span>
                         </span>
                         <span dir="auto" className="mt-0.5 block truncate text-xs text-zinc-500">
                           {c.lastMessage.direction === "outbound" && <span className="text-zinc-400">You: </span>}

@@ -88,6 +88,13 @@ export async function edit(d: DecisionDeps, draftId: string, body: string): Prom
   return { ...r, warnings };
 }
 
+/** The guardrail warnings for text being edited, without sending it (the console checks as the agent types). */
+export async function check(d: DecisionDeps, draftId: string, body: string): Promise<{ warnings: GuardrailIssue[] }> {
+  const draft = await loadPending(d.sql, draftId);
+  const text = body.trim();
+  return { warnings: text === "" ? [] : await editWarnings(d, draft, text) };
+}
+
 export async function reject(d: DecisionDeps, draftId: string, reason: string | null): Promise<{ draftId: string }> {
   const draft = await loadPending(d.sql, draftId);
   const updated = await d.sql`UPDATE drafts SET status = 'rejected', decided_at = now(), decided_by = 'console', reject_reason = ${reason} WHERE id = ${draft.id} AND status = 'pending' RETURNING id`;

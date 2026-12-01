@@ -47,6 +47,8 @@ const SHOTS: [name: string, path: string][] = [
   ["login", "/login"],
 ];
 
+// The screens are shot from the static mock (fixed data, fixed clock); a live run is checked by hand in Chrome.
+process.env["VITE_DATA"] ??= "mock";
 mkdirSync(outDir, { recursive: true });
 const server = await createServer({ root, configFile: join(root, "vite.config.ts"), server: { port: 5199, strictPort: true }, logLevel: "error" });
 await server.listen();

@@ -9,7 +9,8 @@ export type SideTab = "profile" | "listings" | "crm" | "run";
 type Props = {
   conversation: ConversationDetail;
   draft: ConsoleDraft | null;
-  crm: CrmView | null;
+  crm: { view: CrmView | null; loading: boolean; error: string | null };
+  onRetryCrm: () => void;
   tab: SideTab;
   onTab: (t: SideTab) => void;
   highlightListing: string | null;
@@ -17,7 +18,7 @@ type Props = {
   now: number;
 };
 
-export function SidePanel({ conversation, draft, crm, tab, onTab, highlightListing, holdFlash, now }: Props) {
+export function SidePanel({ conversation, draft, crm, onRetryCrm, tab, onTab, highlightListing, holdFlash, now }: Props) {
   return (
     <aside aria-label="Lead details" className="flex h-full w-[360px] shrink-0 flex-col border-l border-zinc-200 bg-white">
       <Tabs<SideTab>
@@ -33,7 +34,7 @@ export function SidePanel({ conversation, draft, crm, tab, onTab, highlightListi
       <div className="min-h-0 flex-1 overflow-y-auto">
         {tab === "profile" && <ProfileTab c={conversation} action={draft?.action ?? null} holdFlash={holdFlash} />}
         {tab === "listings" && <ListingsTab draft={draft} highlight={highlightListing} />}
-        {tab === "crm" && <CrmTab c={conversation} crm={crm} now={now} />}
+        {tab === "crm" && <CrmTab c={conversation} crm={crm} onRetry={onRetryCrm} now={now} />}
         {tab === "run" && <RunTab c={conversation} draft={draft} />}
       </div>
     </aside>
@@ -229,7 +230,8 @@ function ListingCardView({ l, cited, highlight }: { l: ListingCard; cited: boole
 
 // ---------- CRM ----------
 
-function CrmTab({ c, crm, now }: { c: ConversationDetail; crm: CrmView | null; now: number }) {
+function CrmTab({ c, crm: live, onRetry, now }: { c: ConversationDetail; crm: Props["crm"]; onRetry: () => void; now: number }) {
+  const crm = live.view;
   const header =
     c.crm.state === "synced" ? (
       <Status tone="good">
@@ -245,13 +247,15 @@ function CrmTab({ c, crm, now }: { c: ConversationDetail; crm: CrmView | null; n
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         {header}
-        {c.crm.state === "failed" && (
-          <Button size="sm">
+        {c.crm.state !== "never" && (
+          <Button size="sm" onClick={onRetry} title={c.crm.state === "failed" ? "Try the sync again" : "Write the current profile to the CRM again"}>
             <Refresh className="size-3.5" />
-            Retry
+            {c.crm.state === "failed" ? "Retry" : "Sync again"}
           </Button>
         )}
       </div>
+      {live.loading && !crm && <p className="text-xs text-zinc-400">Reading the CRM record</p>}
+      {live.error && <p className="rounded-md bg-red-50/60 px-3 py-2 text-xs text-critical">{live.error}</p>}
       {c.crm.state === "failed" && <p className="rounded-md bg-red-50/60 px-3 py-2 font-mono text-[11px] text-critical">{c.crm.error}</p>}
       {c.crm.state === "never" && <p className="text-[13px] text-zinc-600">The lead is written to the agency CRM when you approve a reply. Existing contacts are found by phone number and updated, never duplicated.</p>}
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MOCK_CONVERSATIONS } from "../mock/fixture.js";
 import { editRatio, wordDiff } from "../mock/diff.js";
-import { orderConversations } from "../workspace/ConversationList.js";
+import { orderConversations } from "./attention.js";
 import { aedShort, isArabic, phone, relative, shortDate, usd } from "./format.js";
 
 describe("format", () => {
@@ -44,5 +44,14 @@ describe("mock fixture", () => {
     const order = orderConversations(MOCK_CONVERSATIONS).map((c) => c.attention);
     expect(order).toEqual([...order].sort((a, b) => ["needs_review", "handoff", "waiting", "closed"].indexOf(a) - ["needs_review", "handoff", "waiting", "closed"].indexOf(b)));
     expect(MOCK_CONVERSATIONS).toHaveLength(7);
+  });
+});
+
+describe("E164", () => {
+  it("accepts numbers with a country code only", async () => {
+    const { E164 } = await import("./attention.js");
+    expect(E164.test("+971501110001")).toBe(true);
+    expect(E164.test("0501110001")).toBe(false);
+    expect(E164.test("+0501110001")).toBe(false);
   });
 });
