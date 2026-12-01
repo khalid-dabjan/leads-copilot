@@ -108,5 +108,15 @@ The mock CRM is deliberately messy (three record shapes, free-text statuses, pho
 - **Charts** follow the dataviz method: stat tiles for headline numbers, a tall segmented bar for the action mix, a one-hue histogram and ranked bars, the validated categorical palette in fixed order, hover tooltips and a table view on every chart.
 - **Reviewable states.** Workspace state lives in the URL (`?c=&tab=&edit=&phone=`), so every state can be linked and screenshotted. `pnpm screenshots <step>` drives headless Chrome at 1440x900 and saves PNGs to `docs/screenshots/<step>/`.
 
+## D22. The API runs turns one at a time per conversation, and never loses a message
+`apps/api` receives WhatsApp-shaped webhooks, stores messages, runs `runTurn` over MCP, and persists everything the console shows.
+- **Idempotent webhook.** Messages are inserted with `ON CONFLICT (wa_message_id) DO NOTHING`; a WhatsApp retry stores nothing and starts no turn. Requests must carry a valid `X-Hub-Signature-256` (HMAC of the raw body with `WHATSAPP_APP_SECRET`); the console's lead simulator will use its session instead (step 3). The webhook answers as soon as messages are stored; turns run in the background.
+- **One turn per conversation.** An in-process queue keyed by conversation id, plus `pg_try_advisory_lock` so a second API instance never runs the same conversation at the same time.
+- **Coalescing.** Messages that arrive while a turn is running trigger exactly one follow-up turn, which sees all of them. When its draft lands, the older pending draft nobody decided on becomes `superseded`.
+- **All or nothing.** A turn's profile, draft row and RunLogs are written in one transaction. Every turn leaves a draft row, including close (`closed`, nothing to send) and failures (a pending handoff with no body, so a human sees it instead of the message silently going unanswered).
+- **Startup recovery.** On start the API enqueues every conversation whose latest inbound message has no draft created after it: turns interrupted by a crash or a restart run again. Tested by ending a hung turn's database sessions mid-turn (as a crash would) and recovering with a fresh runner.
+- **SSE.** `/events` streams ids only (`message.created`, `turn.started`, `draft.updated`, `profile.updated`, `turn.finished`, `conversation.updated`); the console refetches, so an event can never carry stale data.
+- **Attention** (needs review, needs a human, waiting on lead, closed) is derived from the latest non-superseded draft and the last message, not stored.
+
 ## Open questions
 - Arabizi replies: answer in Arabic script or in Arabizi? Default to English plus Arabic script for now, revisit after talking to agents.

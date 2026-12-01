@@ -57,6 +57,10 @@ export type TurnOutput = {
   extraction: ExtractionResult | null;
   /** How the listing search ranked its results, when a search ran. */
   search: SearchInfo | null;
+  /** The listings the drafter was given (what the console's Listings tab shows). */
+  listings: ListingCard[];
+  /** Notes the drafter was given about listings it may not cite (e.g. a reserved one). */
+  notes: string[];
 };
 
 export type SearchInfo = { ranking: InventorySearchResult["ranking"]; rankingNote: string | null };
@@ -142,13 +146,13 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
         draft: null,
         listingsConsidered,
         guardrails: { passed: false, issues, attempts: attempt },
-      }, search);
+      }, { search, listings, notes });
     }
 
     issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages });
     if (issues.length === 0) {
       runs.push(...drafted.logs);
-      return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } }, search);
+      return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } }, { search, listings, notes });
     }
     runs.push(...markGuardrailFail(drafted.logs, issues));
   }
@@ -162,7 +166,7 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
     draft: null,
     listingsConsidered,
     guardrails: { passed: false, issues, attempts: MAX_DRAFT_ATTEMPTS },
-  }, search);
+  }, { search, listings, notes });
 }
 
 export function decideAction(extraction: ExtractionResult, latestLeadMessage: string): { action: AgentAction; handoffReason: HandoffReason | null } {
@@ -251,7 +255,7 @@ function finish(
   runs: RunLog[],
   extraction: ExtractionResult | null,
   turn: { runId: string; action: AgentAction; handoffReason: HandoffReason | null; profile: LeadProfile; draft: DraftResult | null; listingsConsidered: string[]; guardrails: GuardrailResult },
-  search: SearchInfo | null = null,
+  context: { search: SearchInfo | null; listings: ListingCard[]; notes: string[] } = { search: null, listings: [], notes: [] },
 ): TurnOutput {
-  return { turn: AgentTurn.parse(turn), runs, extraction, search };
+  return { turn: AgentTurn.parse(turn), runs, extraction, ...context };
 }

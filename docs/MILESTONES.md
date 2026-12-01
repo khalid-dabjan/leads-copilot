@@ -27,6 +27,8 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 - [x] Agent uses MCP tools instead of in-memory data
 
 ## M3. Console
+- [x] API core: idempotent WhatsApp webhook, one turn per conversation (queue + advisory lock, coalescing), persistence, SSE, startup recovery
+- [ ] API: approve / edit / reject with CRM sync, runs summary, passcode, rate limits, daily budget
 - [ ] Chat simulator (lead side) posting WhatsApp-shaped payloads
 - [ ] Approval queue: approve / edit / reject, with diff stored on edit
 - [ ] Lead profile panel that fills in live

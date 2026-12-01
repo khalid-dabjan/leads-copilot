@@ -20,7 +20,8 @@
     "mock-crm": "pnpm --filter @lead-copilot/mock-crm start",
     "eval:crm": "pnpm --filter @lead-copilot/evals eval:crm",
     "console": "pnpm --filter @lead-copilot/console dev",
-    "screenshots": "pnpm --filter @lead-copilot/console screenshots"
+    "screenshots": "pnpm --filter @lead-copilot/console screenshots",
+    "api": "pnpm --filter @lead-copilot/api dev"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
