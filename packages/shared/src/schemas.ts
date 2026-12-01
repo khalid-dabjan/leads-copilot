@@ -52,6 +52,7 @@ export const ListingCard = Listing.pick({
   availableFrom: true,
   view: true,
   nearMetro: true,
+  petsAllowed: true,
 });
 export type ListingCard = z.infer<typeof ListingCard>;
 
@@ -67,11 +68,30 @@ export const ListingSearch = z.object({
   furnished: z.boolean().nullable().default(null),
   petsAllowed: z.boolean().nullable().default(null),
   nearMetro: z.boolean().nullable().default(null),
-  availableBy: z.string().nullable().default(null), // ISO date
+  availableBy: z.string().nullable().default(null), // ISO date, hard filter: available on or before this date
+  moveInDate: z.string().nullable().default(null), // ISO date, ranking only: prefer availability closest to it
   softQuery: z.string().nullable().default(null), // ranked with embeddings, never filtered
   limit: z.number().int().min(1).max(10).default(3),
 });
 export type ListingSearch = z.infer<typeof ListingSearch>;
+
+// ---------- Agency ----------
+
+export const AgencyAgent = z.object({
+  id: z.string(),
+  name: z.string(),
+  languages: z.array(z.string()),
+  communities: z.array(z.string()),
+});
+export type AgencyAgent = z.infer<typeof AgencyAgent>;
+
+export const Agency = z.object({
+  id: z.string(),
+  name: z.string(),
+  toneGuide: z.string(),
+  agents: z.array(AgencyAgent),
+});
+export type Agency = z.infer<typeof Agency>;
 
 // ---------- Lead profile ----------
 
@@ -101,8 +121,15 @@ export const LeadProfile = z.object({
 });
 export type LeadProfile = z.infer<typeof LeadProfile>;
 
-/** What the extractor returns: only fields it learned or changed this turn. */
-export const LeadProfilePatch = LeadProfile.partial();
+/**
+ * What the extractor returns: only fields it learned or changed this turn.
+ * Built without the defaults: in zod 4, `LeadProfile.partial()` still fills every
+ * missing field with its default, so merging such a patch would erase known fields.
+ */
+const patchShape = Object.fromEntries(
+  Object.entries(LeadProfile.shape).map(([key, field]) => [key, field.removeDefault().optional()]),
+) as { [K in keyof typeof LeadProfile.shape]: z.ZodOptional<ReturnType<(typeof LeadProfile.shape)[K]["removeDefault"]>> };
+export const LeadProfilePatch = z.object(patchShape);
 export type LeadProfilePatch = z.infer<typeof LeadProfilePatch>;
 
 /** Fields we need before recommending, by intent. Used for "ask only what's missing". */
@@ -138,6 +165,47 @@ export const ExtractionResult = z.object({
   confidence: z.number().min(0).max(1),
 });
 export type ExtractionResult = z.infer<typeof ExtractionResult>;
+
+/**
+ * What the fast model actually returns. Flat, every field required, no nulls: the API rejects the
+ * nested, mostly optional ExtractionResult shape as too complex to compile (D17). Sentinels mean
+ * "not learned this turn": -1 for numbers, "" for strings, [] for lists, "unknown" for enums.
+ * The agent converts it to an ExtractionResult and builds the listing search from the merged profile.
+ */
+export const TriState = z.enum(["yes", "no", "unknown"]);
+export const ExtractorOutput = z.object({
+  // Profile fields learned or changed this turn.
+  name: z.string(),
+  language: Language,
+  intent: LeadProfile.shape.intent.removeDefault(),
+  buyerType: LeadProfile.shape.buyerType.removeDefault(),
+  communities: z.array(z.string()),
+  propertyTypes: z.array(PropertyType),
+  bedroomsMin: z.number().int(),
+  bedroomsMax: z.number().int(),
+  budgetMinAed: z.number().int(),
+  budgetMaxAed: z.number().int(),
+  moveIn: z.string(),
+  financing: LeadProfile.shape.financing.removeDefault(),
+  mortgagePreApproved: TriState,
+  chequesPreferred: z.number().int(),
+  furnished: TriState,
+  petsAllowed: TriState,
+  mustHaves: z.array(z.string()),
+  niceToHaves: z.array(z.string()),
+  enquiredListingRef: z.string(),
+  notes: z.string(),
+  // Decision.
+  action: AgentAction,
+  handoffReason: z.enum([...HandoffReason.options, "none"]),
+  // Search hints from the conversation that the profile does not hold.
+  budgetIsApproximate: z.boolean(),
+  completionStatus: z.enum([...CompletionStatus.options, "any"]),
+  nearMetro: z.boolean(),
+  softQuery: z.string(),
+  confidence: z.number().min(0).max(1),
+});
+export type ExtractorOutput = z.infer<typeof ExtractorOutput>;
 
 /** Drafter output (smart model, structured). */
 export const DraftResult = z.object({
@@ -188,6 +256,19 @@ export const ChatMessage = z.object({
   at: z.string(), // ISO datetime
 });
 export type ChatMessage = z.infer<typeof ChatMessage>;
+
+// ---------- Evals ----------
+
+/** One case in evals/cases/*.json (see evals/README.md). `expect` is typed loosely until the M4 runner. */
+export const EvalCase = z.object({
+  id: z.string(),
+  category: z.string(),
+  description: z.string(),
+  lead: z.object({ phone: z.string(), name: z.string().nullable() }),
+  conversation: z.array(z.object({ direction: z.enum(["inbound", "outbound"]), body: z.string() })),
+  expect: z.record(z.string(), z.unknown()),
+});
+export type EvalCase = z.infer<typeof EvalCase>;
 
 // ---------- Observability ----------
 

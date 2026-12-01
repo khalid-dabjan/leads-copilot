@@ -12,11 +12,11 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 
 ## M1. Agent core on the command line
 - [x] Provider config and client factory (Anthropic API / Bedrock Mantle) with unit tests, `pnpm smoke`
-- [ ] Per-call run logging wrapper (tokens, cost, latency) on top of `MessagesClient`
-- [ ] Extractor: conversation + current profile to `LeadProfilePatch` + `action` (structured output)
-- [ ] Drafter: profile + action + listings to reply with `citedListingIds`
-- [ ] Guardrail validator with unit tests
-- [ ] `pnpm agent:chat` interactive CLI using in-memory listings
+- [x] Per-call run logging wrapper (tokens, cost, latency) on top of `MessagesClient`
+- [x] Extractor: conversation + current profile to `LeadProfilePatch` + `action` (structured output)
+- [x] Drafter: profile + action + listings to reply with `citedListingIds`
+- [x] Guardrail validator with unit tests
+- [x] `pnpm agent:chat` interactive CLI using in-memory listings
 
 ## M2. Inventory and CRM through MCP
 - [ ] Load seed listings into Postgres, generate embeddings

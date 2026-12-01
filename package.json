@@ -10,7 +10,8 @@
     "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.scripts.json --noEmit",
     "test": "pnpm -r --if-present test",
     "seed:generate": "tsx scripts/generate-seed.ts",
-    "smoke": "pnpm --filter @lead-copilot/agent smoke"
+    "smoke": "pnpm --filter @lead-copilot/agent smoke",
+    "agent:chat": "pnpm --filter @lead-copilot/agent chat"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

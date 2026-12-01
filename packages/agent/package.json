@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "smoke": "tsx scripts/smoke.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "chat": "tsx scripts/chat.ts"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.1.3",

@@ -46,6 +46,7 @@ pnpm typecheck
 pnpm test
 pnpm smoke                   # one tiny call per model tier through the provider in .env
 pnpm smoke --provider bedrock
+pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case
 ```
 
 Add new scripts to the root `package.json` and list them here.

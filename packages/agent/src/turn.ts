@@ -1,0 +1,220 @@
+import {
+  AgentTurn,
+  ListingCard,
+  type Agency,
+  type AgentAction,
+  type ChatMessage,
+  type DraftResult,
+  type ExtractionResult,
+  type GuardrailIssue,
+  type GuardrailResult,
+  type HandoffReason,
+  type LeadProfile,
+  type ListingSearch,
+  type RunLog,
+} from "@lead-copilot/shared";
+import { draft } from "./draft.js";
+import { extract } from "./extract.js";
+import { detectHandoffTrigger, validateDraft } from "./guardrails/index.js";
+import type { LlmConfig, LoggedClient } from "./llm/index.js";
+import type { InventoryTools } from "./tools/tools.js";
+
+/** Below this extractor confidence, a human takes over. */
+export const LOW_CONFIDENCE = 0.5;
+/** One draft plus one regeneration after a guardrail failure, then handoff (D6). */
+export const MAX_DRAFT_ATTEMPTS = 2;
+/** The drafter sees at most this many listings. */
+export const MAX_LISTINGS = 3;
+
+export type TurnDeps = {
+  llm: LoggedClient;
+  config: LlmConfig;
+  tools: InventoryTools;
+  /** Injected for deterministic tests. Defaults to crypto.randomUUID. */
+  newId?: () => string;
+};
+
+export type TurnInput = {
+  conversationId: string | null;
+  /** ISO date. Tests and /case runs pass a fixed date; live chat passes the real one. */
+  today: string;
+  agency: Pick<Agency, "name" | "toneGuide">;
+  profile: LeadProfile;
+  /** The whole conversation so far, oldest first. The last message is the lead's. */
+  messages: ChatMessage[];
+};
+
+export type TurnOutput = {
+  turn: AgentTurn;
+  runs: RunLog[];
+  /** What the extractor returned, for display and evals. Null when extraction failed. */
+  extraction: ExtractionResult | null;
+};
+
+/**
+ * One agent turn: extract, apply deterministic handoff triggers, look up listings, draft, validate,
+ * regenerate once on a guardrail failure, then hand off. Pure apart from the injected tools and model.
+ */
+export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOutput> {
+  const { llm, config, tools } = deps;
+  const runId = (deps.newId ?? (() => crypto.randomUUID()))();
+  const ids = { runId, conversationId: input.conversationId };
+  const runs: RunLog[] = [];
+  const leadMessages = input.messages.filter((m) => m.direction === "inbound").map((m) => m.body);
+
+  const [communities, knownBuildings] = await Promise.all([tools.listCommunities(), tools.listBuildings()]);
+
+  // 1. Extract.
+  const extracted = await extract(llm, config, { ...ids, today: input.today, communities, profile: input.profile, messages: input.messages });
+  runs.push(...extracted.logs);
+  if (!extracted.ok) {
+    return finish(runs, null, { runId, action: "handoff", handoffReason: "low_confidence", profile: input.profile, draft: null, listingsConsidered: [], guardrails: noDraft() });
+  }
+  const { profile } = extracted.value;
+  const extraction = extracted.value.result;
+
+  // 2. Decide: deterministic triggers override the model (D14), then the confidence floor.
+  const { action, handoffReason } = decideAction(extraction, leadMessages.at(-1) ?? "");
+
+  if (action === "close") {
+    return finish(runs, extraction, { runId, action, handoffReason: null, profile, draft: null, listingsConsidered: [], guardrails: noDraft() });
+  }
+
+  // 3. Listings and notes for the drafter.
+  const { listings, notes } =
+    action === "recommend" || action === "propose_viewing"
+      ? await gatherListings(tools, action, profile, extraction)
+      : { listings: [], notes: [] };
+  const listingsConsidered = listings.map((l) => l.id);
+
+  // 4. Draft, validate, regenerate once.
+  let issues: GuardrailIssue[] = [];
+  for (let attempt = 1; attempt <= MAX_DRAFT_ATTEMPTS; attempt++) {
+    const drafted = await draft(llm, config, {
+      ...ids,
+      draftAttempt: attempt,
+      today: input.today,
+      agency: input.agency,
+      profile,
+      action,
+      handoffReason,
+      missingFields: extraction.missingFields,
+      listings,
+      notes,
+      messages: input.messages,
+      ...(issues.length > 0 ? { previousIssues: issues } : {}),
+    });
+    if (!drafted.ok) {
+      runs.push(...drafted.logs);
+      // The drafter failed twice (parse or API errors): a human takes over.
+      return finish(runs, extraction, {
+        runId,
+        action: "handoff",
+        handoffReason: handoffReason ?? "low_confidence",
+        profile,
+        draft: null,
+        listingsConsidered,
+        guardrails: { passed: false, issues, attempts: attempt },
+      });
+    }
+
+    issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages });
+    if (issues.length === 0) {
+      runs.push(...drafted.logs);
+      return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } });
+    }
+    runs.push(...markGuardrailFail(drafted.logs, issues));
+  }
+
+  // 5. Both drafts failed the guardrails: hand off without a draft. A handoff keeps its original reason.
+  return finish(runs, extraction, {
+    runId,
+    action: "handoff",
+    handoffReason: action === "handoff" && handoffReason ? handoffReason : "guardrail_failed",
+    profile,
+    draft: null,
+    listingsConsidered,
+    guardrails: { passed: false, issues, attempts: MAX_DRAFT_ATTEMPTS },
+  });
+}
+
+export function decideAction(extraction: ExtractionResult, latestLeadMessage: string): { action: AgentAction; handoffReason: HandoffReason | null } {
+  if (extraction.action === "handoff") return { action: "handoff", handoffReason: extraction.handoffReason ?? "low_confidence" };
+  const trigger = detectHandoffTrigger(latestLeadMessage);
+  if (trigger) return { action: "handoff", handoffReason: trigger.reason };
+  if (extraction.action !== "close" && extraction.confidence < LOW_CONFIDENCE) return { action: "handoff", handoffReason: "low_confidence" };
+  return { action: extraction.action, handoffReason: null };
+}
+
+/**
+ * The listings the drafter may mention, plus notes about listings it may not (e.g. reserved).
+ * - A listing the lead asked about comes first when it is active. If it is not, the drafter gets a note instead.
+ * - Alternatives come from the search, but only when it has a real constraint: a search with only a
+ *   purpose would return random listings next to the one the lead asked about.
+ * - For a viewing request on an active listing, that listing is the whole answer.
+ */
+async function gatherListings(
+  tools: InventoryTools,
+  action: "recommend" | "propose_viewing",
+  profile: LeadProfile,
+  extraction: ExtractionResult,
+): Promise<{ listings: ListingCard[]; notes: string[] }> {
+  const notes: string[] = [];
+  const listings: ListingCard[] = [];
+  const ref = profile.enquiredListingRef;
+  const refIsNew = extraction.profilePatch.enquiredListingRef !== undefined;
+
+  let enquiredActive = false;
+  if (ref && (refIsNew || action === "propose_viewing")) {
+    const listing = await tools.getListing(ref);
+    if (listing?.status === "active") {
+      enquiredActive = true;
+      listings.push(ListingCard.parse(listing));
+    } else if (refIsNew) {
+      notes.push(listing ? `${ref} is no longer available.` : `${ref} is not in our current listings.`);
+    }
+  }
+
+  const wantAlternatives = !(action === "propose_viewing" && enquiredActive);
+  if (wantAlternatives && extraction.search && hasConstraint(extraction.search)) {
+    const search = extraction.search;
+    let found = await tools.searchListings(search);
+    // Ready vs off-plan is a preference, not a D4 hard constraint. When it empties the result, offer
+    // the other kind as clearly labelled alternatives instead of nothing (D18).
+    if (found.length === 0 && search.completionStatus !== null) {
+      found = await tools.searchListings({ ...search, completionStatus: null });
+      if (found.length > 0) notes.push(completionFallbackNote(search.completionStatus, found));
+    }
+    for (const card of found) {
+      if (!listings.some((l) => l.id === card.id)) listings.push(card);
+    }
+  }
+  return { listings: listings.slice(0, MAX_LISTINGS), notes };
+}
+
+function completionFallbackNote(wanted: "ready" | "off_plan", found: ListingCard[]): string {
+  const refs = found
+    .slice(0, MAX_LISTINGS)
+    .map((l) => (l.completionStatus === "off_plan" ? `${l.reference} (off-plan, expected handover ${l.handoverQuarter ?? "not stated"})` : `${l.reference} (ready)`))
+    .join(", ");
+  const asked = wanted === "ready" ? "a ready property" : "an off-plan property";
+  return `The lead asked for ${asked}, and nothing matches that. The listings below match everything else, so present them as alternatives, not as a match, and say plainly whether each is ready or off-plan: ${refs}.`;
+}
+
+function hasConstraint(s: ListingSearch): boolean {
+  return s.communities.length > 0 || s.bedroomsMin !== null || s.bedroomsMax !== null || s.priceMaxAed !== null || s.propertyTypes.length > 0;
+}
+
+function markGuardrailFail(logs: RunLog[], issues: GuardrailIssue[]): RunLog[] {
+  // The last log is the attempt whose draft was rejected; earlier ones (parse retries) keep their outcome.
+  return logs.map((l, i) => (i === logs.length - 1 ? { ...l, outcome: "guardrail_fail", meta: { ...l.meta, issues: issues.map((x) => x.code) } } : l));
+}
+
+/** Guardrail result for a turn that produced no draft (close, or the extractor failed). */
+function noDraft(): GuardrailResult {
+  return { passed: true, issues: [], attempts: 1 };
+}
+
+function finish(runs: RunLog[], extraction: ExtractionResult | null, turn: { runId: string; action: AgentAction; handoffReason: HandoffReason | null; profile: LeadProfile; draft: DraftResult | null; listingsConsidered: string[]; guardrails: GuardrailResult }): TurnOutput {
+  return { turn: AgentTurn.parse(turn), runs, extraction };
+}

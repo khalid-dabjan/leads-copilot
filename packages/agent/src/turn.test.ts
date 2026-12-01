@@ -1,0 +1,270 @@
+import { RunLog, type DraftResult } from "@lead-copilot/shared";
+import { describe, expect, it } from "vitest";
+import { createLoggedClient } from "./llm/logging.js";
+import { fakeClient, type FakeReply } from "./testing/fake-client.js";
+import { TEST_RUN_ID, TEST_TODAY, emptyProfile, extraction, extractorOutput, inbound, testAgency, testConfig, testListing } from "./testing/fixtures.js";
+import { createInMemoryInventory } from "./tools/in-memory-inventory.js";
+import { decideAction, runTurn } from "./turn.js";
+
+const inventory = createInMemoryInventory([
+  testListing("lst_t01", 118_000, "2027-01-20", { reference: "TST-R-ABC-001", building: "Test Tower" }),
+  testListing("lst_t02", 112_000, "2027-02-01", { reference: "TST-R-ABC-002", building: "Other Tower" }),
+  testListing("lst_t03", 119_000, "2027-01-01", { reference: "TST-R-ABC-003", building: "Third Tower", status: "reserved" }),
+]);
+
+const recommendReply = extractorOutput({
+  action: "recommend",
+  intent: "rent",
+  communities: ["Test Community"],
+  bedroomsMin: 2,
+  bedroomsMax: 2,
+  budgetMaxAed: 120_000,
+});
+
+const goodDraft: DraftResult = {
+  reply: "Hi! TST-R-ABC-001 in Test Tower is a 2-bedroom apartment at AED 118,000 per year. Would you like to see it?",
+  replyLanguage: "en",
+  citedListingIds: ["lst_t01"],
+  proposedViewingSlots: [],
+};
+const badDraft: DraftResult = { ...goodDraft, reply: "Hi! TST-R-ABC-001 is a 2-bedroom apartment at AED 115,000 per year." };
+
+function setup(replies: FakeReply[]) {
+  const client = fakeClient(replies);
+  const deps = { llm: createLoggedClient(client), config: testConfig, tools: inventory, newId: () => TEST_RUN_ID };
+  return { client, deps };
+}
+
+const input = (body: string) => ({ conversationId: null, today: TEST_TODAY, agency: testAgency, profile: emptyProfile, messages: [inbound(body)] });
+const json = (v: unknown) => JSON.stringify(v);
+const userContent = (client: ReturnType<typeof fakeClient>, i: number) => JSON.stringify(client.requests[i]?.messages);
+
+describe("runTurn", () => {
+  it("happy path: extract, search, draft, pass", async () => {
+    const { client, deps } = setup([json(recommendReply), json(goodDraft)]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn).toMatchObject({
+      runId: TEST_RUN_ID,
+      action: "recommend",
+      handoffReason: null,
+      draft: goodDraft,
+      guardrails: { passed: true, issues: [], attempts: 1 },
+    });
+    expect(turn.profile).toMatchObject({ intent: "rent", budgetMaxAed: 120_000 });
+    // reserved lst_t03 is never offered; best band first
+    expect(turn.listingsConsidered).toEqual(["lst_t01", "lst_t02"]);
+    expect(runs.map((r) => [r.step, r.outcome])).toEqual([
+      ["extract", "ok"],
+      ["draft", "ok"],
+    ]);
+    for (const r of runs) {
+      expect(RunLog.parse(r).runId).toBe(TEST_RUN_ID);
+    }
+    expect(client.requests[0]?.model).toBe("claude-haiku-5-5");
+    expect(client.requests[1]?.model).toBe("claude-sonnet-5-5");
+    expect(String(client.requests[0]?.system)).toContain(`Today is ${TEST_TODAY}`);
+  });
+
+  it("regenerates once after a guardrail failure, passing the issues back", async () => {
+    const { client, deps } = setup([json(recommendReply), json(badDraft), json(goodDraft)]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn.action).toBe("recommend");
+    expect(turn.draft).toEqual(goodDraft);
+    expect(turn.guardrails).toEqual({ passed: true, issues: [], attempts: 2 });
+    expect(runs.map((r) => r.outcome)).toEqual(["ok", "guardrail_fail", "ok"]);
+    expect(runs[1]?.meta).toMatchObject({ draftAttempt: 1, issues: ["number_not_in_listings"] });
+    expect(runs[2]?.meta).toMatchObject({ draftAttempt: 2 });
+    expect(userContent(client, 2)).toContain("previous_attempt_rejected");
+    expect(userContent(client, 2)).toContain("115,000");
+  });
+
+  it("hands off without a draft when both drafts fail the guardrails", async () => {
+    const { deps } = setup([json(recommendReply), json(badDraft), json(badDraft)]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "guardrail_failed", draft: null });
+    expect(turn.guardrails.passed).toBe(false);
+    expect(turn.guardrails.attempts).toBe(2);
+    expect(turn.guardrails.issues.map((i) => i.code)).toEqual(["number_not_in_listings"]);
+    expect(runs.map((r) => r.outcome)).toEqual(["ok", "guardrail_fail", "guardrail_fail"]);
+  });
+
+  it("overrides the extractor with a deterministic handoff trigger before drafting", async () => {
+    const holding: DraftResult = { reply: "Thanks Sophie, a colleague will get back to you shortly.", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] };
+    const { client, deps } = setup([json(recommendReply), json(holding)]);
+    const { turn } = await runTurn(deps, input("113 is too much. Can you do 100k if I pay in 1 cheque?"));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "negotiation", draft: holding, listingsConsidered: [] });
+    const drafterPrompt = userContent(client, 1);
+    expect(drafterPrompt).toContain("<action>handoff (negotiation)</action>");
+    expect(drafterPrompt).toContain("<listings>\\n[]");
+  });
+
+  it("keeps a handoff the extractor chose, with its reason", async () => {
+    const holding: DraftResult = { reply: "Sorry to hear that. A colleague will call you shortly.", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] };
+    const { deps } = setup([json(extractorOutput({ action: "handoff", handoffReason: "complaint" })), json(holding)]);
+    const { turn } = await runTurn(deps, input("Your agent never showed up yesterday."));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "complaint", draft: holding });
+  });
+
+  it("keeps the original handoff reason when the holding message fails the guardrails twice", async () => {
+    const bad: DraftResult = { reply: "Sure, we can do AED 100,000.", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] };
+    const { deps } = setup([json(extractorOutput({ action: "handoff", handoffReason: "negotiation" })), json(bad), json(bad)]);
+    const { turn } = await runTurn(deps, input("Can you do 100k?"));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "negotiation", draft: null });
+    expect(turn.guardrails.passed).toBe(false);
+  });
+
+  it("hands off on low extractor confidence", async () => {
+    const holding: DraftResult = { reply: "Thanks! A colleague will follow up shortly.", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] };
+    const { deps } = setup([json({ ...recommendReply, confidence: 0.3 }), json(holding)]);
+    const { turn } = await runTurn(deps, input("hmm maybe something somewhere"));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "low_confidence" });
+  });
+
+  it("closes spam without calling the drafter", async () => {
+    const { client, deps } = setup([json(extractorOutput({ action: "close", confidence: 0.95 }))]);
+    const { turn, runs } = await runTurn(deps, input("We offer SEO services, reply YES"));
+    expect(turn).toMatchObject({ action: "close", draft: null, guardrails: { passed: true, attempts: 1 } });
+    expect(client.requests).toHaveLength(1);
+    expect(runs).toHaveLength(1);
+  });
+
+  it("hands off with the profile unchanged when extraction fails twice", async () => {
+    const { client, deps } = setup(["not json", "still not json"]);
+    const { turn, runs } = await runTurn(deps, input("hello"));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "low_confidence", draft: null, profile: emptyProfile });
+    expect(runs.map((r) => r.outcome)).toEqual(["error", "error"]);
+    expect(client.requests).toHaveLength(2);
+  });
+
+  it("hands off when the drafter fails twice", async () => {
+    const { deps } = setup([json(recommendReply), "{}", "{}"]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn).toMatchObject({ action: "handoff", handoffReason: "low_confidence", draft: null });
+    expect(runs.map((r) => [r.step, r.outcome])).toEqual([
+      ["extract", "ok"],
+      ["draft", "error"],
+      ["draft", "error"],
+    ]);
+  });
+
+  describe("enquiries about a specific listing", () => {
+    it("viewing request on an active listing: only that listing, even with a broad search", async () => {
+      const reply = extractorOutput({ action: "propose_viewing", intent: "rent", communities: ["Test Community"], enquiredListingRef: "TST-R-ABC-002" });
+      const draftReply: DraftResult = {
+        reply: "Yes, TST-R-ABC-002 in Other Tower is available. Which day and time suit you this weekend?",
+        replyLanguage: "en",
+        citedListingIds: ["lst_t02"],
+        proposedViewingSlots: [],
+      };
+      const { deps } = setup([json(reply), json(draftReply)]);
+      const { turn } = await runTurn(deps, input("Is TST-R-ABC-002 still available? Can I see it this weekend?"));
+      expect(turn).toMatchObject({ action: "propose_viewing", listingsConsidered: ["lst_t02"], guardrails: { passed: true } });
+    });
+
+    it("reserved listing: a note for the drafter, never the listing, plus real alternatives", async () => {
+      const reply = extractorOutput({
+        action: "recommend",
+        intent: "rent",
+        communities: ["Test Community"],
+        bedroomsMin: 2,
+        bedroomsMax: 2,
+        enquiredListingRef: "TST-R-ABC-003",
+      });
+      const draftReply: DraftResult = {
+        reply: "TST-R-ABC-003 is no longer available. TST-R-ABC-002 in Other Tower is a 2-bedroom at AED 112,000 per year.",
+        replyLanguage: "en",
+        citedListingIds: ["lst_t02"],
+        proposedViewingSlots: [],
+      };
+      const { client, deps } = setup([json(reply), json(draftReply)]);
+      const { turn } = await runTurn(deps, input("Is TST-R-ABC-003 still available?"));
+      expect(turn.listingsConsidered).not.toContain("lst_t03");
+      expect(turn.listingsConsidered.length).toBeGreaterThan(0);
+      expect(userContent(client, 1)).toContain("TST-R-ABC-003 is no longer available.");
+      expect(turn.guardrails.passed).toBe(true);
+    });
+
+    it("a reference with only a purpose to search on gets no random alternatives", async () => {
+      const reply = extractorOutput({ action: "recommend", intent: "rent", enquiredListingRef: "TST-R-ABC-999" });
+      const draftReply: DraftResult = {
+        reply: "I could not find TST-R-ABC-999 in our listings. Which area and how many bedrooms are you looking for?",
+        replyLanguage: "en",
+        citedListingIds: [],
+        proposedViewingSlots: [],
+      };
+      const { client, deps } = setup([json(reply), json(draftReply)]);
+      const { turn } = await runTurn(deps, input("Is TST-R-ABC-999 available?"));
+      expect(turn.listingsConsidered).toEqual([]);
+      expect(userContent(client, 1)).toContain("TST-R-ABC-999 is not in our current listings.");
+    });
+  });
+});
+
+describe("runTurn: ready / off-plan fallback", () => {
+  const sale = (id: string, price: number, status: "ready" | "off_plan") =>
+    testListing(id, price, null, {
+      reference: `TST-S-ABC-${id.slice(-3)}`,
+      purpose: "sale",
+      propertyType: "villa",
+      bedrooms: 4,
+      cheques: null,
+      completionStatus: status,
+      handoverQuarter: status === "off_plan" ? "2027-Q1" : null,
+      building: `Villa ${id.slice(-3)}`,
+    });
+  const buyReply = extractorOutput({
+    action: "recommend",
+    intent: "buy",
+    communities: ["Test Community"],
+    bedroomsMin: 4,
+    bedroomsMax: 4,
+    budgetMaxAed: 7_000_000,
+    completionStatus: "ready",
+  });
+  const offPlanDraft: DraftResult = {
+    reply: "Nothing ready matches right now. As an alternative, TST-S-ABC-s01 is a 4-bedroom villa, off-plan with expected handover 2027-Q1, at AED 6,885,000.",
+    replyLanguage: "en",
+    citedListingIds: ["lst_s01"],
+    proposedViewingSlots: [],
+  };
+
+  function run(listings: ReturnType<typeof sale>[], replies: FakeReply[]) {
+    const client = fakeClient(replies);
+    const deps = { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings), newId: () => TEST_RUN_ID };
+    return { client, result: runTurn(deps, input("4 bed villa in Test Community, ready, budget 7M")) };
+  }
+
+  it("offers off-plan listings as labelled alternatives when nothing ready matches", async () => {
+    const { client, result } = run([sale("lst_s01", 6_885_000, "off_plan")], [json(buyReply), json(offPlanDraft)]);
+    const { turn } = await result;
+    expect(turn).toMatchObject({ action: "recommend", listingsConsidered: ["lst_s01"], guardrails: { passed: true } });
+    const prompt = userContent(client, 1);
+    expect(prompt).toContain("The lead asked for a ready property, and nothing matches that.");
+    expect(prompt).toContain("TST-S-ABC-s01 (off-plan, expected handover 2027-Q1)");
+  });
+
+  it("does not fall back when a ready listing matches", async () => {
+    const readyDraft: DraftResult = { reply: "TST-S-ABC-s02 is a ready 4-bedroom villa at AED 6,500,000.", replyLanguage: "en", citedListingIds: ["lst_s02"], proposedViewingSlots: [] };
+    const { client, result } = run([sale("lst_s01", 6_885_000, "off_plan"), sale("lst_s02", 6_500_000, "ready")], [json(buyReply), json(readyDraft)]);
+    const { turn } = await result;
+    expect(turn.listingsConsidered).toEqual(["lst_s02"]);
+    expect(userContent(client, 1)).not.toContain("alternatives");
+  });
+
+  it("never relaxes the hard constraints: no fallback past budget or bedrooms", async () => {
+    const noMatch: DraftResult = { reply: "Nothing matches right now. Would you consider other areas?", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] };
+    const { result } = run([sale("lst_s03", 7_500_000, "off_plan")], [json(buyReply), json(noMatch)]);
+    const { turn } = await result;
+    expect(turn.listingsConsidered).toEqual([]);
+  });
+});
+
+describe("decideAction", () => {
+  it("lets a trigger override any non-handoff action, including close", () => {
+    expect(decideAction(extraction({ action: "close" }), "you idiot")).toEqual({ action: "handoff", handoffReason: "abusive" });
+  });
+
+  it("does not apply the confidence floor to close", () => {
+    expect(decideAction(extraction({ action: "close", confidence: 0.2 }), "buy followers")).toEqual({ action: "close", handoffReason: null });
+  });
+});

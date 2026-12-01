@@ -1,12 +1,15 @@
 /**
- * Agent loop (M1). Pure: conversation in, AgentTurn + RunLog[] out.
- *
- * Planned modules:
- * - llm/            provider config + client factory (done), logging wrapper + pricing (M1)
- * - extract.ts      fast model: conversation + profile -> ExtractionResult
- * - draft.ts        smart model: profile + action + ListingCard[] -> DraftResult
- * - guardrails.ts   deterministic checks on DraftResult (see docs/SPEC.md)
- * - turn.ts         orchestrates one turn, one regeneration on guardrail failure, then handoff
- * - prompts/        versioned prompt builders
+ * Agent loop. Pure: conversation in, AgentTurn + RunLog[] out. Side effects go through the
+ * injected InventoryTools and LoggedClient; the caller persists RunLogs.
  */
-export {};
+export { runTurn, decideAction, LOW_CONFIDENCE, MAX_DRAFT_ATTEMPTS, type TurnDeps, type TurnInput, type TurnOutput } from "./turn.js";
+export { extract, type Extraction, type ExtractInput } from "./extract.js";
+export { draft, type DraftInput } from "./draft.js";
+export { buildSearch, toProfilePatch } from "./extractor-output.js";
+export { mergeProfile, missingFields } from "./profile.js";
+export { validateDraft, detectHandoffTrigger, type ValidateInput } from "./guardrails/index.js";
+export { createInMemoryInventory, PRICE_BAND_SHARE } from "./tools/in-memory-inventory.js";
+export type { InventoryTools } from "./tools/tools.js";
+export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
+export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";
+export * from "./llm/index.js";
