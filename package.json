@@ -12,7 +12,9 @@
     "seed:generate": "tsx scripts/generate-seed.ts",
     "smoke": "pnpm --filter @lead-copilot/agent smoke",
     "agent:chat": "pnpm --filter @lead-copilot/agent chat",
-    "eval": "pnpm --filter @lead-copilot/evals eval"
+    "eval": "pnpm --filter @lead-copilot/evals eval",
+    "db:migrate": "pnpm --filter @lead-copilot/mcp-inventory db:migrate",
+    "db:load": "pnpm --filter @lead-copilot/mcp-inventory db:load"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

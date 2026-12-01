@@ -2,13 +2,13 @@
  * Agent loop. Pure: conversation in, AgentTurn + RunLog[] out. Side effects go through the
  * injected InventoryTools and LoggedClient; the caller persists RunLogs.
  */
-export { runTurn, decideAction, LOW_CONFIDENCE, MAX_DRAFT_ATTEMPTS, type TurnDeps, type TurnInput, type TurnOutput } from "./turn.js";
+export { runTurn, decideAction, LOW_CONFIDENCE, MAX_DRAFT_ATTEMPTS, type SearchInfo, type TurnDeps, type TurnInput, type TurnOutput } from "./turn.js";
 export { extract, type Extraction, type ExtractInput } from "./extract.js";
 export { draft, type DraftInput } from "./draft.js";
 export { buildSearch, toProfilePatch } from "./extractor-output.js";
 export { mergeProfile, missingFields } from "./profile.js";
 export { validateDraft, detectHandoffTrigger, detectScript, type ValidateInput } from "./guardrails/index.js";
-export { createInMemoryInventory, PRICE_BAND_SHARE } from "./tools/in-memory-inventory.js";
+export { createInMemoryInventory, passesHardFilters, similarityFor, type ListingEmbedding } from "./tools/in-memory-inventory.js";
 export type { InventoryTools } from "./tools/tools.js";
 export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
 export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";

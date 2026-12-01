@@ -41,6 +41,8 @@ docs/                 spec, architecture, decisions, milestones
 ```
 pnpm install
 docker compose up -d          # Postgres + pgvector on :5432
+pnpm db:migrate               # apply db/schema.sql (empty db) and db/migrations/*.sql once each
+pnpm db:load                  # upsert data/agency.json + data/listings.json into Postgres (idempotent)
 pnpm seed:generate            # regenerate data/*.json (deterministic)
 pnpm typecheck
 pnpm test

@@ -7,9 +7,14 @@ import { PRICE_BAND_SHARE, createInMemoryInventory } from "./in-memory-inventory
 
 const seed = z.array(Listing).parse(JSON.parse(readFileSync(new URL("../../../../data/listings.json", import.meta.url), "utf8")));
 const inv = createInMemoryInventory(seed);
-const search = (s: Partial<z.input<typeof ListingSearch>>) => inv.searchListings(ListingSearch.parse({ purpose: "rent", ...s }));
+const search = (s: Partial<z.input<typeof ListingSearch>>) => find(inv, { purpose: "rent", ...s });
 
 const mk = testListing;
+
+/** Search with no soft query embedding and return the listings. */
+async function find(inventory: ReturnType<typeof createInMemoryInventory>, s: z.input<typeof ListingSearch>) {
+  return (await inventory.searchListings({ search: ListingSearch.parse(s), queryEmbedding: null })).listings;
+}
 
 describe("searchListings on the seed data (starter case expectations)", () => {
   it("rent-complete-en-001: Arabian Ranches 3+ bed, pets, up to 240k, by end of Feb", async () => {
@@ -51,9 +56,7 @@ describe("searchListings on the seed data (starter case expectations)", () => {
   });
 
   it("buy-investor-offplan-001: off-plan 1 bed for sale around 1M", async () => {
-    const r = await inv.searchListings(
-      ListingSearch.parse({ purpose: "sale", bedroomsMin: 1, bedroomsMax: 1, priceMaxAed: 1_100_000, completionStatus: "off_plan" }),
-    );
+    const r = await find(inv, { purpose: "sale", bedroomsMin: 1, bedroomsMax: 1, priceMaxAed: 1_100_000, completionStatus: "off_plan" });
     for (const l of r) expect(l).toMatchObject({ purpose: "sale", completionStatus: "off_plan", bedrooms: 1 });
   });
 
@@ -61,8 +64,8 @@ describe("searchListings on the seed data (starter case expectations)", () => {
     const r = await search({ communities: ["Al Barsha"], bedroomsMin: 2, bedroomsMax: 2, limit: 10 });
     expect(r.map((l) => l.id)).not.toContain("lst_0111");
     const everything = await Promise.all([
-      inv.searchListings(ListingSearch.parse({ purpose: "rent", limit: 10, priceMaxAed: 10_000_000 })),
-      inv.searchListings(ListingSearch.parse({ purpose: "sale", limit: 10 })),
+      find(inv, { purpose: "rent", limit: 10, priceMaxAed: 10_000_000 }),
+      find(inv, { purpose: "sale", limit: 10 }),
     ]);
     const statuses = new Map(seed.map((l) => [l.id, l.status]));
     for (const l of everything.flat()) expect(statuses.get(l.id)).toBe("active");
@@ -114,7 +117,7 @@ describe("ranking", () => {
     mk("t_007", 113_000, "2027-01-25"), // band 1 (exactly 6k below the top), exact move-in date
   ]);
   const ids = async (s: Partial<z.input<typeof ListingSearch>>) =>
-    (await ranked.searchListings(ListingSearch.parse({ purpose: "rent", limit: 10, ...s }))).map((l) => l.id);
+    (await find(ranked, { purpose: "rent", limit: 10, ...s })).map((l) => l.id);
 
   it("uses a 5% band", () => {
     expect(PRICE_BAND_SHARE).toBe(0.05);
@@ -147,13 +150,13 @@ describe("ranking", () => {
   it("anchors bands at the top surviving price, not the cap", async () => {
     // Cap 240k (12k bands). Anchored at the cap, 230k would be band 0 and 227k band 1.
     const inv2 = createInMemoryInventory([mk("t_030", 230_000, "2026-12-24"), mk("t_031", 227_000, "2027-02-28")]);
-    const r = await inv2.searchListings(ListingSearch.parse({ purpose: "rent", priceMaxAed: 240_000, moveInDate: "2027-02-28" }));
+    const r = await find(inv2, { purpose: "rent", priceMaxAed: 240_000, moveInDate: "2027-02-28" });
     expect(r.map((l) => l.id)).toEqual(["t_031", "t_030"]);
   });
 
   it("puts listings with no date after dated ones in the same band", async () => {
     const tie = createInMemoryInventory([mk("t_010", 100_000, null), mk("t_011", 99_000, "2027-06-01")]);
-    const r = await tie.searchListings(ListingSearch.parse({ purpose: "rent", priceMaxAed: 100_000, moveInDate: "2027-01-01" }));
+    const r = await find(tie, { purpose: "rent", priceMaxAed: 100_000, moveInDate: "2027-01-01" });
     expect(r.map((l) => l.id)).toEqual(["t_011", "t_010"]);
   });
 
@@ -162,12 +165,47 @@ describe("ranking", () => {
       mk("t_020", 980_000, null, { purpose: "sale", cheques: null }),
       mk("t_021", 990_000, null, { purpose: "sale", cheques: null }),
     ]);
-    const r = await sales.searchListings(ListingSearch.parse({ purpose: "sale", priceMaxAed: 1_000_000, moveInDate: "2027-01-01" }));
+    const r = await find(sales, { purpose: "sale", priceMaxAed: 1_000_000, moveInDate: "2027-01-01" });
     expect(r.map((l) => l.id)).toEqual(["t_021", "t_020"]);
   });
 
   it("treats availableBy as a hard filter and moveInDate as ranking only", async () => {
     expect(await ids({ availableBy: "2027-01-16" })).toEqual(["t_001", "t_005", "t_003"]);
     expect(await ids({ moveInDate: "2027-01-16" })).toHaveLength(6);
+  });
+});
+
+describe("soft ranking with embeddings", () => {
+  const listings = [mk("t_101", 100_000, null), mk("t_102", 100_000, null), mk("t_103", 100_000, null)];
+  const vec = (x: number, y: number) => [x, y];
+  const embeddings = new Map([
+    ["t_101", { model: "m1", vector: vec(1, 0) }],
+    ["t_102", { model: "m1", vector: vec(0, 1) }],
+    ["t_103", { model: "m1", vector: vec(0.7, 0.7) }],
+  ]);
+  const search = ListingSearch.parse({ purpose: "rent", priceMaxAed: 100_000, softQuery: "sea view", limit: 10 });
+
+  it("orders by similarity to the query embedding", async () => {
+    const r = await createInMemoryInventory(listings, { embeddings }).searchListings({ search, queryEmbedding: { model: "m1", vector: vec(0, 1) } });
+    expect(r.ranking).toBe("semantic");
+    expect(r.listings.map((l) => l.id)).toEqual(["t_102", "t_103", "t_101"]);
+  });
+
+  it("refuses to soft-rank when the query model differs from the stored model", async () => {
+    const r = await createInMemoryInventory(listings, { embeddings }).searchListings({ search, queryEmbedding: { model: "m2", vector: vec(0, 1) } });
+    expect(r.ranking).toBe("default");
+    expect(r.rankingNote).toContain("3 of 3 listings have no m2 embedding");
+    expect(r.listings.map((l) => l.id)).toEqual(["t_101", "t_102", "t_103"]);
+  });
+
+  it("refuses when any survivor has no embedding", async () => {
+    const partial = new Map([...embeddings].filter(([id]) => id !== "t_103"));
+    const r = await createInMemoryInventory(listings, { embeddings: partial }).searchListings({ search, queryEmbedding: { model: "m1", vector: vec(0, 1) } });
+    expect(r.ranking).toBe("default");
+  });
+
+  it("ignores a query embedding when the search has no soft query", async () => {
+    const r = await createInMemoryInventory(listings, { embeddings }).searchListings({ search: { ...search, softQuery: null }, queryEmbedding: { model: "m1", vector: vec(0, 1) } });
+    expect(r).toMatchObject({ ranking: "default", rankingNote: null });
   });
 });

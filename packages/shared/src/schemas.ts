@@ -93,6 +93,22 @@ export const Agency = z.object({
 });
 export type Agency = z.infer<typeof Agency>;
 
+/** A soft query embedded by the agent. The inventory only soft-ranks when its listings were embedded with the same model. */
+export const QueryEmbedding = z.object({ model: z.string(), vector: z.array(z.number()) });
+export type QueryEmbedding = z.infer<typeof QueryEmbedding>;
+
+/** Input of the search_listings tool. */
+export const SearchListingsInput = z.object({ search: ListingSearch, queryEmbedding: QueryEmbedding.nullable() });
+export type SearchListingsInput = z.infer<typeof SearchListingsInput>;
+
+/** Output of the search_listings tool. `ranking` says whether a soft query was used to order the results. */
+export const InventorySearchResult = z.object({
+  listings: z.array(ListingCard),
+  ranking: z.enum(["semantic", "default"]),
+  rankingNote: z.string().nullable(),
+});
+export type InventorySearchResult = z.infer<typeof InventorySearchResult>;
+
 // ---------- Lead profile ----------
 
 export const Language = z.enum(["en", "ar", "arabizi", "mixed", "other"]);

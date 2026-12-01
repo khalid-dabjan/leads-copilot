@@ -9,8 +9,10 @@ import {
   type GuardrailIssue,
   type GuardrailResult,
   type HandoffReason,
+  type InventorySearchResult,
   type LeadProfile,
   type ListingSearch,
+  type QueryEmbedding,
   type RunLog,
 } from "@lead-copilot/shared";
 import { draft } from "./draft.js";
@@ -50,7 +52,11 @@ export type TurnOutput = {
   runs: RunLog[];
   /** What the extractor returned, for display and evals. Null when extraction failed. */
   extraction: ExtractionResult | null;
+  /** How the listing search ranked its results, when a search ran. */
+  search: SearchInfo | null;
 };
+
+export type SearchInfo = { ranking: InventorySearchResult["ranking"]; rankingNote: string | null };
 
 /**
  * One agent turn: extract, apply deterministic handoff triggers, look up listings, draft, validate,
@@ -82,10 +88,10 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
   }
 
   // 3. Listings and notes for the drafter.
-  const { listings, notes } =
+  const { listings, notes, search } =
     action === "recommend" || action === "propose_viewing"
-      ? await gatherListings(tools, action, profile, extraction)
-      : { listings: [], notes: [] };
+      ? await gatherListings(tools, action, profile, extraction, null)
+      : { listings: [], notes: [], search: null };
   const listingsConsidered = listings.map((l) => l.id);
 
   // 4. Draft, validate, regenerate once.
@@ -116,13 +122,13 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
         draft: null,
         listingsConsidered,
         guardrails: { passed: false, issues, attempts: attempt },
-      });
+      }, search);
     }
 
     issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages });
     if (issues.length === 0) {
       runs.push(...drafted.logs);
-      return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } });
+      return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } }, search);
     }
     runs.push(...markGuardrailFail(drafted.logs, issues));
   }
@@ -136,7 +142,7 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
     draft: null,
     listingsConsidered,
     guardrails: { passed: false, issues, attempts: MAX_DRAFT_ATTEMPTS },
-  });
+  }, search);
 }
 
 export function decideAction(extraction: ExtractionResult, latestLeadMessage: string): { action: AgentAction; handoffReason: HandoffReason | null } {
@@ -159,8 +165,10 @@ async function gatherListings(
   action: "recommend" | "propose_viewing",
   profile: LeadProfile,
   extraction: ExtractionResult,
-): Promise<{ listings: ListingCard[]; notes: string[] }> {
+  queryEmbedding: QueryEmbedding | null,
+): Promise<{ listings: ListingCard[]; notes: string[]; search: SearchInfo | null }> {
   const notes: string[] = [];
+  let info: SearchInfo | null = null;
   const listings: ListingCard[] = [];
   const ref = profile.enquiredListingRef;
   const refIsNew = extraction.profilePatch.enquiredListingRef !== undefined;
@@ -179,18 +187,20 @@ async function gatherListings(
   const wantAlternatives = !(action === "propose_viewing" && enquiredActive);
   if (wantAlternatives && extraction.search && hasConstraint(extraction.search)) {
     const search = extraction.search;
-    let found = await tools.searchListings(search);
+    let result = await tools.searchListings({ search, queryEmbedding });
     // Ready vs off-plan is a preference, not a D4 hard constraint. When it empties the result, offer
     // the other kind as clearly labelled alternatives instead of nothing (D18).
-    if (found.length === 0 && search.completionStatus !== null) {
-      found = await tools.searchListings({ ...search, completionStatus: null });
-      if (found.length > 0) notes.push(completionFallbackNote(search.completionStatus, found));
+    if (result.listings.length === 0 && search.completionStatus !== null) {
+      result = await tools.searchListings({ search: { ...search, completionStatus: null }, queryEmbedding });
+      if (result.listings.length > 0) notes.push(completionFallbackNote(search.completionStatus, result.listings));
     }
+    info = { ranking: result.ranking, rankingNote: result.rankingNote };
+    const found = result.listings;
     for (const card of found) {
       if (!listings.some((l) => l.id === card.id)) listings.push(card);
     }
   }
-  return { listings: listings.slice(0, MAX_LISTINGS), notes };
+  return { listings: listings.slice(0, MAX_LISTINGS), notes, search: info };
 }
 
 function completionFallbackNote(wanted: "ready" | "off_plan", found: ListingCard[]): string {
@@ -216,6 +226,11 @@ function noDraft(): GuardrailResult {
   return { passed: true, issues: [], attempts: 1 };
 }
 
-function finish(runs: RunLog[], extraction: ExtractionResult | null, turn: { runId: string; action: AgentAction; handoffReason: HandoffReason | null; profile: LeadProfile; draft: DraftResult | null; listingsConsidered: string[]; guardrails: GuardrailResult }): TurnOutput {
-  return { turn: AgentTurn.parse(turn), runs, extraction };
+function finish(
+  runs: RunLog[],
+  extraction: ExtractionResult | null,
+  turn: { runId: string; action: AgentAction; handoffReason: HandoffReason | null; profile: LeadProfile; draft: DraftResult | null; listingsConsidered: string[]; guardrails: GuardrailResult },
+  search: SearchInfo | null = null,
+): TurnOutput {
+  return { turn: AgentTurn.parse(turn), runs, extraction, search };
 }
