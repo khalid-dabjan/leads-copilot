@@ -121,6 +121,11 @@ export function createMockCrmAdapter(options: { baseUrl: string; fetch?: FetchLi
       return { externalId, created: !existing, statusWritten: status, notesAdded, droppedFields: dropped };
     },
 
+    async listNotes(contactId) {
+      const { results } = await call(`/contacts/${encodeURIComponent(contactId)}/notes`, z.object({ results: z.array(MockCrmNote) }));
+      return results.map((n) => ({ text: n.text, createdOn: n.createdOn }));
+    },
+
     async addNote(contactId, text) {
       const note = await call(`/contacts/${encodeURIComponent(contactId)}/notes`, MockCrmNote, { method: "POST", body: { text } });
       return { noteId: note.id };

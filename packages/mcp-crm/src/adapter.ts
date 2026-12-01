@@ -10,6 +10,8 @@ export type CrmAdapter = {
   /** Create or update the contact for lead.phoneE164, and add the summary as a note when it changed. */
   upsertLead(lead: CrmLead): Promise<CrmUpsertResult>;
   addNote(contactId: string, text: string): Promise<{ noteId: string }>;
+  /** Notes on a contact, oldest first. */
+  listNotes(contactId: string): Promise<{ text: string; createdOn: string }[]>;
 };
 
 export class CrmError extends Error {

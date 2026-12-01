@@ -3,6 +3,17 @@ import { formatDate } from "./prompts/format.js";
 import { missingFields } from "./profile.js";
 
 const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
+
+/** Plain words for the fields a lead still has to tell us, as an agent would write them. */
+const MISSING_LABEL: Record<string, string> = {
+  intent: "rent or buy",
+  communities: "area",
+  bedroomsMin: "bedrooms",
+  budgetMaxAed: "budget",
+  moveIn: "move-in date",
+  financing: "cash or mortgage",
+  buyerType: "investor or end user",
+};
 const bedroomText = (min: number | null, max: number | null) => {
   const one = (n: number) => (n === 0 ? "studio" : `${n}-bedroom`);
   if (min === null && max === null) return null;
@@ -20,7 +31,11 @@ export function summarizeProfile(p: LeadProfile): string {
   const verb = p.intent === "rent" ? "Wants to rent" : p.intent === "buy" ? "Wants to buy" : "Looking for";
   const where = p.communities.length > 0 ? ` in ${p.communities.join(" or ")}` : "";
   if (what || where || p.intent !== "unknown") lines.push(`${verb}${what ? ` a ${what}` : " a property"}${where}.`);
-  if (p.budgetMaxAed !== null) lines.push(`Budget ${p.budgetMinAed !== null ? `${aed(p.budgetMinAed)} to ` : "up to "}${aed(p.budgetMaxAed)}${p.intent === "rent" ? " per year" : ""}.`);
+  if (p.budgetMaxAed !== null) {
+    const lead = p.budgetIsApproximate ? "about " : p.budgetMinAed !== null ? "" : "up to ";
+    const range = p.budgetMinAed !== null ? `${aed(p.budgetMinAed)} to ${aed(p.budgetMaxAed)}` : aed(p.budgetMaxAed);
+    lines.push(`Budget ${lead}${range}${p.intent === "rent" ? " per year" : ""}.`);
+  }
   if (p.moveIn) lines.push(`Move-in: ${formatDate(p.moveIn)}.`);
   if (p.intent === "buy") {
     const fin = [p.financing !== "unknown" ? p.financing : null, p.mortgagePreApproved ? "pre-approved" : null, p.buyerType !== "unknown" ? p.buyerType.replace("_", " ") : null].filter(Boolean);
@@ -31,7 +46,7 @@ export function summarizeProfile(p: LeadProfile): string {
   if (p.niceToHaves.length > 0) lines.push(`Nice to have: ${p.niceToHaves.join(", ")}.`);
   if (p.enquiredListingRef) lines.push(`Asked about ${p.enquiredListingRef}.`);
   const missing = p.intent === "unknown" ? [] : missingFields(p);
-  if (missing.length > 0) lines.push(`Still unknown: ${missing.join(", ")}.`);
+  if (missing.length > 0) lines.push(`Still unknown: ${missing.map((f) => MISSING_LABEL[f] ?? f).join(", ")}.`);
   return lines.join("\n") || "No requirements captured yet.";
 }
 

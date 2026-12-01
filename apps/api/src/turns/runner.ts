@@ -18,9 +18,14 @@ export type RunnerDeps = {
   today?: () => string;
   /** Injected for tests (crash simulation); defaults to the agent's runTurn. */
   runTurn?: typeof runTurn;
-  /** Checked before each turn: false skips the model calls (the daily budget, step 3). */
+  /** Checked before each turn: false skips the model calls (the daily budget, D23). */
   canRun?: () => Promise<{ ok: true } | { ok: false; reason: string }>;
+  /** At most one turn per conversation per this many ms; messages in between coalesce (D23). */
+  minTurnIntervalMs?: number;
 };
+
+/** One turn per conversation every 3 s at most: a burst of messages becomes one turn. */
+export const MIN_TURN_INTERVAL_MS = 3000;
 
 export type TurnRunner = {
   /** Run a turn for this conversation now, or once more after the one already running. */
@@ -45,13 +50,19 @@ export const dubaiToday = () => new Date().toLocaleDateString("en-CA", { timeZon
 export function createTurnRunner(d: RunnerDeps): TurnRunner {
   const running = new Map<string, Promise<void>>();
   const again = new Set<string>();
+  const lastStart = new Map<string, number>();
+  const interval = d.minTurnIntervalMs ?? MIN_TURN_INTERVAL_MS;
   const today = d.today ?? dubaiToday;
   const run = d.runTurn ?? runTurn;
 
   async function loop(id: string): Promise<void> {
     try {
       do {
+        const wait = (lastStart.get(id) ?? 0) + interval - Date.now();
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        // Cleared after the wait: messages that arrived during it are part of this turn, not another one.
         again.delete(id);
+        lastStart.set(id, Date.now());
         await withLock(id, () => turnOnce(id));
       } while (again.has(id));
     } catch (err) {

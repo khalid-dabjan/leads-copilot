@@ -68,6 +68,7 @@ function draft(over: Partial<ConsoleDraft> & Pick<ConsoleDraft, "action" | "body
     editDiff: null,
     editRatio: null,
     decidedAt: null,
+    error: null,
     ...over,
   };
 }
@@ -382,7 +383,7 @@ export const MOCK_CRM: Record<string, CrmView> = {
     contact: mohContact,
     notes: [
       {
-        text: "Wants to rent a 2-bedroom apartment in Jumeirah Village Circle.\nBudget up to AED 125,000 per year.\nNice to have: furnished.\nStill unknown: moveIn.\n\n[lead-copilot:summary:4be1a07c93d2]",
+        text: "Wants to rent a 2-bedroom apartment in Jumeirah Village Circle.\nBudget about AED 125,000 per year.\nNice to have: furnished.\nStill unknown: move-in date.\n\n[lead-copilot:summary:4be1a07c93d2]",
         createdOn: "December 1, 2026",
       },
     ],

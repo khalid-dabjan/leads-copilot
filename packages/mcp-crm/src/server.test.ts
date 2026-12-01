@@ -23,7 +23,7 @@ describe("mcp-crm over MCP", () => {
 
   it("lists the three tools with output schemas", async () => {
     const { tools: list } = await client.listTools();
-    expect(list.map((t) => t.name).sort()).toEqual(["add_note", "find_contact", "upsert_lead"]);
+    expect(list.map((t) => t.name).sort()).toEqual(["add_note", "find_contact", "list_notes", "upsert_lead"]);
     for (const t of list) expect(t.outputSchema).toBeDefined();
   });
 
@@ -38,6 +38,9 @@ describe("mcp-crm over MCP", () => {
     expect(first).toMatchObject({ created: true, statusWritten: "qualified", notesAdded: 1 });
     const second = await tools.upsertLead(lead);
     expect(second).toMatchObject({ externalId: first.externalId, created: false, notesAdded: 0 });
+    const notes = await tools.listNotes(first.externalId);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]?.text).toContain("Wants to rent");
   });
 
   it("reports an unreachable CRM as a readable tool error", async () => {

@@ -209,6 +209,9 @@ importers:
       '@lead-copilot/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      diff:
+        specifier: ^9.0.0
+        version: 9.0.0
       hono:
         specifier: ^4.13.23
         version: 4.13.23
@@ -219,9 +222,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@lead-copilot/mcp-crm':
+        specifier: workspace:*
+        version: link:../../packages/mcp-crm
       '@lead-copilot/mcp-inventory':
         specifier: workspace:*
         version: link:../../packages/mcp-inventory
+      '@lead-copilot/mock-crm':
+        specifier: workspace:*
+        version: link:../../services/mock-crm
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -1225,6 +1234,10 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  diff@9.0.0:
+    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
+    engines: {node: '>=0.3.1'}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -2715,6 +2728,8 @@ snapshots:
   depd@2.0.0: {}
 
   detect-libc@2.1.2: {}
+
+  diff@9.0.0: {}
 
   dunder-proto@1.0.1:
     dependencies:

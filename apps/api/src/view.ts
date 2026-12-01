@@ -22,7 +22,7 @@ export function attentionOf(latest: ConsoleDraft | null, lastMessage: MessageRow
   const unanswered = lastMessage?.direction === "inbound" && (!latest || Date.parse(latest.createdAt) < lastMessage.createdAt.getTime());
   if (unanswered) return { attention: "needs_review", reason: null };
   if (!latest) return { attention: "waiting", reason: null };
-  if (latest.status === "pending") return latest.action === "handoff" ? { attention: "handoff", reason: latest.handoffReason } : { attention: "needs_review", reason: null };
+  if (latest.status === "pending") return latest.action === "handoff" ? { attention: "handoff", reason: latest.error ?? latest.handoffReason } : { attention: "needs_review", reason: null };
   if (latest.status === "closed") return { attention: "closed", reason: "not a lead" };
   return { attention: "waiting", reason: null };
 }

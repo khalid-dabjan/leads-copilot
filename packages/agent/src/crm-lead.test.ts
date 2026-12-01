@@ -23,8 +23,12 @@ describe("summarizeProfile", () => {
   });
 
   it("lists what is still unknown, and handles an empty profile", () => {
-    expect(summarizeProfile(LeadProfile.parse({ intent: "rent", communities: ["Jumeirah Village Circle"] }))).toContain("Still unknown: bedroomsMin, budgetMaxAed, moveIn.");
+    expect(summarizeProfile(LeadProfile.parse({ intent: "rent", communities: ["Jumeirah Village Circle"] }))).toContain("Still unknown: bedrooms, budget, move-in date.");
     expect(summarizeProfile(LeadProfile.parse({}))).toBe("No requirements captured yet.");
+  });
+
+  it("says 'about' for an approximate budget", () => {
+    expect(summarizeProfile(LeadProfile.parse({ intent: "rent", budgetMaxAed: 125_000, budgetIsApproximate: true }))).toContain("Budget about AED 125,000 per year.");
   });
 
   it("contains no em dashes", () => {

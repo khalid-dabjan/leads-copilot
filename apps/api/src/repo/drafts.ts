@@ -100,6 +100,7 @@ export async function listDrafts(sql: Q, conversationId: string): Promise<{ draf
       editDiff: r.editDiff === null ? null : z.array(DiffPart).parse(r.editDiff),
       editRatio: r.editRatio,
       decidedAt: r.decidedAt ? r.decidedAt.toISOString() : null,
+      error: turn.error,
     });
     return { draft, turn };
   });

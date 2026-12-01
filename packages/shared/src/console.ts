@@ -49,6 +49,8 @@ export const ConsoleDraft = z.object({
   editDiff: z.array(DiffPart).nullable(),
   editRatio: z.number().min(0).max(1).nullable(),
   decidedAt: z.string().nullable(),
+  /** Why the agent did not produce a turn normally (e.g. "Daily demo budget reached"); null when it did. */
+  error: z.string().nullable().default(null),
 });
 export type ConsoleDraft = z.infer<typeof ConsoleDraft>;
 

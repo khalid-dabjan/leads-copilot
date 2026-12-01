@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { createLoggedClient, createMessagesClient, loadLlmConfig, openEmbedder, openInventory, type OpenedInventory } from "@lead-copilot/agent";
+import { createLoggedClient, createMessagesClient, loadLlmConfig, openCrm, openEmbedder, openInventory, type OpenedInventory } from "@lead-copilot/agent";
+import { costToday } from "./summary.js";
 import { Agency } from "@lead-copilot/shared";
 import type { AppDeps } from "./app.js";
 import type { ApiConfig } from "./config.js";
@@ -42,8 +43,17 @@ export async function createProductionDeps(config: ApiConfig): Promise<{ deps: A
     mcpCwd: root("packages/mcp-inventory"),
     databaseUrl: config.databaseUrl,
   });
+  // mcp-crm is spawned now; the mock CRM behind it may come up later, so a sync fails softly until then.
+  const crm = await openCrm({
+    mcpEntry: root("packages/mcp-crm/src/stdio.ts"),
+    mcpCwd: root("packages/mcp-crm"),
+    crmUrl: config.mockCrmUrl,
+    communities: await inventory.tools.listCommunities(),
+  });
   const bus = createEventBus();
   const runner = createTurnRunner({
+    // Past the daily budget, turns are stored as a visible handoff instead of calling the models (D23).
+    canRun: async () => ((await costToday(sql)) >= config.dailyBudgetUsd ? { ok: false, reason: "Daily demo budget reached" } : { ok: true }),
     sql,
     bus,
     agencyId: config.agencyId,
@@ -52,9 +62,10 @@ export async function createProductionDeps(config: ApiConfig): Promise<{ deps: A
   });
   console.log(`soft ranking ${soft.status}`);
   return {
-    deps: { config, sql, bus, runner },
+    deps: { config, sql, bus, runner, crm: crm.tools, listBuildings: () => inventory.tools.listBuildings() },
     close: async () => {
       await runner.idle();
+      await crm.close();
       await inventory.close();
       await sql.end({ timeout: 5 });
     },

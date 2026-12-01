@@ -64,5 +64,15 @@ export function createCrmServer(adapter: CrmAdapter): McpServer {
     async ({ contactId, text }) => safely("add_note", () => adapter.addNote(contactId, text)),
   );
 
+  server.registerTool(
+    "list_notes",
+    {
+      description: "Notes on a CRM contact, oldest first.",
+      inputSchema: { contactId: z.string() },
+      outputSchema: z.object({ notes: z.array(z.object({ text: z.string(), createdOn: z.string() })) }),
+    },
+    async ({ contactId }) => safely("list_notes", async () => ({ notes: await adapter.listNotes(contactId) })),
+  );
+
   return server;
 }

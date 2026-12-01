@@ -11,7 +11,7 @@ const skipReason = inject("apiSkipReason");
 if (skipReason) console.warn(`Skipping API tests: ${skipReason}`);
 
 const EMILY = "+971501110001";
-const json = async (h: Harness, path: string) => (await h.app.request(path)).json() as Promise<unknown>;
+const json = async (h: Harness, path: string) => (await h.request(path)).json() as Promise<unknown>;
 const detail = async (h: Harness, id: string) => ConversationDetail.parse(await json(h, `/api/conversations/${id}`));
 const list = async (h: Harness) => z.array(ConversationSummary).parse(await json(h, "/api/conversations"));
 
@@ -150,7 +150,9 @@ describe.skipIf(!url)("API core", () => {
       await postWebhook(h.app, waPayload(EMILY, "Hi"));
       await h.deps.runner.idle();
       const [c] = await list(h);
-      expect(c).toMatchObject({ attention: "handoff", attentionReason: "low_confidence" });
+      // The actual error, not a generic reason: the agent at the console knows what went wrong.
+      expect(c).toMatchObject({ attention: "handoff", attentionReason: "mcp-inventory is not working" });
+      expect((await detail(h, c!.id)).drafts[0]?.error).toBe("mcp-inventory is not working");
     });
 
     it("lets only one instance run a conversation (advisory lock)", async () => {
@@ -239,7 +241,7 @@ describe.skipIf(!url)("API core", () => {
     it("streams them over SSE", async () => {
       const h = open();
       const abort = new AbortController();
-      const res = await h.app.request("/events", { signal: abort.signal });
+      const res = await h.request("/events", { signal: abort.signal });
       expect(res.headers.get("content-type")).toContain("text/event-stream");
       const reader = res.body!.getReader();
       const first = new TextDecoder().decode((await reader.read()).value);
@@ -256,8 +258,8 @@ describe.skipIf(!url)("API core", () => {
   describe("read endpoints", () => {
     it("returns 404 for unknown or malformed ids, and every turn's RunLogs", async () => {
       const h = open();
-      expect((await h.app.request("/api/conversations/not-a-uuid")).status).toBe(404);
-      expect((await h.app.request("/api/conversations/00000000-0000-4000-8000-000000000000")).status).toBe(404);
+      expect((await h.request("/api/conversations/not-a-uuid")).status).toBe(404);
+      expect((await h.request("/api/conversations/00000000-0000-4000-8000-000000000000")).status).toBe(404);
       await postWebhook(h.app, waPayload(EMILY, "Hi"));
       await h.deps.runner.idle();
       const [c] = await list(h);

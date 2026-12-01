@@ -4,7 +4,10 @@ import { createInMemoryInventory, createLoggedClient, type MessagesClient, type 
 import { TEST_TODAY, extractorOutput, fakeMessage, testConfig } from "@lead-copilot/agent/testing";
 import { Listing, type DraftResult, type ExtractorOutput, type WhatsAppInbound } from "@lead-copilot/shared";
 import { z } from "zod";
+import { createMockCrmAdapter, type FetchLike } from "@lead-copilot/mcp-crm";
+import { createMockCrm, type MockCrm } from "@lead-copilot/mock-crm";
 import { createApp, type AppDeps } from "../src/app.js";
+import { SESSION_COOKIE, createSessionToken } from "../src/auth.js";
 import { loadApiConfig } from "../src/config.js";
 import { connectDb, type Db } from "../src/db.js";
 import { createEventBus, type ApiEvent } from "../src/events.js";
@@ -44,11 +47,23 @@ export type Harness = {
   deps: AppDeps;
   app: ReturnType<typeof createApp>;
   events: ApiEvent[];
+  /** The in-process mock CRM behind the adapter (null when the harness runs without a CRM). */
+  crm: MockCrm | null;
+  /** A request with a valid console session cookie. */
+  request: (path: string, init?: RequestInit) => Promise<Response>;
   close: () => Promise<void>;
 };
 
-export function harness(url: string, client: MessagesClient, extra: Partial<RunnerDeps> = {}, sql = connectDb(url, { max: 5 })): Harness {
-  const config = loadApiConfig({ DATABASE_URL: url, WHATSAPP_APP_SECRET: "test-secret" });
+export type HarnessOptions = {
+  runner?: Partial<RunnerDeps>;
+  /** "up": in-process mock CRM; "down": every CRM call fails to connect; "none": no CRM configured. */
+  crm?: "up" | "down" | "none";
+  app?: Partial<AppDeps>;
+  sql?: Db;
+};
+
+export function harness(url: string, client: MessagesClient, extra: Partial<RunnerDeps> = {}, sql = connectDb(url, { max: 5 }), opts: HarnessOptions = {}): Harness {
+  const config = loadApiConfig({ DATABASE_URL: url, WHATSAPP_APP_SECRET: "test-secret", DEMO_PASSCODE: "open-sesame", SESSION_SECRET: "test-session-secret" });
   const bus = createEventBus();
   const events: ApiEvent[] = [];
   bus.subscribe((e) => events.push(e));
@@ -59,10 +74,28 @@ export function harness(url: string, client: MessagesClient, extra: Partial<Runn
     agency: AGENCY,
     turn: { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings) },
     today: () => TEST_TODAY,
+    minTurnIntervalMs: 0,
     ...extra,
   });
-  const deps: AppDeps = { config, sql, bus, runner };
-  return { sql, deps, app: createApp(deps), events, close: async () => (await runner.idle(), await sql.end({ timeout: 2 })) };
+  const mode = opts.crm ?? "up";
+  const crm = mode === "up" ? createMockCrm([], { now: () => new Date("2026-12-01T09:00:00Z") }) : null;
+  const down: FetchLike = async () => {
+    throw Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:4010"), { code: "ECONNREFUSED" }) });
+  };
+  const crmTools =
+    mode === "none"
+      ? null
+      : createMockCrmAdapter({ baseUrl: "http://crm.test", fetch: crm ? async (u, init) => crm.app.request(u, init) : down, communities: [...new Set(listings.map((l) => l.community))] });
+  const deps: AppDeps = { config, sql, bus, runner, crm: crmTools, listBuildings: async () => [...new Set(listings.map((l) => l.building))], ...opts.app };
+  const app = createApp(deps);
+  const cookie = `${SESSION_COOKIE}=${createSessionToken(config.sessionSecret)}`;
+  const request = async (path: string, init: RequestInit = {}) => app.request(path, { ...init, headers: { ...(init.headers as Record<string, string>), cookie } });
+  return { sql, deps, app, events, crm, request, close: async () => (await runner.idle(), await sql.end({ timeout: 2 })) };
+}
+
+export async function postJson(h: Harness, path: string, body: unknown = {}) {
+  const res = await h.request(path, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }
 
 let seq = 0;

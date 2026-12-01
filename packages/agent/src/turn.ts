@@ -243,7 +243,9 @@ function hasConstraint(s: ListingSearch): boolean {
 
 function markGuardrailFail(logs: RunLog[], issues: GuardrailIssue[]): RunLog[] {
   // The last log is the attempt whose draft was rejected; earlier ones (parse retries) keep their outcome.
-  return logs.map((l, i) => (i === logs.length - 1 ? { ...l, outcome: "guardrail_fail", meta: { ...l.meta, issues: issues.map((x) => x.code) } } : l));
+  return logs.map((l, i) =>
+    i === logs.length - 1 ? { ...l, outcome: "guardrail_fail", meta: { ...l.meta, issues: issues.map((x) => x.code), issueDetails: issues.map((x) => ({ code: x.code, detail: x.detail })) } } : l,
+  );
 }
 
 /** Guardrail result for a turn that produced no draft (close, or the extractor failed). */

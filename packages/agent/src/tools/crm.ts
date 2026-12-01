@@ -8,6 +8,7 @@ export type CrmTools = {
   findContact(phone: string): Promise<CrmContact | null>;
   upsertLead(lead: CrmLead): Promise<CrmUpsertResult>;
   addNote(contactId: string, text: string): Promise<{ noteId: string }>;
+  listNotes(contactId: string): Promise<{ text: string; createdOn: string }[]>;
 };
 
 export function createMcpCrm(client: McpToolCaller): CrmTools {
@@ -15,6 +16,7 @@ export function createMcpCrm(client: McpToolCaller): CrmTools {
     findContact: async (phone) => (await callTool(client, "find_contact", { phone }, z.object({ contact: CrmContact.nullable() }))).contact,
     upsertLead: (lead) => callTool(client, "upsert_lead", { lead: CrmLead.parse(lead) }, CrmUpsertResult),
     addNote: (contactId, text) => callTool(client, "add_note", { contactId, text }, z.object({ noteId: z.string() })),
+    listNotes: async (contactId) => (await callTool(client, "list_notes", { contactId }, z.object({ notes: z.array(z.object({ text: z.string(), createdOn: z.string() })) }))).notes,
   };
 }
 

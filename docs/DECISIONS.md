@@ -118,5 +118,13 @@ The mock CRM is deliberately messy (three record shapes, free-text statuses, pho
 - **SSE.** `/events` streams ids only (`message.created`, `turn.started`, `draft.updated`, `profile.updated`, `turn.finished`, `conversation.updated`); the console refetches, so an event can never carry stale data.
 - **Attention** (needs review, needs a human, waiting on lead, closed) is derived from the latest non-superseded draft and the last message, not stored.
 
+## D23. Demo access, limits and the approval path
+- **Passcode session.** `POST /api/auth/login` with the demo passcode sets an httpOnly, SameSite=Lax cookie (Secure behind HTTPS) signed with HMAC from `SESSION_SECRET`, valid 12 hours. Everything except health, login and the signed webhook needs it. A console session may also post to the webhook without a signature: that is the lead simulator. No user accounts: this is a demo behind one shared passcode.
+- **Rate limits** (in-memory sliding windows, per IP via the first `X-Forwarded-For` hop): login 5 per minute, webhook and simulator 20 per minute. At most one turn per conversation every 3 seconds; messages in between coalesce into the next turn.
+- **Daily budget.** Before each turn the API sums today's model cost (Dubai calendar day) from `agent_runs`. Past `DEMO_DAILY_BUDGET_USD` (default $2) it stores the message and a pending handoff with the error "Daily demo budget reached" instead of calling the models, so a public demo cannot run up a bill and nobody is left wondering why the agent went quiet.
+- **Approve / edit / reject.** Decided once: the status check sits in the UPDATE, so a second decision gets 409. The outbound message and the decision are one transaction. Edited text gets a word diff (jsdiff `diffWords`, which keeps a multi-word change as one run) and an edit ratio (share of characters changed), and the guardrails run on it as warnings that never block. A handoff without a draft is answered through the same edit endpoint. Arabic replies get Latin runs isolated at send time (D24).
+- **CRM sync on approval** (SPEC step 8) goes through mcp-crm and is idempotent (D20). It never undoes or fails an approval: an error (with its network cause, e.g. "fetch failed: connect ECONNREFUSED") is stored on the conversation, shown in the console, and retried with `POST /api/conversations/:id/crm/sync`.
+- **Turn errors are visible.** A draft row carries the reason a turn did not run normally (budget, inventory down), and the conversation shows it as its attention reason instead of a generic "low confidence".
+
 ## Open questions
 - Arabizi replies: answer in Arabic script or in Arabizi? Default to English plus Arabic script for now, revisit after talking to agents.
