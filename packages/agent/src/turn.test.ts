@@ -240,7 +240,7 @@ describe("runTurn: ready / off-plan fallback", () => {
     expect(turn).toMatchObject({ action: "recommend", listingsConsidered: ["lst_s01"], guardrails: { passed: true } });
     const prompt = userContent(client, 1);
     expect(prompt).toContain("The lead asked for a ready property, and nothing matches that.");
-    expect(prompt).toContain("TST-S-ABC-s01 (off-plan, expected handover 2027-Q1)");
+    expect(prompt).toContain("TST-S-ABC-s01 (off-plan, expected handover Q1 2027)");
   });
 
   it("does not fall back when a ready listing matches", async () => {

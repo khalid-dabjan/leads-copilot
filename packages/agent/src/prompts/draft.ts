@@ -1,7 +1,7 @@
 import type { Agency, AgentAction, ChatMessage, GuardrailIssue, HandoffReason, LeadProfile, ListingCard } from "@lead-copilot/shared";
 import { formatConversation, formatListingForDraft } from "./format.js";
 
-export const DRAFT_PROMPT_VERSION = "draft.v3";
+export const DRAFT_PROMPT_VERSION = "draft.v4";
 
 export type DraftPromptInput = {
   today: string;

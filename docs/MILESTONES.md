@@ -44,3 +44,6 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 - [ ] README with screenshots, results, and how to run
 - [ ] 2 to 3 minute demo video
 - [ ] Deck built from `docs/`
+
+## Backlog
+- [ ] Near-miss alternatives: when nothing matches, relax one constraint (adjacent community, budget +10%, or one bedroom fewer) and present the results as labelled alternatives, like the off-plan fallback (D18).

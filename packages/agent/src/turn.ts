@@ -16,6 +16,7 @@ import {
 import { draft } from "./draft.js";
 import { extract } from "./extract.js";
 import { detectHandoffTrigger, validateDraft } from "./guardrails/index.js";
+import { formatQuarter } from "./prompts/format.js";
 import type { LlmConfig, LoggedClient } from "./llm/index.js";
 import type { InventoryTools } from "./tools/tools.js";
 
@@ -195,7 +196,7 @@ async function gatherListings(
 function completionFallbackNote(wanted: "ready" | "off_plan", found: ListingCard[]): string {
   const refs = found
     .slice(0, MAX_LISTINGS)
-    .map((l) => (l.completionStatus === "off_plan" ? `${l.reference} (off-plan, expected handover ${l.handoverQuarter ?? "not stated"})` : `${l.reference} (ready)`))
+    .map((l) => (l.completionStatus === "off_plan" ? `${l.reference} (off-plan, expected handover ${l.handoverQuarter ? formatQuarter(l.handoverQuarter) : "not stated"})` : `${l.reference} (ready)`))
     .join(", ");
   const asked = wanted === "ready" ? "a ready property" : "an off-plan property";
   return `The lead asked for ${asked}, and nothing matches that. The listings below match everything else, so present them as alternatives, not as a match, and say plainly whether each is ready or off-plan: ${refs}.`;
