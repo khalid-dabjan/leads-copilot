@@ -5,7 +5,7 @@ Seed: `data/mock-crm-contacts.json`. Normalizers: `packages/mcp-crm/src/normaliz
 ## Summary
 
 - Raw records: **60** (26 camelCase (current API), 21 snake_case (oldest), 13 Title Case (spreadsheet import))
-- Unique contacts after merging by normalized phone (E.164): **50**
+- Unique contacts after merging by normalized phone (E.164): **50**: **48 valid**, 2 invalid (junk: no valid phone and no usable name; never matched)
 - Duplicate groups: **10** (20 records)
 - Values that failed to parse: **2** (in 2 records)
 - Empty or null values (missing, not failures): phone 1, created 2, budget 2, area 2, beds 1, status 5. Title Case records have no bedrooms field at all (13 records).
@@ -14,18 +14,27 @@ Seed: `data/mock-crm-contacts.json`. Normalizers: `packages/mcp-crm/src/normaliz
 
 The primary record is the most recently created one; the others are listed as duplicates. Each group is one phone number written in different formats.
 
-| Phone (E.164) | Primary | Duplicates | Raw phones | Names |
-| --- | --- | --- | --- | --- |
-| +971554620595 | c_71051c66 | 3019 | 055 462 0595; +971-55-4620595 | Hassan Morgan; Hassan |
-| +971503079313 | C-1008 | c_419321f5 | 971 50 3079313; 00971503079313 | Rahul Al Mansoori |
-| +971552781667 | c_22d989d1 | C-1007 | 055 278 1667; 971 55 2781667 | Omar Khalil; عمر خليل |
-| +971505762221 | 3003 | 3002 | 0505762221; +971-50-5762221 | Lina Darwish; Lina |
-| +919548903540 | c_d7fd52a5 | C-1001 | 00919548903540; +91 9548903540 | Sophie Sharma |
-| +971545659330 | 3014 | c_1db6569c | +971545659330; 00971545659330 | Fatima; Fatima Ivanov |
-| +971549677625 | c_f01e7779 | 3025 | 0549677625; 054 967 7625 | James Morgan |
-| +491551950641 | C-1012 | c_a21eff57 | +49 1551950641; 00491551950641 | Vikram Khalil |
-| +971584735875 | C-1011 | 3021 | +971-58-4735875; 971 58 4735875 | Lina Petrova; Lina |
-| +971506205050 | C-1005 | C-1006 | +971-50-6205050; +971-50-6205050 | Emily Wright |
+| Phone (E.164) | Primary | Duplicates | Raw phones | Name | Alternate names |
+| --- | --- | --- | --- | --- | --- |
+| +971554620595 | c_71051c66 | 3019 | 055 462 0595; +971-55-4620595 | Hassan Morgan | Hassan |
+| +971503079313 | C-1008 | c_419321f5 | 971 50 3079313; 00971503079313 | Rahul Al Mansoori | - |
+| +971552781667 | c_22d989d1 | C-1007 | 055 278 1667; 971 55 2781667 | Omar Khalil | عمر خليل |
+| +971505762221 | 3003 | 3002 | 0505762221; +971-50-5762221 | Lina Darwish | Lina |
+| +919548903540 | c_d7fd52a5 | C-1001 | 00919548903540; +91 9548903540 | Sophie Sharma | - |
+| +971545659330 | 3014 | c_1db6569c | +971545659330; 00971545659330 | Fatima | Fatima Ivanov |
+| +971549677625 | c_f01e7779 | 3025 | 0549677625; 054 967 7625 | James Morgan | - |
+| +491551950641 | C-1012 | c_a21eff57 | +49 1551950641; 00491551950641 | Vikram Khalil | - |
+| +971584735875 | C-1011 | 3021 | +971-58-4735875; 971 58 4735875 | Lina Petrova | Lina |
+| +971506205050 | C-1005 | C-1006 | +971-50-6205050; +971-50-6205050 | Emily Wright | - |
+
+## Invalid contacts
+
+Junk records: no valid phone and no usable name. They stay in the CRM but are never matched by findContact.
+
+| Record | Reason | Raw |
+| --- | --- | --- |
+| C-1013 | no valid phone ("123") and no usable name ("test test") | `{"ID":"C-1013","Full Name":"test test","Mobile":"123","Email":"test@test.com","Status":"","Created":"","Budget":"","Area":"","Notes":""}` |
+| 3026 | no valid phone ("") and no usable name ("") | `{"contactId":3026,"name":"","phone":"","status":"New","createdOn":"","custom":{}}` |
 
 ## Values that failed to parse
 

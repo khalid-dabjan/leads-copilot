@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seedRecords } from "../test/seed.js";
-import { mergeRecords, nextStatus, normalizePhone, normalizeRecord, parseArea, parseBedrooms, parseBudget, parseCrmDate, parseStatus, STATUS_MAP } from "./normalize.js";
+import { isUsableName, mergeRecords, nextStatus, normalizePhone, normalizeRecord, parseArea, parseBedrooms, parseBudget, parseCrmDate, parseStatus, STATUS_MAP } from "./normalize.js";
 
 describe("normalizePhone", () => {
   it.each([
@@ -82,6 +82,13 @@ describe("value parsers", () => {
   });
 });
 
+describe("isUsableName", () => {
+  it("rejects empty and placeholder names, accepts real ones in any script", () => {
+    for (const n of ["", "  ", "test test", "Test", "n/a", "unknown", "asdf", null]) expect(isUsableName(n)).toBe(false);
+    for (const n of ["Hassan", "Lina Menon", "عمر خليل", "Test Kitchen LLC"]) expect(isUsableName(n)).toBe(true);
+  });
+});
+
 describe("nextStatus (forward only)", () => {
   it("never moves a lead backwards", () => {
     expect(nextStatus("viewing_booked", "contacted")).toBe("viewing_booked");
@@ -98,16 +105,31 @@ describe("the 60 seed records", () => {
   const records = seedRecords.map((r) => normalizeRecord(r));
   const contacts = mergeRecords(records);
 
-  it("all normalize, into 50 contacts with 10 duplicate groups", () => {
+  it("all normalize, into 50 contacts (48 valid) with 10 duplicate groups", () => {
     expect(records).toHaveLength(60);
     expect(contacts).toHaveLength(50);
+    expect(contacts.filter((c) => c.valid)).toHaveLength(48);
     expect(contacts.filter((c) => c.duplicateIds.length > 0)).toHaveLength(10);
   });
 
-  it("merges Hassan's two records, newest first", () => {
+  it("marks the junk records invalid, with the reason", () => {
+    const junk = contacts.filter((c) => !c.valid);
+    expect(junk.map((c) => c.externalId).sort()).toEqual(["3026", "C-1013"]);
+    expect(junk.find((c) => c.externalId === "C-1013")?.invalidReason).toBe('no valid phone ("123") and no usable name ("test test")');
+  });
+
+  it("merges Hassan's two records, newest first, keeping the other name", () => {
     const hassan = contacts.find((c) => c.phoneE164 === "+971554620595");
-    expect(hassan).toMatchObject({ externalId: "c_71051c66", duplicateIds: ["3019"], communities: ["Dubai Marina"], budgetAed: 65_000, bedrooms: 1 });
+    expect(hassan).toMatchObject({ externalId: "c_71051c66", duplicateIds: ["3019"], fullName: "Hassan Morgan", alternateNames: ["Hassan"], communities: ["Dubai Marina"], budgetAed: 65_000, bedrooms: 1 });
     expect(hassan?.raw).toHaveLength(2);
+  });
+
+  it("keeps a name written in another script as an alternate name", () => {
+    expect(contacts.find((c) => c.phoneE164 === "+971552781667")).toMatchObject({ fullName: "Omar Khalil", alternateNames: ["عمر خليل"] });
+  });
+
+  it("has no alternate names when duplicates agree", () => {
+    expect(contacts.find((c) => c.phoneE164 === "+971506205050")?.alternateNames).toEqual([]);
   });
 
   it("reports exactly the values that failed to parse", () => {

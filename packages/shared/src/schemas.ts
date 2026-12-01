@@ -395,9 +395,14 @@ export const CrmContact = z.object({
   externalId: z.string(), // the primary record (most recently created)
   duplicateIds: z.array(z.string()), // other records with the same normalized phone
   fullName: z.string().nullable(),
+  /** Other names the duplicate records use for this person ("Hassan" next to "Hassan Morgan"). */
+  alternateNames: z.array(z.string()),
   phoneE164: z.string().nullable(),
   email: z.string().nullable(),
   status: CrmStatus,
+  /** Junk (no valid phone and no usable name): never matched, counted separately (D20). */
+  valid: z.boolean(),
+  invalidReason: z.string().nullable(),
   rawStatus: z.string().nullable(),
   createdAt: z.string().nullable(), // ISO date
   budgetAed: z.number().int().nullable(),

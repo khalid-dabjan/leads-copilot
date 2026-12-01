@@ -40,7 +40,8 @@ export function createMockCrmAdapter(options: { baseUrl: string; fetch?: FetchLi
       const r = await call(`/contacts?q=${encodeURIComponent(q)}&page=${page}`, MockCrmListResponse);
       for (const raw of r.results) {
         const n = normalizeRecord(raw, [...canonical, ...extraCommunities]);
-        if (n.phoneE164 === e164) found.push(n);
+        // Junk records are never matched, and a match needs the full E.164 number (D20).
+        if (n.valid && n.phoneE164 === e164) found.push(n);
       }
       if (!r.has_more) break;
     }

@@ -250,7 +250,7 @@ async function syncCrm(): Promise<void> {
     if (contact) {
       const c = contact;
       console.log(
-        `${bold("contact")}   ${dim("name=")}${c.fullName ?? "-"}  ${dim("phone=")}${c.phoneE164 ?? "-"}  ${dim("status=")}${c.status} ${dim(`(raw "${c.rawStatus ?? ""}")`)}  ${dim("budget=")}${c.budgetAed !== null ? aed(c.budgetAed) : "-"}  ${dim("bedrooms=")}${c.bedrooms ?? "-"}  ${dim("areas=")}${c.communities.join(", ") || "-"}  ${dim("duplicates=")}${c.duplicateIds.join(", ") || "none"}`,
+        `${bold("contact")}   ${dim("name=")}${c.fullName ?? "-"}${c.alternateNames.length > 0 ? dim(` (also: ${c.alternateNames.join(", ")})`) : ""}  ${dim("phone=")}${c.phoneE164 ?? "-"}  ${dim("status=")}${c.status} ${dim(`(raw "${c.rawStatus ?? ""}")`)}  ${dim("budget=")}${c.budgetAed !== null ? aed(c.budgetAed) : "-"}  ${dim("bedrooms=")}${c.bedrooms ?? "-"}  ${dim("areas=")}${c.communities.join(", ") || "-"}  ${dim("duplicates=")}${c.duplicateIds.join(", ") || "none"}`,
       );
       if (c.parseIssues.length > 0) console.log(yellow(`          parse issues: ${c.parseIssues.map((i) => `${i.recordId} ${i.field}="${i.value}" (${i.problem})`).join("; ")}`));
       console.log(bold("raw"));

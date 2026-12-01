@@ -66,6 +66,13 @@ describe("findContact", () => {
     expect(requests()).toBe(2);
   });
 
+  it("never matches a junk record", async () => {
+    const junk = { ID: "C-1013", "Full Name": "test test", Mobile: "123", Email: "", Status: "", Created: "", Budget: "", Area: "", Notes: "" };
+    const { adapter } = setup([junk, recC(1, "+971 50 123 4567")]);
+    expect(await adapter.findContact("+971501234567")).toMatchObject({ externalId: "1", valid: true });
+    await expect(adapter.findContact("123")).rejects.toThrow("not a phone number");
+  });
+
   it("returns null for an unknown number", async () => {
     expect(await setup().adapter.findContact("+971500000000")).toBeNull();
   });

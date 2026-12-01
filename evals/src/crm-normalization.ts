@@ -16,6 +16,7 @@ const communities = [...new Set(z.array(Listing).parse(JSON.parse(readFileSync(r
 const records = seed.map((r) => normalizeRecord(r, communities));
 const contacts = mergeRecords(records);
 const groups = contacts.filter((c) => c.duplicateIds.length > 0);
+const invalid = contacts.filter((c) => !c.valid);
 const issues = records.flatMap((r) => r.parseIssues);
 
 const shape = (r: MockCrmRecord) => ("contactId" in r ? "camelCase (current API)" : "ID" in r ? "Title Case (spreadsheet import)" : "snake_case (oldest)");
@@ -50,7 +51,7 @@ const lines: string[] = [
   "## Summary",
   "",
   `- Raw records: **${records.length}** (${count(records, (r) => shape(r.rawRecord)).map(([k, n]) => `${n} ${k}`).join(", ")})`,
-  `- Unique contacts after merging by normalized phone (E.164): **${contacts.length}**`,
+  `- Unique contacts after merging by normalized phone (E.164): **${contacts.length}**: **${contacts.length - invalid.length} valid**, ${invalid.length} invalid (junk: no valid phone and no usable name; never matched)`,
   `- Duplicate groups: **${groups.length}** (${groups.reduce((n, g) => n + g.duplicateIds.length + 1, 0)} records)`,
   `- Values that failed to parse: **${issues.length}** (in ${new Set(issues.map((i) => i.recordId)).size} records)`,
   `- Empty or null values (missing, not failures): ${missing.map(([f, ids]) => `${f} ${ids.length}`).join(", ")}. Title Case records have no bedrooms field at all (13 records).`,
@@ -59,12 +60,20 @@ const lines: string[] = [
   "",
   "The primary record is the most recently created one; the others are listed as duplicates. Each group is one phone number written in different formats.",
   "",
-  "| Phone (E.164) | Primary | Duplicates | Raw phones | Names |",
-  "| --- | --- | --- | --- | --- |",
+  "| Phone (E.164) | Primary | Duplicates | Raw phones | Name | Alternate names |",
+  "| --- | --- | --- | --- | --- | --- |",
   ...groups.map((g) => {
     const recs = [g.externalId, ...g.duplicateIds].map((id) => byId.get(id) as NormalizedRecord);
-    return `| ${g.phoneE164} | ${g.externalId} | ${g.duplicateIds.join(", ")} | ${recs.map((r) => cell(rawField(r.rawRecord, "phone"))).join("; ")} | ${[...new Set(recs.map((r) => r.fullName ?? "-"))].join("; ")} |`;
+    return `| ${g.phoneE164} | ${g.externalId} | ${g.duplicateIds.join(", ")} | ${recs.map((r) => cell(rawField(r.rawRecord, "phone"))).join("; ")} | ${g.fullName ?? "-"} | ${g.alternateNames.join("; ") || "-"} |`;
   }),
+  "",
+  "## Invalid contacts",
+  "",
+  "Junk records: no valid phone and no usable name. They stay in the CRM but are never matched by findContact.",
+  "",
+  ...(invalid.length === 0
+    ? ["None."]
+    : ["| Record | Reason | Raw |", "| --- | --- | --- |", ...invalid.map((c) => `| ${c.externalId} | ${cell(c.invalidReason)} | \`${JSON.stringify(c.raw[0]).replace(/\|/g, "\\|")}\` |`)]),
   "",
   "## Values that failed to parse",
   "",

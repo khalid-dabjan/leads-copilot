@@ -154,7 +154,15 @@ export function nextStatus(current: CrmStatus | null, wanted: CrmStatus): CrmSta
 
 // ---------- one record ----------
 
-export type NormalizedRecord = Omit<CrmContact, "externalId" | "duplicateIds" | "raw"> & { id: string; rawRecord: MockCrmRecord };
+export type NormalizedRecord = Omit<CrmContact, "externalId" | "duplicateIds" | "raw" | "alternateNames"> & { id: string; rawRecord: MockCrmRecord };
+
+/** Words people type when they have no real value: a name made only of these is not a name. */
+const PLACEHOLDER_NAME_WORDS = new Set(["test", "testing", "n/a", "na", "unknown", "none", "null", "asdf", "x", "xx", "xxx", "-", ".", "?"]);
+
+export function isUsableName(name: string | null): boolean {
+  const words = (name ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return words.length > 0 && !words.every((w) => PLACEHOLDER_NAME_WORDS.has(w));
+}
 
 /** Read one raw record of any shape into normalized fields, collecting every value that failed to parse. */
 export function normalizeRecord(input: unknown, canonical: readonly string[] = []): NormalizedRecord {
@@ -172,11 +180,16 @@ export function normalizeRecord(input: unknown, canonical: readonly string[] = [
     return parsed.value;
   };
   const status = parseStatus(f.status);
+  const phoneE164 = take("phone", f.phone, normalizePhone(f.phone));
+  const fullName = f.name.trim() || null;
+  const valid = phoneE164 !== null || isUsableName(fullName);
 
   return {
     id: f.id,
-    fullName: f.name.trim() || null,
-    phoneE164: take("phone", f.phone, normalizePhone(f.phone)),
+    fullName,
+    phoneE164,
+    valid,
+    invalidReason: valid ? null : `no valid phone ("${f.phone}") and no usable name ("${f.name}")`,
     email: f.email?.trim() || null,
     status: take("status", f.status, status) ?? "new",
     rawStatus: f.status,
@@ -206,11 +219,18 @@ export function mergeRecords(records: NormalizedRecord[]): CrmContact[] {
     const sorted = [...group].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "") || a.id.localeCompare(b.id));
     const [primary, ...rest] = sorted as [NormalizedRecord, ...NormalizedRecord[]];
     const firstSet = <K extends keyof NormalizedRecord>(k: K) => sorted.map((r) => r[k]).find((v) => v !== null && !(Array.isArray(v) && v.length === 0)) ?? primary[k];
+    const fullName = firstSet("fullName");
+    const names = sorted.map((r) => r.fullName).filter((n): n is string => n !== null && isUsableName(n));
+    const alternateNames = [...new Map(names.filter((n) => n.toLowerCase() !== fullName?.toLowerCase()).map((n) => [n.toLowerCase(), n])).values()];
+    const valid = sorted.some((r) => r.valid);
     return {
       externalId: primary.id,
       duplicateIds: rest.map((r) => r.id),
-      fullName: firstSet("fullName"),
+      fullName,
+      alternateNames,
       phoneE164: primary.phoneE164,
+      valid,
+      invalidReason: valid ? null : primary.invalidReason,
       email: firstSet("email"),
       status: primary.status,
       rawStatus: primary.rawStatus,
