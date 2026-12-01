@@ -1,5 +1,6 @@
 import {
   ConversationDetail,
+  isolateLatinRuns,
   CrmView,
   LeadProfile,
   ListingCard,
@@ -175,13 +176,13 @@ const mohammed = ConversationDetail.parse({
   language: "ar",
   attention: "waiting",
   attentionReason: null,
-  lastMessage: { direction: "outbound", body: mohBody, at: ago(39) },
+  lastMessage: { direction: "outbound", body: isolateLatinRuns(mohBody), at: ago(39) },
   turnRunning: false,
   messages: [
     msg("inbound", "السلام عليكم، أبحث عن شقة غرفتين وصالة للإيجار في قرية جميرا الدائرية. الميزانية حوالي ١٢٥ ألف درهم في السنة، ويفضل أن تكون مفروشة.", ago(41.3)),
-    msg("outbound", mohBody, ago(39), mohDraft.id),
+    msg("outbound", isolateLatinRuns(mohBody), ago(39), mohDraft.id),
   ],
-  profile: LeadProfile.parse({ language: "ar", intent: "rent", communities: ["Jumeirah Village Circle"], propertyTypes: ["apartment"], bedroomsMin: 2, bedroomsMax: 2, budgetMaxAed: 125_000, niceToHaves: ["furnished"] }),
+  profile: LeadProfile.parse({ language: "ar", intent: "rent", communities: ["Jumeirah Village Circle"], propertyTypes: ["apartment"], bedroomsMin: 2, bedroomsMax: 2, budgetMaxAed: 125_000, budgetIsApproximate: true, niceToHaves: ["furnished"] }),
   profileChanged: [],
   missingFields: ["moveIn"],
   drafts: [mohDraft],

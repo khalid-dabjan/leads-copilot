@@ -124,6 +124,8 @@ export const LeadProfile = z.object({
   bedroomsMax: z.number().int().min(0).nullable().default(null),
   budgetMinAed: z.number().int().nullable().default(null),
   budgetMaxAed: z.number().int().nullable().default(null),
+  /** The lead said "around" / "about" / حوالي: the search allows 10% over, and the console says "About". */
+  budgetIsApproximate: z.boolean().default(false),
   moveIn: z.string().nullable().default(null), // ISO date or free text like "ASAP", "after summer"
   financing: z.enum(["cash", "mortgage", "unknown"]).default("unknown"),
   mortgagePreApproved: z.boolean().nullable().default(null),

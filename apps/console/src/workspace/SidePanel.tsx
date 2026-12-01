@@ -31,7 +31,7 @@ export function SidePanel({ conversation, draft, crm, tab, onTab, highlightListi
         ]}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {tab === "profile" && <ProfileTab c={conversation} holdFlash={holdFlash} />}
+        {tab === "profile" && <ProfileTab c={conversation} action={draft?.action ?? null} holdFlash={holdFlash} />}
         {tab === "listings" && <ListingsTab draft={draft} highlight={highlightListing} />}
         {tab === "crm" && <CrmTab c={conversation} crm={crm} now={now} />}
         {tab === "run" && <RunTab c={conversation} draft={draft} />}
@@ -61,6 +61,16 @@ const FIELD_LABEL: Partial<Record<keyof LeadProfile, string>> = {
   enquiredListingRef: "Asked about",
   notes: "Notes",
 };
+
+/** Fields that matter for the lead's intent, in display order. Rent has no buyer type or financing; buy has no cheques or furnishing. */
+const COMMON: (keyof LeadProfile)[] = ["name", "language", "intent", "communities", "propertyTypes", "bedroomsMin", "budgetMaxAed", "moveIn"];
+const TAIL: (keyof LeadProfile)[] = ["mustHaves", "niceToHaves", "enquiredListingRef", "notes"];
+const FIELDS_FOR: Record<LeadProfile["intent"], (keyof LeadProfile)[]> = {
+  rent: [...COMMON, "petsAllowed", "furnished", "chequesPreferred", ...TAIL],
+  buy: [...COMMON, "buyerType", "financing", "petsAllowed", ...TAIL],
+  unknown: [...COMMON, ...TAIL],
+};
+
 const MISSING_LABEL: Record<string, string> = {
   intent: "rent or buy",
   communities: "area",
@@ -88,8 +98,12 @@ function profileValue(p: LeadProfile, key: keyof LeadProfile): string | null {
       const one = (n: number) => (n === 0 ? "Studio" : String(n));
       return a !== null && b !== null && a !== b ? `${one(a)} to ${one(b)}` : one((a ?? b) as number);
     }
-    case "budgetMaxAed":
-      return p.budgetMaxAed === null ? null : `${p.budgetMinAed !== null ? `${aed(p.budgetMinAed)} to ` : "Up to "}${aed(p.budgetMaxAed)}${p.intent === "rent" ? " / yr" : ""}`;
+    case "budgetMaxAed": {
+      if (p.budgetMaxAed === null) return null;
+      const range = p.budgetMinAed !== null ? `${aed(p.budgetMinAed)} to ${aed(p.budgetMaxAed)}` : aed(p.budgetMaxAed);
+      const lead = p.budgetIsApproximate ? "About " : p.budgetMinAed !== null ? "" : "Up to ";
+      return `${lead}${range}${p.intent === "rent" ? " / yr" : ""}`;
+    }
     case "moveIn":
       return p.moveIn ? shortDate(p.moveIn) : null;
     case "petsAllowed":
@@ -107,32 +121,42 @@ function profileValue(p: LeadProfile, key: keyof LeadProfile): string | null {
   }
 }
 
-function ProfileTab({ c, holdFlash }: { c: ConversationDetail; holdFlash: boolean }) {
+/** Known fields first (with the "new" highlight), then one muted line for everything still unknown. */
+function ProfileTab({ c, action, holdFlash }: { c: ConversationDetail; action: ConsoleDraft["action"] | null; holdFlash: boolean }) {
   const changed = new Set<string>(c.profileChanged);
   if (changed.has("bedroomsMax")) changed.add("bedroomsMin");
-  if (changed.has("budgetMinAed")) changed.add("budgetMaxAed");
-  const keys = Object.keys(FIELD_LABEL) as (keyof LeadProfile)[];
+  if (changed.has("budgetMinAed") || changed.has("budgetIsApproximate")) changed.add("budgetMaxAed");
+  if (changed.has("mortgagePreApproved")) changed.add("financing");
+  const fields = FIELDS_FOR[c.profile.intent].map((k) => ({ k, v: profileValue(c.profile, k) }));
+  const known = fields.filter((f) => f.v !== null);
+  const unknown = fields.filter((f) => f.v === null);
   return (
     <div className="p-4">
       <dl className="divide-y divide-zinc-100">
-        {keys.map((k) => {
-          const v = profileValue(c.profile, k);
+        {known.map(({ k, v }) => {
           const flash = changed.has(k);
           return (
             <div key={k} className={cx("-mx-2 grid grid-cols-[110px_1fr] gap-3 rounded-md px-2 py-2", flash && (holdFlash ? "bg-teal-50" : "animate-field-flash"))}>
               <dt className="text-xs text-zinc-500">{FIELD_LABEL[k]}</dt>
-              <dd dir="auto" className={cx("text-[13px]", v ? "text-zinc-900" : "text-zinc-400", v && isArabic(v) && "font-arabic")}>
-                {v ?? "Not known"}
-                {flash && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-teal-700">new</span>}
+              <dd dir="auto" className={cx("text-[13px] text-zinc-900", v && isArabic(v) && "font-arabic")}>
+                {v}
+                {flash && <span className="ms-1.5 text-[10px] font-semibold uppercase tracking-wide text-teal-700">new</span>}
               </dd>
             </div>
           );
         })}
       </dl>
-      <div className="mt-4 rounded-lg bg-zinc-50 px-3 py-2.5">
-        <SectionLabel>Still to ask</SectionLabel>
-        <p className="mt-1 text-[13px] text-zinc-700">{c.missingFields.length === 0 ? "Nothing. The profile is complete for a recommendation." : c.missingFields.map((f) => MISSING_LABEL[f] ?? f).join(", ")}</p>
-      </div>
+      {unknown.length > 0 && (
+        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+          Not known yet: {unknown.map(({ k }) => (FIELD_LABEL[k] ?? k).toLowerCase()).join(", ")}
+        </p>
+      )}
+      {action !== "handoff" && (
+        <div className="mt-4 rounded-lg bg-zinc-50 px-3 py-2.5">
+          <SectionLabel>Still to ask</SectionLabel>
+          <p className="mt-1 text-[13px] text-zinc-700">{c.missingFields.length === 0 ? "Nothing. The profile is complete for a recommendation." : c.missingFields.map((f) => MISSING_LABEL[f] ?? f).join(", ")}</p>
+        </div>
+      )}
     </div>
   );
 }

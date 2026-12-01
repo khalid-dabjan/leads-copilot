@@ -3,6 +3,22 @@ import { useState } from "react";
 import { clock, isArabic, phone } from "../lib/format.js";
 import { ChevronLeft, Phone, Send } from "../components/icons.js";
 import { cx } from "../components/ui.js";
+import { isMostlyArabic, isolateLatinRuns, lineDirection } from "@lead-copilot/shared";
+
+/** The lead sees the text exactly as sent (no list formatting), one line per block, each dir="auto". */
+function RawText({ text }: { text: string }) {
+  return (
+    <>
+      {isolateLatinRuns(text)
+        .split("\n")
+        .map((l, i) => (
+          <span key={i} dir={lineDirection(l, isMostlyArabic(text) ? "rtl" : "ltr")} className="block">
+            {l === "" ? "\u00a0" : l}
+          </span>
+        ))}
+    </>
+  );
+}
 
 /**
  * The lead's side, docked next to the agent workspace so one frame shows a message going in and a
@@ -49,14 +65,13 @@ export function PhonePanel({ conversation, collapsed, onToggle, onSend }: { conv
                 return (
                   <div key={m.id} className={cx("flex", mine ? "justify-end" : "justify-start")}>
                     <div
-                      dir="auto"
                       className={cx(
-                        "max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-1.5 text-[12px] leading-snug",
+                        "max-w-[85%] rounded-2xl px-3 py-1.5 text-[12px] leading-snug",
                         mine ? "rounded-br-md bg-zinc-800 text-white" : "rounded-bl-md border border-zinc-200 bg-white text-zinc-800",
                         ar && "font-arabic text-[13px]",
                       )}
                     >
-                      {m.body}
+                      <RawText text={m.body} />
                       <span className="tnum mt-0.5 block text-right text-[9px] opacity-50">{clock(m.at)}</span>
                     </div>
                   </div>

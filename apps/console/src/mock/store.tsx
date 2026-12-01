@@ -1,4 +1,4 @@
-import type { ConsoleDraft, ConversationDetail, ListingCard } from "@lead-copilot/shared";
+import { isolateLatinRuns, type ConsoleDraft, type ConversationDetail, type ListingCard } from "@lead-copilot/shared";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { MOCK_CONVERSATIONS, MOCK_NOW } from "./fixture.js";
 import { editRatio, wordDiff } from "./diff.js";
@@ -40,7 +40,8 @@ export function MockStoreProvider({ children }: { children: ReactNode }) {
     return {
       conversations,
       now,
-      approve: (cid, did) => decide(cid, did, (d) => ({ ...d, status: "approved" }), (d) => d.body),
+      // Sent text gets Latin runs isolated in Arabic replies, after the guardrails (as the API will do).
+      approve: (cid, did) => decide(cid, did, (d) => ({ ...d, status: "approved" }), (d) => (d.body === null ? null : isolateLatinRuns(d.body))),
       edit: (cid, did, body) =>
         decide(
           cid,
@@ -49,7 +50,7 @@ export function MockStoreProvider({ children }: { children: ReactNode }) {
             const diff = wordDiff(d.body ?? "", body);
             return { ...d, status: "edited", finalBody: body, editDiff: diff, editRatio: editRatio(diff) };
           },
-          () => body,
+          () => isolateLatinRuns(body),
         ),
       reject: (cid, did) => decide(cid, did, (d) => ({ ...d, status: "rejected" }), () => null),
       sendAsLead: (cid, body) =>

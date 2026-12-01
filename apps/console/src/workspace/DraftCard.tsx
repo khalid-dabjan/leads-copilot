@@ -38,10 +38,10 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
   const cited = draft.listings.filter((l) => draft.citedListingIds.includes(l.id));
 
   return (
-    <div className="animate-fade-in">
-      <div className={cx("overflow-hidden rounded-xl border bg-white shadow-sm", handoff ? "border-amber-200" : "border-zinc-200")}>
+    <div className="flex min-h-0 flex-col animate-fade-in">
+      <div className={cx("flex min-h-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm", handoff ? "border-amber-200" : "border-zinc-200")}>
         {handoff && (
-          <div className="flex items-start gap-2 border-b border-amber-100 bg-amber-50/70 px-4 py-2.5 text-[13px] text-warning-ink">
+          <div className="flex shrink-0 items-start gap-2 border-b border-amber-100 bg-amber-50/70 px-4 py-2.5 text-[13px] text-warning-ink">
             <Hand className="mt-0.5 size-4 shrink-0" />
             <span>
               <span className="font-semibold">Needs a human: {REASON_LABEL[draft.handoffReason ?? ""] ?? draft.handoffReason}.</span>{" "}
@@ -50,7 +50,7 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
           </div>
         )}
 
-        <div className="flex items-center gap-2 px-4 pt-3">
+        <div className="flex shrink-0 items-center gap-2 px-4 pb-2 pt-3">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Draft</span>
           <Pill>
             {ACTION_LABEL[draft.action]}
@@ -64,7 +64,7 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
           </span>
         </div>
 
-        <div className="px-4 pb-3 pt-2">
+        <div className="min-h-0 overflow-y-auto px-4 pb-3">
           {editing || noDraft ? (
             <textarea
               ref={ref}
@@ -113,7 +113,7 @@ export function DraftCard({ conversation, draft, editing, onEdit, onCancelEdit, 
           )}
         </div>
 
-        <div className="flex items-center gap-3 border-t border-zinc-100 bg-zinc-50/60 px-4 py-2.5">
+        <div className="flex shrink-0 items-center gap-3 border-t border-zinc-100 bg-zinc-50/60 px-4 py-2.5">
           {editing || noDraft ? <span className="text-xs text-zinc-500">Your text is checked by the guardrails when you send it.</span> : <GuardrailLine draft={draft} />}
           <div className="ml-auto flex items-center gap-2">
             {editing || noDraft ? (
@@ -169,7 +169,7 @@ function ShortcutHint({ editing }: { editing: boolean }) {
     </span>
   );
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+    <div className="mt-2 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
       {editing ? (
         item("Esc", "cancel edit")
       ) : (

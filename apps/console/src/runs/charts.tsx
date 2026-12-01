@@ -52,6 +52,9 @@ function Tooltip({ left, top, children }: { left: number | string; top: number |
 
 export type Segment = { key: string; label: string; value: number; color: string };
 
+/** Fills light enough that a label inside them needs near-black ink instead of white. */
+const LIGHT_FILLS = new Set(["var(--color-action-viewing)", "var(--color-action-handoff)", "var(--color-action-close)"]);
+
 export function SegmentedBar({ segments, format }: { segments: Segment[]; format: (v: number, share: number) => string }) {
   const total = segments.reduce((n, s) => n + s.value, 0);
   const [hover, setHover] = useState<{ s: Segment; x: number } | null>(null);
@@ -76,7 +79,7 @@ export function SegmentedBar({ segments, format }: { segments: Segment[]; format
                 }}
               >
                 {/* label only when it fits with padding; otherwise legend + tooltip carry it */}
-                {share >= 0.09 && <span className={cx("tnum text-[11px] font-semibold", s.color === "var(--color-series-4)" ? "text-zinc-950" : "text-white")}>{text}</span>}
+                {share >= 0.09 && <span className={cx("tnum text-[11px] font-semibold", LIGHT_FILLS.has(s.color) ? "text-zinc-950" : "text-white")}>{text}</span>}
               </div>
             );
           })}
@@ -149,7 +152,7 @@ export function Histogram({ bins, height = 150, markers = [] }: { bins: Bin[]; h
             <g key={b.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               {/* hit target: the whole slot, larger than the mark */}
               <rect x={padL + i * slot} y={0} width={slot} height={base} fill="transparent" />
-              {b.count > 0 && <path d={bar(x, y(b.count), barW, base)} fill="var(--color-series-1)" opacity={hover === null || hover === i ? 1 : 0.55} />}
+              {b.count > 0 && <path d={bar(x, y(b.count), barW, base)} fill="var(--color-chart-single)" opacity={hover === null || hover === i ? 1 : 0.55} />}
               <text x={padL + i * slot + slot / 2} y={height - 6} textAnchor="middle" className="tnum fill-zinc-500 text-[10px]">
                 {b.label}
               </text>
@@ -179,7 +182,7 @@ export function RankedBars({ rows, format }: { rows: { key: string; label: React
           <span className="flex items-center gap-2">
             <span
               className="h-3.5 rounded-r-[4px]"
-              style={{ width: `${(r.value / max) * 82}%`, background: "var(--color-series-1)", opacity: hover === null || hover === r.key ? 1 : 0.55 }}
+              style={{ width: `${(r.value / max) * 82}%`, background: "var(--color-chart-single)", opacity: hover === null || hover === r.key ? 1 : 0.55 }}
             />
             <span className="tnum text-[11px] text-zinc-600">{format(r.value)}</span>
           </span>

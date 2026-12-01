@@ -61,8 +61,9 @@ export function Thread({ conversation, now, footer, expandDiffFor }: { conversat
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-zinc-200 bg-zinc-50/50 px-5 py-4">
-        <div className="mx-auto max-w-[680px]">{footer}</div>
+      {/* The draft never takes more than 60% of the thread: its body scrolls, header and actions stay put. */}
+      <div className="flex max-h-[60%] min-h-0 shrink-0 flex-col border-t border-zinc-200 bg-zinc-50/50 px-5 py-4">
+        <div className="mx-auto flex min-h-0 w-full max-w-[680px] flex-col">{footer}</div>
       </div>
     </section>
   );

@@ -31,11 +31,17 @@ describe("toProfilePatch", () => {
       bedroomsMin: 0,
       bedroomsMax: 0,
       budgetMaxAed: 50_000,
+      budgetIsApproximate: false,
       petsAllowed: true,
       furnished: false,
       enquiredListingRef: "DNC-R-JVC-080",
       chequesPreferred: 1,
     });
+  });
+
+  it("records whether the budget was approximate, only when the turn gave a budget", () => {
+    expect(toProfilePatch(extractorOutput({ budgetMaxAed: 125_000, budgetIsApproximate: true }))).toMatchObject({ budgetMaxAed: 125_000, budgetIsApproximate: true });
+    expect(toProfilePatch(extractorOutput({ budgetIsApproximate: true }))).toEqual({ language: "en" });
   });
 
   it("drops an out-of-range cheque count instead of failing the turn", () => {
@@ -71,7 +77,12 @@ describe("buildSearch", () => {
   });
 
   it("allows 10% over an approximate budget (rent-arabic-001 expects up to 137,500)", () => {
-    expect(buildSearch(rent, { ...hints, budgetIsApproximate: true })?.priceMaxAed).toBe(137_500);
+    expect(buildSearch({ ...rent, budgetIsApproximate: true }, hints)?.priceMaxAed).toBe(137_500);
+  });
+
+  it("keeps the budget approximate on a later turn that does not restate it", () => {
+    // The turn's hint is false (the lead talked about something else); the profile remembers "around".
+    expect(buildSearch({ ...rent, budgetIsApproximate: true }, { ...hints, budgetIsApproximate: false })?.priceMaxAed).toBe(137_500);
   });
 
   it("maps buy to sale and skips move-in dates for sales", () => {

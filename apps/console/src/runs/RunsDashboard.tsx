@@ -5,13 +5,13 @@ import { useStore } from "../mock/store.js";
 import { mockSummary } from "../mock/summary.js";
 import { ChartCard, DataTable, Histogram, RankedBars, SegmentedBar, StatTile, type Bin } from "./charts.js";
 
-/** Fixed categorical order (validated palette, never cycled): colour follows the action, not its rank. */
+/** Colour follows the action's meaning (teal: the agent replied, amber: a human is needed, zinc: closed), never its rank. */
 const ACTION_COLOR: Record<AgentAction, string> = {
-  recommend: "var(--color-series-1)",
-  ask: "var(--color-series-2)",
-  propose_viewing: "var(--color-series-3)",
-  handoff: "var(--color-series-4)",
-  close: "var(--color-series-5)",
+  recommend: "var(--color-action-recommend)",
+  ask: "var(--color-action-ask)",
+  propose_viewing: "var(--color-action-viewing)",
+  handoff: "var(--color-action-handoff)",
+  close: "var(--color-action-close)",
 };
 const ACTIONS: AgentAction[] = ["recommend", "ask", "propose_viewing", "handoff", "close"];
 

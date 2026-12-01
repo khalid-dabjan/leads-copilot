@@ -18,12 +18,17 @@
   --color-serious: #ec835a;
   --color-critical: #d03b3b;
 
-  /* Categorical chart palette, validated (dataviz): fixed order, never cycled. */
-  --color-series-1: #2a78d6;
-  --color-series-2: #eb6834;
-  --color-series-3: #1baf7a;
-  --color-series-4: #eda100;
-  --color-series-5: #e87ba4;
+  /*
+   * Chart colours follow the workspace, not a default chart palette (D24). Single series: teal.
+   * Action mix: three teal steps for the agent's own replies, amber for handoff (the status
+   * colour), zinc for close. Adjacent pairs validated (dataviz): normal ΔE >= 16.7, CVD ΔE >= 15.9.
+   */
+  --color-chart-single: #0d9488;
+  --color-action-recommend: #115e59;
+  --color-action-ask: #0d9488;
+  --color-action-viewing: #2dd4bf;
+  --color-action-handoff: #fab219;
+  --color-action-close: #a1a1aa;
 
   /* Chart chrome. */
   --color-grid: #e4e4e7;

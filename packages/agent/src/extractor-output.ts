@@ -29,6 +29,8 @@ export function toProfilePatch(o: ExtractorOutput): LeadProfilePatch {
     bedroomsMax: num(o.bedroomsMax),
     budgetMinAed: num(o.budgetMinAed),
     budgetMaxAed: num(o.budgetMaxAed),
+    // Only when this turn gave a budget: later turns keep how the lead first put it.
+    budgetIsApproximate: num(o.budgetMaxAed) !== undefined || num(o.budgetMinAed) !== undefined ? o.budgetIsApproximate : undefined,
     moveIn: str(o.moveIn),
     financing: known(o.financing),
     mortgagePreApproved: triState(o.mortgagePreApproved),
@@ -61,7 +63,8 @@ export function buildSearch(profile: LeadProfile, hints: SearchHints): ListingSe
     bedroomsMin: profile.bedroomsMin,
     bedroomsMax: profile.bedroomsMax,
     priceMinAed: profile.budgetMinAed,
-    priceMaxAed: cap === null ? null : hints.budgetIsApproximate ? Math.round(cap * (1 + APPROXIMATE_BUDGET_MARGIN)) : cap,
+    // From the profile, not this turn's hint: "around 125k" stays approximate on later turns.
+    priceMaxAed: cap === null ? null : profile.budgetIsApproximate ? Math.round(cap * (1 + APPROXIMATE_BUDGET_MARGIN)) : cap,
     completionStatus: hints.completionStatus === "any" ? null : hints.completionStatus,
     furnished: profile.furnished,
     // "No pets" is not a reason to exclude pet-friendly listings.
