@@ -15,6 +15,6 @@ export function authRoutes(deps: AppDeps, loginLimiter: RateLimiter) {
     endSession(c);
     return c.json({ ok: true });
   });
-  r.get("/me", (c) => (hasSession(c, deps.config.sessionSecret) ? c.json({ ok: true }) : c.json({ error: "sign in first" }, 401)));
+  r.get("/me", (c) => (hasSession(c, deps.config.sessionSecret) ? c.json({ ok: true, demoMode: !!deps.resetDemo }) : c.json({ error: "sign in first" }, 401)));
   return r;
 }

@@ -42,7 +42,8 @@ export function whatsappPayload(phone: string, name: string | null, body: string
             value: {
               messaging_product: "whatsapp",
               metadata: { display_phone_number: "97140000000", phone_number_id: "console-simulator" },
-              contacts: [{ profile: { name: name ?? "Lead" }, wa_id: from }],
+              // No profile name known: no contacts block, so the lead stays unnamed (shown by number).
+              ...(name ? { contacts: [{ profile: { name }, wa_id: from }] } : {}),
               messages: [{ from, id: `wamid.console.${crypto.randomUUID()}`, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body } }],
             },
           },

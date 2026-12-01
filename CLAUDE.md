@@ -47,7 +47,11 @@ pnpm db:embed                 # embed listings with Voyage (missing, other model
 pnpm mock-crm                 # messy mock CRM on MOCK_CRM_URL (:4010), in-memory state
 pnpm api                      # API on :4000 (needs Postgres with db:migrate + db:load); serves the built console if apps/console/dist exists
 pnpm console                  # console dev server on :5173 (proxies /api, /events, /webhooks to the API)
-pnpm screenshots <step>       # PNGs of every console screen at 1440x900 into docs/screenshots/<step>/
+pnpm dev                      # mock CRM + API + console together (needs Postgres with db:migrate + db:load)
+pnpm screenshots <step>       # PNGs of every console screen at 1440x900 into docs/screenshots/<step>/ (static mock)
+pnpm screenshots:live <step>  # the same from the running console with the seeded demo (pnpm dev + demo:load first)
+DEMO_MODE=1 pnpm demo:record  # play data/demo/scenarios.json with real models (~$0.10), save data/demo/demo-state.json
+DEMO_MODE=1 pnpm demo:load    # replace the conversations with the recorded demo, shifted to now; no model calls
 pnpm seed:generate            # regenerate data/*.json (deterministic)
 pnpm typecheck
 pnpm test

@@ -1,6 +1,6 @@
 import type { ConsoleDraft, ConversationDetail } from "@lead-copilot/shared";
 import { useEffect, useRef } from "react";
-import { clock, isArabic, phone, relative } from "../lib/format.js";
+import { ago, clock, isArabic, phone } from "../lib/format.js";
 import { MessageText } from "../components/MessageText.js";
 import { Pill, Status, cx } from "../components/ui.js";
 import { DiffView } from "./DiffView.js";
@@ -76,7 +76,7 @@ function SentVia({ d }: { d: ConsoleDraft }) {
 }
 
 function CrmBadge({ c, now }: { c: ConversationDetail; now: number }) {
-  if (c.crm.state === "synced") return <Status tone="good">CRM synced {c.crm.syncedAt ? relative(c.crm.syncedAt, now) : ""} ago</Status>;
+  if (c.crm.state === "synced") return <Status tone="good">CRM synced {c.crm.syncedAt ? ago(c.crm.syncedAt, now) : ""}</Status>;
   if (c.crm.state === "failed") return <Status tone="critical">CRM sync failed</Status>;
   return <Status tone="neutral">Not in CRM yet</Status>;
 }
@@ -92,7 +92,7 @@ export function IdleFooter({ conversation, now }: { conversation: ConversationDe
     );
   return (
     <div className="flex items-center justify-between rounded-xl border border-dashed border-zinc-300 px-4 py-3 text-[13px] text-zinc-600">
-      <span>Waiting on the lead. {last?.decidedAt ? `Last reply sent ${relative(last.decidedAt, now)} ago.` : ""}</span>
+      <span>Waiting on the lead. {last?.decidedAt ? `Last reply sent ${ago(last.decidedAt, now)}.` : ""}</span>
       <span className="text-xs text-zinc-400">A new draft appears here when they reply.</span>
     </div>
   );

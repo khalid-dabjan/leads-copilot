@@ -1,0 +1,2026 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-01T12:50:00.104Z",
+  "costUsd": 0.088142,
+  "conversations": [
+    {
+      "id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69",
+      "key": "emily",
+      "endMinutesAgo": 2,
+      "crmSync": false
+    },
+    {
+      "id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c",
+      "key": "lina",
+      "endMinutesAgo": 1,
+      "crmSync": true
+    },
+    {
+      "id": "71b3d6bc-0959-4c57-a597-02ddbe54db47",
+      "key": "sophie",
+      "endMinutesAgo": 6,
+      "crmSync": true
+    },
+    {
+      "id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5",
+      "key": "mohammed",
+      "endMinutesAgo": 39,
+      "crmSync": true
+    },
+    {
+      "id": "a7faafee-ba97-40dc-bba0-30475f0637c1",
+      "key": "dmitri",
+      "endMinutesAgo": 64,
+      "crmSync": true
+    },
+    {
+      "id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53",
+      "key": "rahul",
+      "endMinutesAgo": 118,
+      "crmSync": true
+    },
+    {
+      "id": "986d4c58-9f08-464b-9cbd-44b916a4666a",
+      "key": "spam",
+      "endMinutesAgo": 175,
+      "crmSync": false
+    }
+  ],
+  "tables": {
+    "conversations": [
+      {
+        "id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": "Emily",
+        "created_at": "2026-12-01T12:48:40.209309+00:00",
+        "crm_status": null,
+        "lead_phone": "+971501110001",
+        "updated_at": "2026-12-01T12:48:48.427074+00:00",
+        "crm_synced_at": null,
+        "crm_contact_id": null,
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:48:48.427074+00:00"
+      },
+      {
+        "id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": "Lina",
+        "created_at": "2026-12-01T12:48:48.460926+00:00",
+        "crm_status": "qualified",
+        "lead_phone": "+971501110002",
+        "updated_at": "2026-12-01T12:49:16.586867+00:00",
+        "crm_synced_at": "2026-12-01T12:49:05.134324+00:00",
+        "crm_contact_id": "3027",
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:49:16.586867+00:00"
+      },
+      {
+        "id": "71b3d6bc-0959-4c57-a597-02ddbe54db47",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": "Sophie",
+        "created_at": "2026-12-01T12:49:16.605874+00:00",
+        "crm_status": "contacted",
+        "lead_phone": "+971551110011",
+        "updated_at": "2026-12-01T12:49:30.319822+00:00",
+        "crm_synced_at": "2026-12-01T12:49:26.650892+00:00",
+        "crm_contact_id": "3028",
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:49:30.319822+00:00"
+      },
+      {
+        "id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": "محمد",
+        "created_at": "2026-12-01T12:49:30.338821+00:00",
+        "crm_status": "contacted",
+        "lead_phone": "+971551110003",
+        "updated_at": "2026-12-01T12:49:40.822729+00:00",
+        "crm_synced_at": "2026-12-01T12:49:40.846821+00:00",
+        "crm_contact_id": "3029",
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:49:40.822729+00:00"
+      },
+      {
+        "id": "a7faafee-ba97-40dc-bba0-30475f0637c1",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": "Dmitri",
+        "created_at": "2026-12-01T12:49:40.848975+00:00",
+        "crm_status": "qualified",
+        "lead_phone": "+79161110007",
+        "updated_at": "2026-12-01T12:49:51.545842+00:00",
+        "crm_synced_at": "2026-12-01T12:49:51.578838+00:00",
+        "crm_contact_id": "3030",
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:49:51.545842+00:00"
+      },
+      {
+        "id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": "Rahul",
+        "created_at": "2026-12-01T12:49:51.582578+00:00",
+        "crm_status": "contacted",
+        "lead_phone": "+971521110005",
+        "updated_at": "2026-12-01T12:49:57.907436+00:00",
+        "crm_synced_at": "2026-12-01T12:49:57.930835+00:00",
+        "crm_contact_id": "3031",
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:49:57.907436+00:00"
+      },
+      {
+        "id": "986d4c58-9f08-464b-9cbd-44b916a4666a",
+        "status": "open",
+        "agent_id": null,
+        "agency_id": "agency_dune",
+        "lead_name": null,
+        "created_at": "2026-12-01T12:49:57.932911+00:00",
+        "crm_status": null,
+        "lead_phone": "+919811110015",
+        "updated_at": "2026-12-01T12:50:00.076054+00:00",
+        "crm_synced_at": null,
+        "crm_contact_id": null,
+        "crm_sync_error": null,
+        "source_listing": null,
+        "last_activity_at": "2026-12-01T12:50:00.076054+00:00"
+      }
+    ],
+    "lead_profiles": [
+      {
+        "profile": {
+          "name": null,
+          "notes": "Has a dog; wants to move in by end of Feb 2027",
+          "intent": "rent",
+          "moveIn": "2027-02-28",
+          "language": "en",
+          "buyerType": "unknown",
+          "financing": "unknown",
+          "furnished": null,
+          "mustHaves": [],
+          "bedroomsMax": 3,
+          "bedroomsMin": 3,
+          "communities": [
+            "Arabian Ranches"
+          ],
+          "niceToHaves": [],
+          "petsAllowed": true,
+          "budgetMaxAed": 240000,
+          "budgetMinAed": null,
+          "propertyTypes": [
+            "townhouse"
+          ],
+          "chequesPreferred": null,
+          "enquiredListingRef": null,
+          "budgetIsApproximate": false,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:48:48.427074+00:00",
+        "conversation_id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69"
+      },
+      {
+        "profile": {
+          "name": "Sophie",
+          "notes": "Asks for 100k rent on 1 cheque for DNC-R-JVC-114 (listed 113k); wants a discount, so handoff",
+          "intent": "rent",
+          "moveIn": null,
+          "language": "en",
+          "buyerType": "unknown",
+          "financing": "unknown",
+          "furnished": null,
+          "mustHaves": [],
+          "bedroomsMax": 2,
+          "bedroomsMin": 2,
+          "communities": [
+            "Jumeirah Village Circle"
+          ],
+          "niceToHaves": [],
+          "petsAllowed": null,
+          "budgetMaxAed": 100000,
+          "budgetMinAed": null,
+          "propertyTypes": [],
+          "chequesPreferred": 1,
+          "enquiredListingRef": "DNC-R-JVC-114",
+          "budgetIsApproximate": false,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:49:30.319822+00:00",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "profile": {
+          "name": "Lina",
+          "notes": "Wants to view Nova Heights (DNC-R-JVC-114) on Saturday morning, 2026-12-05",
+          "intent": "rent",
+          "moveIn": "early January 2027",
+          "language": "en",
+          "buyerType": "unknown",
+          "financing": "unknown",
+          "furnished": null,
+          "mustHaves": [],
+          "bedroomsMax": 2,
+          "bedroomsMin": 2,
+          "communities": [
+            "Jumeirah Village Circle"
+          ],
+          "niceToHaves": [],
+          "petsAllowed": null,
+          "budgetMaxAed": 120000,
+          "budgetMinAed": null,
+          "propertyTypes": [],
+          "chequesPreferred": null,
+          "enquiredListingRef": "DNC-R-JVC-114",
+          "budgetIsApproximate": true,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:49:16.586867+00:00",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "profile": {
+          "name": null,
+          "notes": "Arabic speaker, 2BR apartment in JVC for rent, about 125k AED per year, prefers furnished",
+          "intent": "rent",
+          "moveIn": null,
+          "language": "ar",
+          "buyerType": "unknown",
+          "financing": "unknown",
+          "furnished": null,
+          "mustHaves": [],
+          "bedroomsMax": 2,
+          "bedroomsMin": 2,
+          "communities": [
+            "Jumeirah Village Circle"
+          ],
+          "niceToHaves": [
+            "furnished"
+          ],
+          "petsAllowed": null,
+          "budgetMaxAed": 125000,
+          "budgetMinAed": null,
+          "propertyTypes": [
+            "apartment"
+          ],
+          "chequesPreferred": null,
+          "enquiredListingRef": null,
+          "budgetIsApproximate": true,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:49:40.797692+00:00",
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5"
+      },
+      {
+        "profile": {
+          "name": null,
+          "notes": "Investor for rental yield, will not live in it, off-plan, cash buyer",
+          "intent": "buy",
+          "moveIn": null,
+          "language": "en",
+          "buyerType": "investor",
+          "financing": "cash",
+          "furnished": null,
+          "mustHaves": [
+            "payment plan"
+          ],
+          "bedroomsMax": 1,
+          "bedroomsMin": 1,
+          "communities": [
+            "Jumeirah Village Circle"
+          ],
+          "niceToHaves": [],
+          "petsAllowed": null,
+          "budgetMaxAed": 1000000,
+          "budgetMinAed": null,
+          "propertyTypes": [],
+          "chequesPreferred": null,
+          "enquiredListingRef": null,
+          "budgetIsApproximate": true,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:49:51.510038+00:00",
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1"
+      },
+      {
+        "profile": {
+          "name": null,
+          "notes": "family of 3",
+          "intent": "rent",
+          "moveIn": null,
+          "language": "en",
+          "buyerType": "unknown",
+          "financing": "unknown",
+          "furnished": null,
+          "mustHaves": [
+            "near metro"
+          ],
+          "bedroomsMax": 2,
+          "bedroomsMin": 2,
+          "communities": [
+            "Al Barsha"
+          ],
+          "niceToHaves": [],
+          "petsAllowed": null,
+          "budgetMaxAed": 120000,
+          "budgetMinAed": null,
+          "propertyTypes": [],
+          "chequesPreferred": null,
+          "enquiredListingRef": null,
+          "budgetIsApproximate": false,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:49:57.891821+00:00",
+        "conversation_id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53"
+      },
+      {
+        "profile": {
+          "name": null,
+          "notes": "Unsolicited SEO and Instagram follower advertising, not a property lead",
+          "intent": "unknown",
+          "moveIn": null,
+          "language": "en",
+          "buyerType": "unknown",
+          "financing": "unknown",
+          "furnished": null,
+          "mustHaves": [],
+          "bedroomsMax": null,
+          "bedroomsMin": null,
+          "communities": [],
+          "niceToHaves": [],
+          "petsAllowed": null,
+          "budgetMaxAed": null,
+          "budgetMinAed": null,
+          "propertyTypes": [],
+          "chequesPreferred": null,
+          "enquiredListingRef": null,
+          "budgetIsApproximate": false,
+          "mortgagePreApproved": null
+        },
+        "updated_at": "2026-12-01T12:50:00.076054+00:00",
+        "conversation_id": "986d4c58-9f08-464b-9cbd-44b916a4666a"
+      }
+    ],
+    "messages": [
+      {
+        "id": "4259b448-9425-45ea-8717-2961f3d2f5ec",
+        "body": "Hi, looking for a 3 bed townhouse to rent in Arabian Ranches, budget up to 240k, need to move in by end of Feb. We have a dog.",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:48:40+00:00",
+        "wa_message_id": "wamid.demo.722fdc5a-577c-4aa9-a361-1538f77d5b3b",
+        "conversation_id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69"
+      },
+      {
+        "id": "10a1969d-46ce-48a2-b61f-318fad2f39c8",
+        "body": "Hi, interested in renting in JVC",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:48:48+00:00",
+        "wa_message_id": "wamid.demo.d42cb0de-d02a-40b9-b606-3a8b48928200",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "f60b4cd1-343d-42c1-9546-0f93062b78e3",
+        "body": "2 bedrooms, around 120k a year. I'm Lina by the way. Moving in early January, unfurnished is fine.",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:48:53+00:00",
+        "wa_message_id": "wamid.demo.c79d4b5a-82e8-432d-9219-b600d3df4c51",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "6786aac7-0f96-4368-a75b-795cbe3125be",
+        "body": "Hi, thanks for getting in touch! JVC is a great area to look in. How many bedrooms are you looking for, and what yearly budget do you have in mind?",
+        "draft_id": "33bd31c6-0d33-421c-bb37-d296d57a3122",
+        "direction": "outbound",
+        "created_at": "2026-12-01T12:48:53.226404+00:00",
+        "wa_message_id": null,
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "e724284e-f621-45f2-8ec8-89bc88387b0c",
+        "body": "The first one looks nice, can I see it on Saturday morning?",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:05+00:00",
+        "wa_message_id": "wamid.demo.aa0314db-86bd-457e-ae11-e822b154bd14",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "f891fa01-9e4a-4d41-9b8f-aee95b05833d",
+        "body": "Hi Lina, thanks for the details! Here are two 2-bedroom options in JVC:\n- Nova Heights (DNC-R-JVC-114): 2-bedroom, 1,250 sqft, AED 113,000 per year, unfurnished, pool view, available from 1 January 2027.\n- Saffron Place (DNC-R-JVC-080): 2-bedroom, 1,200 sqft, AED 123,000 per year, furnished, pool view, available from 20 March 2027. This one is a bit above your 120k budget and later than your move-in.\nNova Heights fits your budget and timing best. Would you like to arrange a viewing?",
+        "draft_id": "a1d55a91-fa02-44f9-8fea-8fbd46087618",
+        "direction": "outbound",
+        "created_at": "2026-12-01T12:49:05.06823+00:00",
+        "wa_message_id": null,
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "3bde5fbf-7ccb-406d-b4a4-5b5dfd6ba59f",
+        "body": "Hi, I'm Sophie. I'm interested in DNC-R-JVC-114, the 2 bed in JVC. Is it still available, and what are the cheques?",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:16+00:00",
+        "wa_message_id": "wamid.demo.42194a2a-e427-435d-8b28-815b36d334e8",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "b03f3707-9934-470c-a756-c9ccff6f88f9",
+        "body": "Looks good but 113 is too much. Can you do 100k if I pay in 1 cheque?",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:26+00:00",
+        "wa_message_id": "wamid.demo.38a23df0-f6f9-40f8-9cd7-961d53dd83bb",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "4f8f7f78-1238-44e1-adf7-c711e55a299d",
+        "body": "Hi Sophie, thanks for your message! DNC-R-JVC-114 is currently available, and the rent can be paid in 4 cheques. Here it is, along with one other 2-bedroom in JVC:\n- DNC-R-JVC-114, Nova Heights: 2-bedroom, 1,250 sqft, AED 113,000 per year, 4 cheques, unfurnished, pool view, available from 1 January 2027\n- DNC-R-JVC-080, Saffron Place: 2-bedroom, 1,200 sqft, AED 123,000 per year, 4 cheques, furnished, pool view, available from 20 March 2027\nWhen are you hoping to move in?",
+        "draft_id": "5b2d6b46-738f-4deb-8e99-5f807f08af4b",
+        "direction": "outbound",
+        "created_at": "2026-12-01T12:49:26.612751+00:00",
+        "wa_message_id": null,
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "686c2f78-c80b-43ad-ad86-bd36c2a1113b",
+        "body": "السلام عليكم، أبحث عن شقة غرفتين وصالة للإيجار في قرية جميرا الدائرية. الميزانية حوالي ١٢٥ ألف درهم في السنة، ويفضل أن تكون مفروشة.",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:30+00:00",
+        "wa_message_id": "wamid.demo.00c0421d-fce4-4e8a-9dc4-36e9718a43b2",
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5"
+      },
+      {
+        "id": "a142eecb-5940-4dc4-81b2-5555bac31033",
+        "body": "Hello. I want to invest in an off-plan 1 bedroom, around 1M AED in JVC, paying cash. It is for rental yield, I will not live in it. Payment plan is important for me.",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:40+00:00",
+        "wa_message_id": "wamid.demo.42850a42-1549-4523-b1e6-4ee08f092be2",
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1"
+      },
+      {
+        "id": "42570b45-bb6f-4308-aca7-46f6d2480f5d",
+        "body": "وعليكم السلام ورحمة الله، أهلاً بك. لدي خياران في قرية جميرا الدائرية ضمن ميزانيتك:\n- ⁨Saffron Place⁩ (⁨DNC-R-JVC-080⁩): غرفتين، 1,200 قدم مربع، 123,000 درهم سنوياً، مفروشة، إطلالة على المسبح، متاحة من 20 مارس 2027\n- ⁨Nova Heights⁩ (⁨DNC-R-JVC-114⁩): غرفتين، 1,250 قدم مربع، 113,000 درهم سنوياً، غير مفروشة، إطلالة على المسبح، متاحة من 1 يناير 2027\nمتى تخطط للانتقال تقريباً؟",
+        "draft_id": "519eaba2-0b60-46ec-aa3a-8e1d71473eba",
+        "direction": "outbound",
+        "created_at": "2026-12-01T12:49:40.822729+00:00",
+        "wa_message_id": null,
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5"
+      },
+      {
+        "id": "577ea8a2-d203-4ff7-b3d3-b59ca850859d",
+        "body": "Hi, I am looking for 2BHK on rent in Al Barsha, near metro please. Budget 1.2 lakh max, family of 3",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:51+00:00",
+        "wa_message_id": "wamid.demo.83a5c754-93e8-4639-ade2-b95d3a7867de",
+        "conversation_id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53"
+      },
+      {
+        "id": "50664809-0dd7-4e06-a22d-86aee42d2ebb",
+        "body": "Hello, thanks for reaching out. I have one off-plan option in Jumeirah Village Circle that fits your budget:\n- Nova Heights, 1-bedroom, 700 sqft, AED 975,000, pool view. It is off-plan with expected handover Q4 2029 (ref DNC-S-JVC-058)\n\nI don't have the payment plan details in front of me, but I can check them for you. Would you like me to do that, and would you also like to see more details on the unit?\n\nI can also send you the developer's full payment plan and the service charges for each one, if useful.",
+        "draft_id": "19186bcd-ae0b-4982-84fb-81dde5e48ed1",
+        "direction": "outbound",
+        "created_at": "2026-12-01T12:49:51.545842+00:00",
+        "wa_message_id": null,
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1"
+      },
+      {
+        "id": "c23b8cf9-94ea-4446-8ea9-860ac1565f51",
+        "body": "Hello dear, we offer SEO services and 5000 Instagram followers for your agency at best price. Reply YES for details",
+        "draft_id": null,
+        "direction": "inbound",
+        "created_at": "2026-12-01T12:49:57+00:00",
+        "wa_message_id": "wamid.demo.09d0f25d-7ac4-40eb-8aa6-669372ac41d2",
+        "conversation_id": "986d4c58-9f08-464b-9cbd-44b916a4666a"
+      },
+      {
+        "id": "d421d3e7-3d51-45d9-9b8c-f5c35e2f015e",
+        "body": "Hi! Thanks for reaching out. Here are two 2-bedroom apartments in Al Barsha, both near metro and within your budget:\n- DNC-R-BAR-030, Juniper Court, 2-bedroom, 1,130 sqft, AED 111,000 per year, 1 cheque, available from 20 February 2027\n- DNC-R-BAR-079, Juniper Court, 2-bedroom, 1,090 sqft, AED 109,000 per year, 4 cheques, available from 1 March 2027\nWhen are you planning to move in? I can then check which one suits you best.",
+        "draft_id": "0c156b69-1294-48df-86d7-b4e28e3e8d6f",
+        "direction": "outbound",
+        "created_at": "2026-12-01T12:49:57.907436+00:00",
+        "wa_message_id": null,
+        "conversation_id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53"
+      }
+    ],
+    "drafts": [
+      {
+        "id": "edfdccb6-69e8-4d70-b261-2986c14d7cab",
+        "body": "Hi! Thanks for reaching out. Here are three 3-bedroom townhouses in Arabian Ranches, all within your 240k budget and all pet friendly:\n- DNC-R-ARR-093, Iris Grove, Street 2: 3-bedroom, 2,285 sqft, AED 227,000 per year, unfurnished, golf course view, available from 28 February 2027\n- DNC-R-ARR-044, Sable Gardens, Street 18: 3-bedroom, 2,305 sqft, AED 220,000 per year, furnished, community view, available from 24 February 2027\n- DNC-R-ARR-075, Solace Terraces, Street 7: 3-bedroom, 2,390 sqft, AED 221,000 per year, furnished, golf course view, available from 26 January 2027\nWould you like to see any of these in person, and do you prefer furnished or unfurnished?",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": {
+            "ranking": "default",
+            "rankingNote": null
+          },
+          "listings": [
+            {
+              "id": "lst_0151",
+              "view": "Golf course",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 3,
+              "building": "Iris Grove, Street 2",
+              "priceAed": 227000,
+              "sizeSqft": 2285,
+              "community": "Arabian Ranches",
+              "furnished": false,
+              "nearMetro": false,
+              "reference": "DNC-R-ARR-093",
+              "petsAllowed": true,
+              "propertyType": "townhouse",
+              "availableFrom": "2027-02-28",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            },
+            {
+              "id": "lst_0082",
+              "view": "Community",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 3,
+              "building": "Sable Gardens, Street 18",
+              "priceAed": 220000,
+              "sizeSqft": 2305,
+              "community": "Arabian Ranches",
+              "furnished": true,
+              "nearMetro": false,
+              "reference": "DNC-R-ARR-044",
+              "petsAllowed": true,
+              "propertyType": "townhouse",
+              "availableFrom": "2027-02-24",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            },
+            {
+              "id": "lst_0126",
+              "view": "Golf course",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 3,
+              "building": "Solace Terraces, Street 7",
+              "priceAed": 221000,
+              "sizeSqft": 2390,
+              "community": "Arabian Ranches",
+              "furnished": true,
+              "nearMetro": false,
+              "reference": "DNC-R-ARR-075",
+              "petsAllowed": true,
+              "propertyType": "townhouse",
+              "availableFrom": "2027-01-26",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            }
+          ],
+          "extraction": {
+            "action": "recommend",
+            "search": {
+              "limit": 3,
+              "purpose": "rent",
+              "furnished": null,
+              "nearMetro": null,
+              "softQuery": null,
+              "moveInDate": "2027-02-28",
+              "availableBy": "2027-02-28",
+              "bedroomsMax": 3,
+              "bedroomsMin": 3,
+              "communities": [
+                "Arabian Ranches"
+              ],
+              "petsAllowed": true,
+              "priceMaxAed": 240000,
+              "priceMinAed": null,
+              "propertyTypes": [
+                "townhouse"
+              ],
+              "completionStatus": "ready"
+            },
+            "confidence": 0.9,
+            "profilePatch": {
+              "notes": "Has a dog; wants to move in by end of Feb 2027",
+              "intent": "rent",
+              "moveIn": "2027-02-28",
+              "language": "en",
+              "bedroomsMax": 3,
+              "bedroomsMin": 3,
+              "communities": [
+                "Arabian Ranches"
+              ],
+              "petsAllowed": true,
+              "budgetMaxAed": 240000,
+              "propertyTypes": [
+                "townhouse"
+              ],
+              "budgetIsApproximate": false
+            },
+            "handoffReason": null,
+            "missingFields": []
+          },
+          "missingFields": [],
+          "profileChanged": [
+            "intent",
+            "communities",
+            "propertyTypes",
+            "bedroomsMin",
+            "bedroomsMax",
+            "budgetMaxAed",
+            "moveIn",
+            "petsAllowed",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "recommend",
+        "run_id": "61a74b21-de84-4199-a442-7e84c4f88336",
+        "status": "pending",
+        "cost_usd": 0.009443,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:48:48.427074+00:00",
+        "decided_at": null,
+        "decided_by": null,
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 8445,
+        "cited_listing_ids": [
+          "lst_0151",
+          "lst_0082",
+          "lst_0126"
+        ],
+        "inbound_message_id": "4259b448-9425-45ea-8717-2961f3d2f5ec"
+      },
+      {
+        "id": "33bd31c6-0d33-421c-bb37-d296d57a3122",
+        "body": "Hi, thanks for getting in touch! JVC is a great area to look in. How many bedrooms are you looking for, and what yearly budget do you have in mind?",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": null,
+          "listings": [],
+          "extraction": {
+            "action": "ask",
+            "search": null,
+            "confidence": 0.9,
+            "profilePatch": {
+              "intent": "rent",
+              "language": "en",
+              "communities": [
+                "Jumeirah Village Circle"
+              ]
+            },
+            "handoffReason": null,
+            "missingFields": [
+              "bedroomsMin",
+              "budgetMaxAed",
+              "moveIn"
+            ]
+          },
+          "missingFields": [
+            "bedroomsMin",
+            "budgetMaxAed",
+            "moveIn"
+          ],
+          "profileChanged": [
+            "intent",
+            "communities"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "ask",
+        "run_id": "8c36f2db-06c3-4e73-863d-b58c09d56ff4",
+        "status": "approved",
+        "cost_usd": 0.005108,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:48:53.211396+00:00",
+        "decided_at": "2026-12-01T12:48:53.226404+00:00",
+        "decided_by": "console",
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 5220,
+        "cited_listing_ids": [],
+        "inbound_message_id": "10a1969d-46ce-48a2-b61f-318fad2f39c8"
+      },
+      {
+        "id": "a1d55a91-fa02-44f9-8fea-8fbd46087618",
+        "body": "Hi Lina, thanks for the details! Here are two 2-bedroom options in JVC:\n- Nova Heights (DNC-R-JVC-114): 2-bedroom, 1,250 sqft, AED 113,000 per year, unfurnished, pool view, available from 1 January 2027.\n- Saffron Place (DNC-R-JVC-080): 2-bedroom, 1,200 sqft, AED 123,000 per year, furnished, pool view, available from 20 March 2027. This one is a bit above your 120k budget and later than your move-in.\nNova Heights fits your budget and timing best. Would you like to arrange a viewing?",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": {
+            "ranking": "default",
+            "rankingNote": null
+          },
+          "listings": [
+            {
+              "id": "lst_0133",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Saffron Place",
+              "priceAed": 123000,
+              "sizeSqft": 1200,
+              "community": "Jumeirah Village Circle",
+              "furnished": true,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-080",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-03-20",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            },
+            {
+              "id": "lst_0184",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Nova Heights",
+              "priceAed": 113000,
+              "sizeSqft": 1250,
+              "community": "Jumeirah Village Circle",
+              "furnished": false,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-114",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-01-01",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            }
+          ],
+          "extraction": {
+            "action": "recommend",
+            "search": {
+              "limit": 3,
+              "purpose": "rent",
+              "furnished": null,
+              "nearMetro": null,
+              "softQuery": null,
+              "moveInDate": null,
+              "availableBy": null,
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "petsAllowed": null,
+              "priceMaxAed": 132000,
+              "priceMinAed": null,
+              "propertyTypes": [],
+              "completionStatus": "ready"
+            },
+            "confidence": 0.9,
+            "profilePatch": {
+              "name": "Lina",
+              "notes": "Moving in early January 2027; unfurnished is fine",
+              "intent": "rent",
+              "moveIn": "early January 2027",
+              "language": "en",
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "budgetMaxAed": 120000,
+              "budgetIsApproximate": true
+            },
+            "handoffReason": null,
+            "missingFields": []
+          },
+          "missingFields": [],
+          "profileChanged": [
+            "name",
+            "bedroomsMin",
+            "bedroomsMax",
+            "budgetMaxAed",
+            "budgetIsApproximate",
+            "moveIn",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "recommend",
+        "run_id": "6d4d46f4-5b17-4076-8b72-2500a8e4df92",
+        "status": "approved",
+        "cost_usd": 0.012806,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:49:05.042577+00:00",
+        "decided_at": "2026-12-01T12:49:05.06823+00:00",
+        "decided_by": "console",
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 12056,
+        "cited_listing_ids": [
+          "lst_0184",
+          "lst_0133"
+        ],
+        "inbound_message_id": "f60b4cd1-343d-42c1-9546-0f93062b78e3"
+      },
+      {
+        "id": "cbc37e7a-0dd1-42a3-97af-5270bd3dac39",
+        "body": "Hi Lina, happy to set up a viewing of Nova Heights (DNC-R-JVC-114) for Saturday morning. What time suits you best?",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": null,
+          "listings": [
+            {
+              "id": "lst_0184",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Nova Heights",
+              "priceAed": 113000,
+              "sizeSqft": 1250,
+              "community": "Jumeirah Village Circle",
+              "furnished": false,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-114",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-01-01",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            }
+          ],
+          "extraction": {
+            "action": "propose_viewing",
+            "search": {
+              "limit": 3,
+              "purpose": "rent",
+              "furnished": null,
+              "nearMetro": null,
+              "softQuery": null,
+              "moveInDate": null,
+              "availableBy": null,
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "petsAllowed": null,
+              "priceMaxAed": 132000,
+              "priceMinAed": null,
+              "propertyTypes": [],
+              "completionStatus": "ready"
+            },
+            "confidence": 0.9,
+            "profilePatch": {
+              "notes": "Wants to view Nova Heights (DNC-R-JVC-114) on Saturday morning, 2026-12-05",
+              "language": "en",
+              "enquiredListingRef": "DNC-R-JVC-114"
+            },
+            "handoffReason": null,
+            "missingFields": []
+          },
+          "missingFields": [],
+          "profileChanged": [
+            "enquiredListingRef",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "propose_viewing",
+        "run_id": "52c4d3ce-cb2d-4dea-9a2f-21660968f279",
+        "status": "pending",
+        "cost_usd": 0.010784,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:49:16.586867+00:00",
+        "decided_at": null,
+        "decided_by": null,
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 11597,
+        "cited_listing_ids": [
+          "lst_0184"
+        ],
+        "inbound_message_id": "e724284e-f621-45f2-8ec8-89bc88387b0c"
+      },
+      {
+        "id": "5b2d6b46-738f-4deb-8e99-5f807f08af4b",
+        "body": "Hi Sophie, thanks for your message! DNC-R-JVC-114 is currently available, and the rent can be paid in 4 cheques. Here it is, along with one other 2-bedroom in JVC:\n- DNC-R-JVC-114, Nova Heights: 2-bedroom, 1,250 sqft, AED 113,000 per year, 4 cheques, unfurnished, pool view, available from 1 January 2027\n- DNC-R-JVC-080, Saffron Place: 2-bedroom, 1,200 sqft, AED 123,000 per year, 4 cheques, furnished, pool view, available from 20 March 2027\nWhen are you hoping to move in?",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": {
+            "ranking": "default",
+            "rankingNote": null
+          },
+          "listings": [
+            {
+              "id": "lst_0184",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Nova Heights",
+              "priceAed": 113000,
+              "sizeSqft": 1250,
+              "community": "Jumeirah Village Circle",
+              "furnished": false,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-114",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-01-01",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            },
+            {
+              "id": "lst_0133",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Saffron Place",
+              "priceAed": 123000,
+              "sizeSqft": 1200,
+              "community": "Jumeirah Village Circle",
+              "furnished": true,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-080",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-03-20",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            }
+          ],
+          "extraction": {
+            "action": "recommend",
+            "search": {
+              "limit": 3,
+              "purpose": "rent",
+              "furnished": null,
+              "nearMetro": null,
+              "softQuery": null,
+              "moveInDate": null,
+              "availableBy": null,
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "petsAllowed": null,
+              "priceMaxAed": null,
+              "priceMinAed": null,
+              "propertyTypes": [],
+              "completionStatus": null
+            },
+            "confidence": 0.8,
+            "profilePatch": {
+              "name": "Sophie",
+              "notes": "Asks if DNC-R-JVC-114 (2 bed JVC) is still available and about cheque options",
+              "intent": "rent",
+              "language": "en",
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "enquiredListingRef": "DNC-R-JVC-114"
+            },
+            "handoffReason": null,
+            "missingFields": [
+              "budgetMaxAed",
+              "moveIn"
+            ]
+          },
+          "missingFields": [
+            "budgetMaxAed",
+            "moveIn"
+          ],
+          "profileChanged": [
+            "name",
+            "intent",
+            "communities",
+            "bedroomsMin",
+            "bedroomsMax",
+            "enquiredListingRef",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "recommend",
+        "run_id": "e18709e9-02c5-4943-874d-8531d0b7fc3c",
+        "status": "approved",
+        "cost_usd": 0.013025,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:49:26.589087+00:00",
+        "decided_at": "2026-12-01T12:49:26.612751+00:00",
+        "decided_by": "console",
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 10599,
+        "cited_listing_ids": [
+          "lst_0184",
+          "lst_0133"
+        ],
+        "inbound_message_id": "3bde5fbf-7ccb-406d-b4a4-5b5dfd6ba59f"
+      },
+      {
+        "id": "6730078c-cc19-4e05-bf99-a7a12e76686c",
+        "body": "Hi Sophie, thank you for your message and for sharing your offer. A member of our team will get back to you personally very shortly.",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": null,
+          "listings": [],
+          "extraction": {
+            "action": "handoff",
+            "search": null,
+            "confidence": 0.9,
+            "profilePatch": {
+              "name": "Sophie",
+              "notes": "Asks for 100k rent on 1 cheque for DNC-R-JVC-114 (listed 113k); wants a discount, so handoff",
+              "intent": "rent",
+              "language": "en",
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "budgetMaxAed": 100000,
+              "chequesPreferred": 1,
+              "enquiredListingRef": "DNC-R-JVC-114",
+              "budgetIsApproximate": false
+            },
+            "handoffReason": "negotiation",
+            "missingFields": [
+              "moveIn"
+            ]
+          },
+          "missingFields": [
+            "moveIn"
+          ],
+          "profileChanged": [
+            "budgetMaxAed",
+            "chequesPreferred",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "handoff",
+        "run_id": "d4d235a0-7881-4ca2-89ff-1b578086a4e4",
+        "status": "pending",
+        "cost_usd": 0.005717,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:49:30.319822+00:00",
+        "decided_at": null,
+        "decided_by": null,
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": "negotiation",
+        "reply_language": "en",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 4327,
+        "cited_listing_ids": [],
+        "inbound_message_id": "b03f3707-9934-470c-a756-c9ccff6f88f9"
+      },
+      {
+        "id": "519eaba2-0b60-46ec-aa3a-8e1d71473eba",
+        "body": "وعليكم السلام ورحمة الله، أهلاً بك. لدي خياران في قرية جميرا الدائرية ضمن ميزانيتك:\n- Saffron Place (DNC-R-JVC-080): غرفتين، 1,200 قدم مربع، 123,000 درهم سنوياً، مفروشة، إطلالة على المسبح، متاحة من 20 مارس 2027\n- Nova Heights (DNC-R-JVC-114): غرفتين، 1,250 قدم مربع، 113,000 درهم سنوياً، غير مفروشة، إطلالة على المسبح، متاحة من 1 يناير 2027\nمتى تخطط للانتقال تقريباً؟",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": {
+            "ranking": "semantic",
+            "rankingNote": null
+          },
+          "listings": [
+            {
+              "id": "lst_0133",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Saffron Place",
+              "priceAed": 123000,
+              "sizeSqft": 1200,
+              "community": "Jumeirah Village Circle",
+              "furnished": true,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-080",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-03-20",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            },
+            {
+              "id": "lst_0184",
+              "view": "Pool",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Nova Heights",
+              "priceAed": 113000,
+              "sizeSqft": 1250,
+              "community": "Jumeirah Village Circle",
+              "furnished": false,
+              "nearMetro": false,
+              "reference": "DNC-R-JVC-114",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-01-01",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            }
+          ],
+          "extraction": {
+            "action": "recommend",
+            "search": {
+              "limit": 3,
+              "purpose": "rent",
+              "furnished": null,
+              "nearMetro": null,
+              "softQuery": "furnished",
+              "moveInDate": null,
+              "availableBy": null,
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "petsAllowed": null,
+              "priceMaxAed": 137500,
+              "priceMinAed": null,
+              "propertyTypes": [
+                "apartment"
+              ],
+              "completionStatus": null
+            },
+            "confidence": 0.9,
+            "profilePatch": {
+              "notes": "Arabic speaker, 2BR apartment in JVC for rent, about 125k AED per year, prefers furnished",
+              "intent": "rent",
+              "language": "ar",
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "niceToHaves": [
+                "furnished"
+              ],
+              "budgetMaxAed": 125000,
+              "propertyTypes": [
+                "apartment"
+              ],
+              "budgetIsApproximate": true
+            },
+            "handoffReason": null,
+            "missingFields": [
+              "moveIn"
+            ]
+          },
+          "missingFields": [
+            "moveIn"
+          ],
+          "profileChanged": [
+            "language",
+            "intent",
+            "communities",
+            "propertyTypes",
+            "bedroomsMin",
+            "bedroomsMax",
+            "budgetMaxAed",
+            "budgetIsApproximate",
+            "niceToHaves",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "recommend",
+        "run_id": "47a9a68b-ba4d-4f89-875a-b5b375cb1a50",
+        "status": "approved",
+        "cost_usd": 0.012824,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:49:40.797692+00:00",
+        "decided_at": "2026-12-01T12:49:40.822729+00:00",
+        "decided_by": "console",
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "ar",
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 10811,
+        "cited_listing_ids": [
+          "lst_0133",
+          "lst_0184"
+        ],
+        "inbound_message_id": "686c2f78-c80b-43ad-ad86-bd36c2a1113b"
+      },
+      {
+        "id": "19186bcd-ae0b-4982-84fb-81dde5e48ed1",
+        "body": "Hello, thanks for reaching out. I have one off-plan option in Jumeirah Village Circle that fits your budget:\n- Nova Heights, 1-bedroom, 700 sqft, AED 975,000, pool view. It is off-plan with expected handover Q4 2029 (ref DNC-S-JVC-058)\n\nI don't have the payment plan details in front of me, but I can check them for you. Would you like me to do that, and would you also like to see more details on the unit?",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": {
+            "ranking": "semantic",
+            "rankingNote": null
+          },
+          "listings": [
+            {
+              "id": "lst_0150",
+              "view": "Pool",
+              "cheques": null,
+              "purpose": "sale",
+              "bedrooms": 1,
+              "building": "Nova Heights",
+              "priceAed": 975000,
+              "sizeSqft": 700,
+              "community": "Jumeirah Village Circle",
+              "furnished": false,
+              "nearMetro": false,
+              "reference": "DNC-S-JVC-058",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": null,
+              "handoverQuarter": "2029-Q4",
+              "completionStatus": "off_plan"
+            }
+          ],
+          "extraction": {
+            "action": "recommend",
+            "search": {
+              "limit": 3,
+              "purpose": "sale",
+              "furnished": null,
+              "nearMetro": null,
+              "softQuery": "payment plan",
+              "moveInDate": null,
+              "availableBy": null,
+              "bedroomsMax": 1,
+              "bedroomsMin": 1,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "petsAllowed": null,
+              "priceMaxAed": 1100000,
+              "priceMinAed": null,
+              "propertyTypes": [],
+              "completionStatus": "off_plan"
+            },
+            "confidence": 0.9,
+            "profilePatch": {
+              "notes": "Investor for rental yield, will not live in it, off-plan, cash buyer",
+              "intent": "buy",
+              "language": "en",
+              "buyerType": "investor",
+              "financing": "cash",
+              "mustHaves": [
+                "payment plan"
+              ],
+              "bedroomsMax": 1,
+              "bedroomsMin": 1,
+              "communities": [
+                "Jumeirah Village Circle"
+              ],
+              "budgetMaxAed": 1000000,
+              "budgetIsApproximate": true
+            },
+            "handoffReason": null,
+            "missingFields": []
+          },
+          "missingFields": [],
+          "profileChanged": [
+            "intent",
+            "buyerType",
+            "communities",
+            "bedroomsMin",
+            "bedroomsMax",
+            "budgetMaxAed",
+            "budgetIsApproximate",
+            "financing",
+            "mustHaves",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "recommend",
+        "run_id": "b52844e5-f9bf-42f2-85a6-622050a570b0",
+        "status": "edited",
+        "cost_usd": 0.010123,
+        "edit_diff": [
+          {
+            "op": "equal",
+            "text": "Hello, thanks for reaching out. I have one off-plan option in Jumeirah Village Circle that fits your budget:\n- Nova Heights, 1-bedroom, 700 sqft, AED 975,000, pool view. It is off-plan with expected handover Q4 2029 (ref DNC-S-JVC-058)\n\nI don't have the payment plan details in front of me, but I can check them for you. Would you like me to do that, and would you also like to see more details on the unit?\n\n"
+          },
+          {
+            "op": "insert",
+            "text": "I can also send you the developer's full payment plan and the service charges for each one, if useful."
+          }
+        ],
+        "created_at": "2026-12-01T12:49:51.510038+00:00",
+        "decided_at": "2026-12-01T12:49:51.545842+00:00",
+        "decided_by": "console",
+        "edit_ratio": 0.19960861,
+        "final_body": "Hello, thanks for reaching out. I have one off-plan option in Jumeirah Village Circle that fits your budget:\n- Nova Heights, 1-bedroom, 700 sqft, AED 975,000, pool view. It is off-plan with expected handover Q4 2029 (ref DNC-S-JVC-058)\n\nI don't have the payment plan details in front of me, but I can check them for you. Would you like me to do that, and would you also like to see more details on the unit?\n\nI can also send you the developer's full payment plan and the service charges for each one, if useful.",
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 11518,
+        "cited_listing_ids": [
+          "lst_0150"
+        ],
+        "inbound_message_id": "a142eecb-5940-4dc4-81b2-5555bac31033"
+      },
+      {
+        "id": "0c156b69-1294-48df-86d7-b4e28e3e8d6f",
+        "body": "Hi! Thanks for reaching out. Here are two 2-bedroom apartments in Al Barsha, both near metro and within your budget:\n- DNC-R-BAR-030, Juniper Court, 2-bedroom, 1,130 sqft, AED 111,000 per year, 1 cheque, available from 20 February 2027\n- DNC-R-BAR-079, Juniper Court, 2-bedroom, 1,090 sqft, AED 109,000 per year, 4 cheques, available from 1 March 2027\nWhen are you planning to move in? I can then check which one suits you best.",
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": {
+            "ranking": "default",
+            "rankingNote": null
+          },
+          "listings": [
+            {
+              "id": "lst_0061",
+              "view": "Community",
+              "cheques": 1,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Juniper Court",
+              "priceAed": 111000,
+              "sizeSqft": 1130,
+              "community": "Al Barsha",
+              "furnished": false,
+              "nearMetro": true,
+              "reference": "DNC-R-BAR-030",
+              "petsAllowed": false,
+              "propertyType": "apartment",
+              "availableFrom": "2027-02-20",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            },
+            {
+              "id": "lst_0132",
+              "view": "Community",
+              "cheques": 4,
+              "purpose": "rent",
+              "bedrooms": 2,
+              "building": "Juniper Court",
+              "priceAed": 109000,
+              "sizeSqft": 1090,
+              "community": "Al Barsha",
+              "furnished": false,
+              "nearMetro": true,
+              "reference": "DNC-R-BAR-079",
+              "petsAllowed": true,
+              "propertyType": "apartment",
+              "availableFrom": "2027-03-01",
+              "handoverQuarter": null,
+              "completionStatus": "ready"
+            }
+          ],
+          "extraction": {
+            "action": "recommend",
+            "search": {
+              "limit": 3,
+              "purpose": "rent",
+              "furnished": null,
+              "nearMetro": true,
+              "softQuery": null,
+              "moveInDate": null,
+              "availableBy": null,
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Al Barsha"
+              ],
+              "petsAllowed": null,
+              "priceMaxAed": 120000,
+              "priceMinAed": null,
+              "propertyTypes": [],
+              "completionStatus": null
+            },
+            "confidence": 0.9,
+            "profilePatch": {
+              "notes": "family of 3",
+              "intent": "rent",
+              "language": "en",
+              "mustHaves": [
+                "near metro"
+              ],
+              "bedroomsMax": 2,
+              "bedroomsMin": 2,
+              "communities": [
+                "Al Barsha"
+              ],
+              "budgetMaxAed": 120000,
+              "budgetIsApproximate": false
+            },
+            "handoffReason": null,
+            "missingFields": [
+              "moveIn"
+            ]
+          },
+          "missingFields": [
+            "moveIn"
+          ],
+          "profileChanged": [
+            "intent",
+            "communities",
+            "bedroomsMin",
+            "bedroomsMax",
+            "budgetMaxAed",
+            "mustHaves",
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "recommend",
+        "run_id": "0ded528f-42da-4d64-a77a-cb4239601101",
+        "status": "approved",
+        "cost_usd": 0.007767,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:49:57.891821+00:00",
+        "decided_at": "2026-12-01T12:49:57.907436+00:00",
+        "decided_by": "console",
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": "en",
+        "conversation_id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 6899,
+        "cited_listing_ids": [
+          "lst_0061",
+          "lst_0132"
+        ],
+        "inbound_message_id": "577ea8a2-d203-4ff7-b3d3-b59ca850859d"
+      },
+      {
+        "id": "ad957d36-2f8f-450f-9007-a56f236beed2",
+        "body": null,
+        "turn": {
+          "error": null,
+          "notes": [],
+          "search": null,
+          "listings": [],
+          "extraction": {
+            "action": "close",
+            "search": null,
+            "confidence": 0.97,
+            "profilePatch": {
+              "notes": "Unsolicited SEO and Instagram follower advertising, not a property lead",
+              "language": "en"
+            },
+            "handoffReason": null,
+            "missingFields": [
+              "intent"
+            ]
+          },
+          "missingFields": [
+            "intent"
+          ],
+          "profileChanged": [
+            "notes"
+          ],
+          "regeneratedAfter": []
+        },
+        "action": "close",
+        "run_id": "0a9fb6b5-581a-4d0d-87f1-53b322bdd7f3",
+        "status": "closed",
+        "cost_usd": 0.000545,
+        "edit_diff": null,
+        "created_at": "2026-12-01T12:50:00.076054+00:00",
+        "decided_at": null,
+        "decided_by": null,
+        "edit_ratio": null,
+        "final_body": null,
+        "reject_reason": null,
+        "handoff_reason": null,
+        "reply_language": null,
+        "conversation_id": "986d4c58-9f08-464b-9cbd-44b916a4666a",
+        "guardrail_result": {
+          "issues": [],
+          "passed": true,
+          "attempts": 1
+        },
+        "time_to_draft_ms": 3088,
+        "cited_listing_ids": [],
+        "inbound_message_id": "c23b8cf9-94ea-4446-8ea9-860ac1565f51"
+      }
+    ],
+    "agent_runs": [
+      {
+        "id": "d8f93fc6-63ac-4f62-855a-4b99f30935e4",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "61a74b21-de84-4199-a442-7e84c4f88336",
+        "outcome": "ok",
+        "cost_usd": 0.000789,
+        "created_at": "2026-12-01T12:48:48.446306+00:00",
+        "latency_ms": 5030,
+        "input_tokens": 4066,
+        "output_tokens": 765,
+        "prompt_version": "extract.v2",
+        "conversation_id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69"
+      },
+      {
+        "id": "b969fd3c-5d51-4016-941b-9ad60c2a6390",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "61a74b21-de84-4199-a442-7e84c4f88336",
+        "outcome": "ok",
+        "cost_usd": 0.008654,
+        "created_at": "2026-12-01T12:48:48.447516+00:00",
+        "latency_ms": 3080,
+        "input_tokens": 2512,
+        "output_tokens": 363,
+        "prompt_version": "draft.v4",
+        "conversation_id": "c4a4044d-6af9-432a-9898-8a3cfbff4e69"
+      },
+      {
+        "id": "01e40a5e-91aa-4176-be34-34914ea61781",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "8c36f2db-06c3-4e73-863d-b58c09d56ff4",
+        "outcome": "ok",
+        "cost_usd": 0.000714,
+        "created_at": "2026-12-01T12:48:53.216795+00:00",
+        "latency_ms": 2782,
+        "input_tokens": 4024,
+        "output_tokens": 623,
+        "prompt_version": "extract.v2",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "d489cbdc-5909-42a9-bb34-1c76b6ae87f8",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "8c36f2db-06c3-4e73-863d-b58c09d56ff4",
+        "outcome": "ok",
+        "cost_usd": 0.004394,
+        "created_at": "2026-12-01T12:48:53.217493+00:00",
+        "latency_ms": 1936,
+        "input_tokens": 1727,
+        "output_tokens": 94,
+        "prompt_version": "draft.v4",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "03350e7a-57d0-4c37-b41b-695ee9e27808",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "6d4d46f4-5b17-4076-8b72-2500a8e4df92",
+        "outcome": "ok",
+        "cost_usd": 0.000974,
+        "created_at": "2026-12-01T12:49:05.058198+00:00",
+        "latency_ms": 5412,
+        "input_tokens": 4139,
+        "output_tokens": 1120,
+        "prompt_version": "extract.v2",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "f614068c-8441-4d1f-8103-d433a533245c",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "6d4d46f4-5b17-4076-8b72-2500a8e4df92",
+        "outcome": "ok",
+        "cost_usd": 0.011832,
+        "created_at": "2026-12-01T12:49:05.059199+00:00",
+        "latency_ms": 6278,
+        "input_tokens": 2346,
+        "output_tokens": 714,
+        "prompt_version": "draft.v4",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "8b1c1694-e59a-4de8-99d5-c8b868a4a789",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "52c4d3ce-cb2d-4dea-9a2f-21660968f279",
+        "outcome": "ok",
+        "cost_usd": 0.001074,
+        "created_at": "2026-12-01T12:49:16.597663+00:00",
+        "latency_ms": 6563,
+        "input_tokens": 4411,
+        "output_tokens": 1266,
+        "prompt_version": "extract.v2",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "0c842fa5-36cf-4692-92f9-5535c677f221",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "52c4d3ce-cb2d-4dea-9a2f-21660968f279",
+        "outcome": "ok",
+        "cost_usd": 0.00971,
+        "created_at": "2026-12-01T12:49:16.59842+00:00",
+        "latency_ms": 4842,
+        "input_tokens": 2365,
+        "output_tokens": 498,
+        "prompt_version": "draft.v4",
+        "conversation_id": "43125ee8-3eed-46d0-aa3c-eadfee851f5c"
+      },
+      {
+        "id": "e473abaf-567c-4fb7-9857-2de574894b1c",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "e18709e9-02c5-4943-874d-8531d0b7fc3c",
+        "outcome": "ok",
+        "cost_usd": 0.000779,
+        "created_at": "2026-12-01T12:49:26.60118+00:00",
+        "latency_ms": 4054,
+        "input_tokens": 4066,
+        "output_tokens": 744,
+        "prompt_version": "extract.v2",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "57b535f8-7036-468f-8035-cf0d80702995",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "e18709e9-02c5-4943-874d-8531d0b7fc3c",
+        "outcome": "ok",
+        "cost_usd": 0.012246,
+        "created_at": "2026-12-01T12:49:26.602172+00:00",
+        "latency_ms": 5895,
+        "input_tokens": 2318,
+        "output_tokens": 761,
+        "prompt_version": "draft.v4",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "fb766cf9-2847-4076-a959-630802c65095",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "d4d235a0-7881-4ca2-89ff-1b578086a4e4",
+        "outcome": "ok",
+        "cost_usd": 0.000603,
+        "created_at": "2026-12-01T12:49:30.327493+00:00",
+        "latency_ms": 2036,
+        "input_tokens": 4392,
+        "output_tokens": 328,
+        "prompt_version": "extract.v2",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "55f84d70-cf00-4eb0-90e0-0a5d439d6c61",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "d4d235a0-7881-4ca2-89ff-1b578086a4e4",
+        "outcome": "ok",
+        "cost_usd": 0.005114,
+        "created_at": "2026-12-01T12:49:30.328438+00:00",
+        "latency_ms": 1612,
+        "input_tokens": 2147,
+        "output_tokens": 82,
+        "prompt_version": "draft.v4",
+        "conversation_id": "71b3d6bc-0959-4c57-a597-02ddbe54db47"
+      },
+      {
+        "id": "92016ddd-8132-4c61-982e-ed0b8ee672fc",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "47a9a68b-ba4d-4f89-875a-b5b375cb1a50",
+        "outcome": "ok",
+        "cost_usd": 0.000788,
+        "created_at": "2026-12-01T12:49:40.812307+00:00",
+        "latency_ms": 3744,
+        "input_tokens": 4099,
+        "output_tokens": 757,
+        "prompt_version": "extract.v2",
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5"
+      },
+      {
+        "id": "1e011914-04c2-4ac0-9408-7c0812e461ef",
+        "meta": {
+          "texts": 1,
+          "inputType": "query"
+        },
+        "step": "embed",
+        "model": "voyage-4",
+        "run_id": "47a9a68b-ba4d-4f89-875a-b5b375cb1a50",
+        "outcome": "ok",
+        "cost_usd": 0,
+        "created_at": "2026-12-01T12:49:40.813112+00:00",
+        "latency_ms": 815,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "prompt_version": "query.v1",
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5"
+      },
+      {
+        "id": "085317e7-19ae-4e83-8ba2-07ba4e128d5c",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "47a9a68b-ba4d-4f89-875a-b5b375cb1a50",
+        "outcome": "ok",
+        "cost_usd": 0.012036,
+        "created_at": "2026-12-01T12:49:40.813646+00:00",
+        "latency_ms": 5845,
+        "input_tokens": 2343,
+        "output_tokens": 735,
+        "prompt_version": "draft.v4",
+        "conversation_id": "3afe7bc3-de05-48ed-9d4a-cae2863edfd5"
+      },
+      {
+        "id": "f1483e46-7bfc-4ff6-92df-19ab6cb7ebab",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "b52844e5-f9bf-42f2-85a6-622050a570b0",
+        "outcome": "ok",
+        "cost_usd": 0.000761,
+        "created_at": "2026-12-01T12:49:51.521025+00:00",
+        "latency_ms": 3918,
+        "input_tokens": 4075,
+        "output_tokens": 706,
+        "prompt_version": "extract.v2",
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1"
+      },
+      {
+        "id": "3369f0d2-150b-4726-9320-d5ef31c3d413",
+        "meta": {
+          "texts": 1,
+          "inputType": "query"
+        },
+        "step": "embed",
+        "model": "voyage-4",
+        "run_id": "b52844e5-f9bf-42f2-85a6-622050a570b0",
+        "outcome": "ok",
+        "cost_usd": 0,
+        "created_at": "2026-12-01T12:49:51.522025+00:00",
+        "latency_ms": 1187,
+        "input_tokens": 1,
+        "output_tokens": 0,
+        "prompt_version": "query.v1",
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1"
+      },
+      {
+        "id": "e076b5a2-3f89-4a83-b36b-b5b408df9303",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "b52844e5-f9bf-42f2-85a6-622050a570b0",
+        "outcome": "ok",
+        "cost_usd": 0.009362,
+        "created_at": "2026-12-01T12:49:51.522898+00:00",
+        "latency_ms": 5498,
+        "input_tokens": 2066,
+        "output_tokens": 523,
+        "prompt_version": "draft.v4",
+        "conversation_id": "a7faafee-ba97-40dc-bba0-30475f0637c1"
+      },
+      {
+        "id": "ae601754-1029-43cc-af65-02b4efab2274",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "0ded528f-42da-4d64-a77a-cb4239601101",
+        "outcome": "ok",
+        "cost_usd": 0.000735,
+        "created_at": "2026-12-01T12:49:57.899662+00:00",
+        "latency_ms": 3437,
+        "input_tokens": 4058,
+        "output_tokens": 659,
+        "prompt_version": "extract.v2",
+        "conversation_id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53"
+      },
+      {
+        "id": "22aa5e3d-656d-4b2e-b302-f7a20d511bb6",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "draftAttempt": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "draft",
+        "model": "claude-sonnet-5-5",
+        "run_id": "0ded528f-42da-4d64-a77a-cb4239601101",
+        "outcome": "ok",
+        "cost_usd": 0.007032,
+        "created_at": "2026-12-01T12:49:57.900715+00:00",
+        "latency_ms": 2834,
+        "input_tokens": 2246,
+        "output_tokens": 254,
+        "prompt_version": "draft.v4",
+        "conversation_id": "cc156f7c-73a9-40d3-8cf8-68b497d27b53"
+      },
+      {
+        "id": "d1392df3-72bf-4795-a85b-23ed0724f250",
+        "meta": {
+          "attempt": 1,
+          "stopReason": "end_turn",
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "step": "extract",
+        "model": "claude-haiku-5-5",
+        "run_id": "0a9fb6b5-581a-4d0d-87f1-53b322bdd7f3",
+        "outcome": "ok",
+        "cost_usd": 0.000545,
+        "created_at": "2026-12-01T12:50:00.088405+00:00",
+        "latency_ms": 2125,
+        "input_tokens": 4050,
+        "output_tokens": 279,
+        "prompt_version": "extract.v2",
+        "conversation_id": "986d4c58-9f08-464b-9cbd-44b916a4666a"
+      }
+    ]
+  }
+}

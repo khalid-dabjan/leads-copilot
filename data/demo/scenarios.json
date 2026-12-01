@@ -1,0 +1,66 @@
+{
+  "about": "Scripted demo conversations (synthetic). pnpm demo:record plays them through the API with real models and saves data/demo/demo-state.json; pnpm demo:load replays that file with no model calls (D25). endMinutesAgo places each conversation's last message relative to the time of loading.",
+  "scenarios": [
+    {
+      "key": "emily",
+      "lead": { "phone": "+971501110001", "name": "Emily" },
+      "endMinutesAgo": 2,
+      "steps": [{ "lead": "Hi, looking for a 3 bed townhouse to rent in Arabian Ranches, budget up to 240k, need to move in by end of Feb. We have a dog." }]
+    },
+    {
+      "key": "lina",
+      "lead": { "phone": "+971501110002", "name": "Lina" },
+      "endMinutesAgo": 1,
+      "steps": [
+        { "lead": "Hi, interested in renting in JVC" },
+        { "decide": "approve" },
+        { "lead": "2 bedrooms, around 120k a year. I'm Lina by the way. Moving in early January, unfurnished is fine." },
+        { "decide": "approve" },
+        { "lead": "The first one looks nice, can I see it on Saturday morning?" }
+      ]
+    },
+    {
+      "key": "sophie",
+      "lead": { "phone": "+971551110011", "name": "Sophie" },
+      "endMinutesAgo": 6,
+      "steps": [
+        { "lead": "Hi, I'm Sophie. I'm interested in DNC-R-JVC-114, the 2 bed in JVC. Is it still available, and what are the cheques?" },
+        { "decide": "approve" },
+        { "lead": "Looks good but 113 is too much. Can you do 100k if I pay in 1 cheque?" }
+      ]
+    },
+    {
+      "key": "mohammed",
+      "lead": { "phone": "+971551110003", "name": "محمد" },
+      "endMinutesAgo": 39,
+      "steps": [
+        { "lead": "السلام عليكم، أبحث عن شقة غرفتين وصالة للإيجار في قرية جميرا الدائرية. الميزانية حوالي ١٢٥ ألف درهم في السنة، ويفضل أن تكون مفروشة." },
+        { "decide": "approve" }
+      ]
+    },
+    {
+      "key": "dmitri",
+      "lead": { "phone": "+79161110007", "name": "Dmitri" },
+      "endMinutesAgo": 64,
+      "steps": [
+        { "lead": "Hello. I want to invest in an off-plan 1 bedroom, around 1M AED in JVC, paying cash. It is for rental yield, I will not live in it. Payment plan is important for me." },
+        { "decide": "edit", "append": "I can also send you the developer's full payment plan and the service charges for each one, if useful." }
+      ]
+    },
+    {
+      "key": "rahul",
+      "lead": { "phone": "+971521110005", "name": "Rahul" },
+      "endMinutesAgo": 118,
+      "steps": [
+        { "lead": "Hi, I am looking for 2BHK on rent in Al Barsha, near metro please. Budget 1.2 lakh max, family of 3" },
+        { "decide": "approve" }
+      ]
+    },
+    {
+      "key": "spam",
+      "lead": { "phone": "+919811110015", "name": null },
+      "endMinutesAgo": 175,
+      "steps": [{ "lead": "Hello dear, we offer SEO services and 5000 Instagram followers for your agency at best price. Reply YES for details" }]
+    }
+  ]
+}

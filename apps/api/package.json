@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts"
+    "start": "tsx src/main.ts",
+    "demo:record": "tsx scripts/demo-record.ts",
+    "demo:load": "tsx scripts/demo-load.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

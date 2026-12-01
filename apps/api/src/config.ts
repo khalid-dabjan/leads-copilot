@@ -26,6 +26,7 @@ const Env = z.object({
   SESSION_SECRET: optional,
   MOCK_CRM_URL: optional,
   DEMO_DAILY_BUDGET_USD: num(0),
+  DEMO_MODE: optional,
 });
 
 export type ApiConfig = {
@@ -39,6 +40,8 @@ export type ApiConfig = {
   sessionSecret: string;
   mockCrmUrl: string;
   dailyBudgetUsd: number;
+  /** DEMO_MODE=1: the seeded demo can be (re)loaded, wiping the agency's conversations (D25). */
+  demoMode: boolean;
 };
 
 export function loadApiConfig(env: Record<string, string | undefined> = process.env): ApiConfig {
@@ -53,5 +56,6 @@ export function loadApiConfig(env: Record<string, string | undefined> = process.
     sessionSecret: e.SESSION_SECRET ?? "dev-session-secret-change-me",
     mockCrmUrl: e.MOCK_CRM_URL ?? "http://localhost:4010",
     dailyBudgetUsd: e.DEMO_DAILY_BUDGET_USD ?? 2,
+    demoMode: e.DEMO_MODE === "1" || e.DEMO_MODE === "true",
   };
 }

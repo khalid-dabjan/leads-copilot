@@ -1,6 +1,6 @@
 import type { ConsoleDraft, ConversationDetail, CrmView, LeadProfile, ListingCard } from "@lead-copilot/shared";
 import type { ReactNode } from "react";
-import { aed, capitalize, isArabic, phone, relative, seconds, shortDate, usd } from "../lib/format.js";
+import { aed, ago, capitalize, isArabic, phone, seconds, shortDate, usd } from "../lib/format.js";
 import { Refresh } from "../components/icons.js";
 import { Button, cx, Pill, SectionLabel, Status, Tabs } from "../components/ui.js";
 
@@ -235,7 +235,7 @@ function CrmTab({ c, crm: live, onRetry, now }: { c: ConversationDetail; crm: Pr
   const header =
     c.crm.state === "synced" ? (
       <Status tone="good">
-        Synced {c.crm.syncedAt ? `${relative(c.crm.syncedAt, now)} ago` : ""} · contact {c.crm.contactId}
+        Synced {c.crm.syncedAt ? ago(c.crm.syncedAt, now) : ""} · contact {c.crm.contactId}
       </Status>
     ) : c.crm.state === "failed" ? (
       <Status tone="critical">Sync failed</Status>

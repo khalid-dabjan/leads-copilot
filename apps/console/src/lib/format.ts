@@ -37,6 +37,12 @@ export function relative(iso: string, now: number): string {
   return `${Math.floor(s / 86400)}d`;
 }
 
+/** "just now", "4m ago", "2h ago". */
+export const ago = (iso: string, now: number) => {
+  const r = relative(iso, now);
+  return r === "now" ? "just now" : `${r} ago`;
+};
+
 /** Clock time in Dubai: "10:28". */
 export function clock(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dubai" }).format(new Date(iso));

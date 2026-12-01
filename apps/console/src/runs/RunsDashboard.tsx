@@ -1,6 +1,6 @@
 import type { AgentAction } from "@lead-copilot/shared";
 import { Link } from "react-router";
-import { ACTION_LABEL, ISSUE_LABEL, leadLabel, percent, relative, seconds, usd } from "../lib/format.js";
+import { ACTION_LABEL, ago, ISSUE_LABEL, leadLabel, percent, seconds, usd } from "../lib/format.js";
 import { useDashboardData } from "../data/index.js";
 import { ChartCard, DataTable, Histogram, RankedBars, SegmentedBar, StatTile, type Bin } from "./charts.js";
 
@@ -113,7 +113,7 @@ export function RunsDashboard() {
                     </td>
                     <td className="py-2">{ISSUE_LABEL[f.code] ?? f.code}</td>
                     <td className="py-2 font-mono text-[11px] text-zinc-600">{f.detail}</td>
-                    <td className="tnum py-2 text-right text-zinc-500">{relative(f.at, now)} ago</td>
+                    <td className="tnum py-2 text-right text-zinc-500">{ago(f.at, now)}</td>
                   </tr>
                 ))}
               </tbody>

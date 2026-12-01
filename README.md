@@ -20,13 +20,28 @@ Details: [Spec](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisi
 
 ## Run locally
 
+Needs Node 22, pnpm and Docker. Put an Anthropic API key in `.env` (and a Voyage key for soft ranking; without one, ranking falls back to price and dates).
+
 ```
 pnpm install
-cp .env.example .env
-docker compose up -d
-pnpm seed:generate
-pnpm typecheck
+cp .env.example .env          # add ANTHROPIC_API_KEY; set DEMO_MODE=1 for the seeded demo
+docker compose up -d          # Postgres 16 + pgvector
+pnpm db:migrate && pnpm db:load
+pnpm db:embed                 # optional, needs VOYAGE_API_KEY
+pnpm dev                      # mock CRM :4010, API :4000, console http://localhost:5173
+pnpm demo:load                # in another terminal: 7 recorded demo conversations, no model calls
 ```
+
+Open http://localhost:5173 and enter `DEMO_PASSCODE`. The left panel is the lead's phone: type as the lead (or start a new lead from a preset) and watch the draft, profile and listings arrive. Approve with `A`, edit with `E`, reject with `R`, move with `J` / `K`. Approving writes the lead to the mock CRM; the CRM tab shows the record as Lead Copilot reads it next to the raw record. The Runs page shows cost, latency and the action mix from every model call. "Reset demo" puts the recorded conversations back.
+
+![Workspace](docs/screenshots/m3-step5/workspace-review.png)
+
+| | |
+|---|---|
+| ![Arabic, sent with the CRM synced](docs/screenshots/m3-step5/workspace-arabic-crm.png) | ![Negotiation handed to a human](docs/screenshots/m3-step5/workspace-handoff.png) |
+| ![Edited before sending, with the diff](docs/screenshots/m3-step5/workspace-edited-diff.png) | ![Runs dashboard](docs/screenshots/m3-step5/runs.png) |
+
+Other commands: `pnpm test`, `pnpm typecheck`, `pnpm eval` (15 starter cases, about $0.11), `pnpm agent:chat` (the agent in a terminal). The full list is in `CLAUDE.md`.
 
 ## Data
 

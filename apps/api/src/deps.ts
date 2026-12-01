@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { createLoggedClient, createMessagesClient, loadLlmConfig, openCrm, openEmbedder, openInventory, type OpenedInventory } from "@lead-copilot/agent";
 import { costToday } from "./summary.js";
+import { existsSync } from "node:fs";
+import { loadDemoState, readDemoState } from "./demo.js";
 import { Agency } from "@lead-copilot/shared";
 import type { AppDeps } from "./app.js";
 import type { ApiConfig } from "./config.js";
@@ -9,6 +11,8 @@ import { createEventBus } from "./events.js";
 import { createTurnRunner } from "./turns/runner.js";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
+
+export const DEMO_STATE = root("data/demo/demo-state.json");
 
 export class StartupError extends Error {
   override name = "StartupError";
@@ -62,7 +66,17 @@ export async function createProductionDeps(config: ApiConfig): Promise<{ deps: A
   });
   console.log(`soft ranking ${soft.status}`);
   return {
-    deps: { config, sql, bus, runner, crm: crm.tools, listBuildings: () => inventory.tools.listBuildings() },
+    deps: {
+      config,
+      sql,
+      bus,
+      runner,
+      crm: crm.tools,
+      listBuildings: () => inventory.tools.listBuildings(),
+      ...(config.demoMode && existsSync(DEMO_STATE)
+        ? { resetDemo: () => loadDemoState({ sql, bus, crm: crm.tools }, config.agencyId, readDemoState(DEMO_STATE)) }
+        : {}),
+    },
     close: async () => {
       await runner.idle();
       await crm.close();

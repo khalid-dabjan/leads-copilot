@@ -23,6 +23,8 @@ export type AppDeps = {
   listBuildings?: () => Promise<string[]>;
   /** A logged-in console session may post to the webhook (the lead simulator). */
   isConsoleSession?: (c: Context) => boolean;
+  /** Present in demo mode only: replace the conversations with the recorded demo (D25). */
+  resetDemo?: () => Promise<{ conversations: number; crmSynced: number; crmFailed: string[] }>;
   /** Overridable for tests. */
   limits?: { login?: RateLimiter; webhook?: RateLimiter };
 };
@@ -48,6 +50,13 @@ export function createApp(deps: AppDeps): Hono {
   app.use("/api/conversations/*", requireSession(secret));
   app.use("/api/drafts/*", requireSession(secret));
   app.use("/api/runs/*", requireSession(secret));
+  app.use("/api/demo/*", requireSession(secret));
+  app.post("/api/demo/reset", async (c) => {
+    if (!deps.resetDemo) return c.json({ error: "not in demo mode" }, 404);
+    await deps.runner.idle();
+    const result = await deps.resetDemo();
+    return c.json(result);
+  });
   app.use("/events", requireSession(secret));
   app.route("/api/conversations", conversationRoutes(withSession));
   app.route("/api/drafts", draftRoutes(withSession));

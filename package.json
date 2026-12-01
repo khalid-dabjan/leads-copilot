@@ -21,7 +21,11 @@
     "eval:crm": "pnpm --filter @lead-copilot/evals eval:crm",
     "console": "pnpm --filter @lead-copilot/console dev",
     "screenshots": "pnpm --filter @lead-copilot/console screenshots",
-    "api": "pnpm --filter @lead-copilot/api dev"
+    "api": "pnpm --filter @lead-copilot/api dev",
+    "demo:record": "pnpm --filter @lead-copilot/api demo:record",
+    "demo:load": "pnpm --filter @lead-copilot/api demo:load",
+    "dev": "pnpm --parallel --stream --filter @lead-copilot/mock-crm --filter @lead-copilot/api --filter @lead-copilot/console run dev",
+    "screenshots:live": "pnpm --filter @lead-copilot/console screenshots:live"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

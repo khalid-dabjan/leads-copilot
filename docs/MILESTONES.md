@@ -33,6 +33,7 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 - [x] Approval queue: approve / edit / reject, with diff stored on edit
 - [x] Lead profile panel that fills in live
 - [x] CRM record view
+- [x] Seeded demo: scenarios recorded once from real runs, `demo:load` and "Reset demo" replay them, `pnpm dev`
 
 ## M4. Evals and observability
 - [x] Minimal runner with deterministic checks
