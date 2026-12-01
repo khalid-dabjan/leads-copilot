@@ -19,7 +19,7 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 - [x] `pnpm agent:chat` interactive CLI using in-memory listings
 
 ## M2. Inventory and CRM through MCP
-- [ ] Load seed listings into Postgres, generate embeddings
+- [x] Load seed listings into Postgres, generate embeddings
 - [x] `mcp-inventory`: `search_listings`, `get_listing`, `list_communities` (plus `list_buildings`)
 - [ ] Mock CRM service with the messy seed data
 - [ ] CRM adapter: phone normalization, dedupe, status mapping

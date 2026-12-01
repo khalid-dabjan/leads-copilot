@@ -10,6 +10,11 @@ export const EMBED_TIMEOUT_MS = 3000;
 
 export type EmbedMeta = { runId: string; conversationId: string | null; promptVersion: string; meta?: Record<string, unknown> };
 
+/** The provider did not answer within the timeout. */
+export class EmbeddingTimeoutError extends Error {
+  override name = "EmbeddingTimeoutError";
+}
+
 export class EmbedCallError extends Error {
   override name = "EmbedCallError";
   constructor(
@@ -43,7 +48,7 @@ export function createLoggedEmbedder(embedder: Embedder, deps: { now?: () => num
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           controller.abort();
-          reject(new Error(`embedding timed out after ${timeoutMs} ms`));
+          reject(new EmbeddingTimeoutError(`embedding timed out after ${timeoutMs} ms`));
         }, timeoutMs);
       });
       try {

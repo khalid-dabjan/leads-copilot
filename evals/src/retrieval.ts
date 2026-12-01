@@ -13,6 +13,7 @@ import {
   createFakeEmbedder,
   createInMemoryInventory,
   createLoggedEmbedder,
+  embedWithRateLimitRetry,
   listingEmbeddingText,
   openEmbedder,
   openInventory,
@@ -94,8 +95,10 @@ try {
             : null;
 
     const without = (await tools.searchListings({ search, queryEmbedding: null })).listings.map((l) => l.id);
-    const { vectors, log } = await embedder.embed([c.query], "query", { runId, conversationId: null, promptVersion: QUERY_TEXT_VERSION });
-    logs.push(log);
+    const { vectors, logs: callLogs } = await embedWithRateLimitRetry(embedder, [c.query], "query", { runId, conversationId: null, promptVersion: QUERY_TEXT_VERSION }, {
+      onWait: (ms) => console.log(`  ${c.id}: rate limited, waiting ${Math.round(ms / 1000)} s`),
+    });
+    logs.push(...callLogs);
     const r = await tools.searchListings({ search, queryEmbedding: { model: embedder.model, vector: vectors[0] ?? [] } });
     rows.push({ c, survivors: survivors.length, relevant: rel.size, invalid, without, withEmb: r.listings.map((l) => l.id), note: r.ranking === "semantic" ? null : r.rankingNote });
   }
@@ -130,6 +133,10 @@ for (const lang of ["all", "en", "ar", "arabizi"] as const) {
 }
 const cost = logs.reduce((s, l) => s + l.costUsd, 0);
 const tokens = logs.reduce((s, l) => s + l.inputTokens, 0);
+const ok = logs.filter((l) => l.outcome === "ok");
+const latencies = ok.map((l) => l.latencyMs).sort((a, b) => a - b);
+const median = latencies[Math.floor((latencies.length - 1) / 2)] ?? 0;
+lines.push("", `Query embedding latency: median ${median} ms over ${ok.length} successful calls.`);
 lines.push("", `Query embeddings: ${logs.length} calls, ${tokens} tokens, $${cost.toFixed(6)}${logs.some((l) => l.meta["priceUnknown"]) ? " (price unknown, counted as 0)" : ""}.`, "");
 lines.push("## Cases", "", "| Case | Lang | Query | Survivors | Relevant | precision@3 without | precision@3 with | Top 3 with (relevant marked *) |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
 for (const r of rows) {

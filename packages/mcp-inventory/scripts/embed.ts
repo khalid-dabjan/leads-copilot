@@ -8,7 +8,7 @@ import {
   LISTING_TEXT_VERSION,
   createEmbedder,
   createLoggedEmbedder,
-  isPermanentEmbeddingError,
+  embedWithRateLimitRetry,
   listingEmbeddingHash,
   listingEmbeddingText,
   loadEmbeddingConfig,
@@ -19,7 +19,8 @@ import { staleEmbeddings, storeEmbeddings } from "../src/embeddings-store.js";
 import { insertRunLogs } from "../src/runs.js";
 import { databaseUrl, loadListings } from "./env.js";
 
-const BATCH = 32;
+/** Small batches keep each call well under the 3 s timeout, and under 10K tokens/min on a throttled account. */
+const BATCH = 16;
 
 const config = loadEmbeddingConfig();
 const embedder = createLoggedEmbedder(createEmbedder(config));
@@ -35,22 +36,21 @@ try {
   for (let i = 0; i < stale.length; i += BATCH) {
     const batch = stale.slice(i, i + BATCH).map((id) => listings.get(id)!);
     const texts = batch.map(listingEmbeddingText);
-    let vectors: number[][] | null = null;
-    for (let attempt = 1; attempt <= 2 && vectors === null; attempt++) {
-      try {
-        const r = await embedder.embed(texts, "document", { runId, conversationId: null, promptVersion: LISTING_TEXT_VERSION, meta: { attempt } });
-        logs.push(r.log);
-        vectors = r.vectors;
-      } catch (err) {
-        if (!(err instanceof EmbedCallError)) throw err;
-        logs.push(err.log);
-        // A 4xx (bad key, wrong endpoint) fails the same way again: stop instead of retrying.
-        if (attempt === 2 || isPermanentEmbeddingError(err.cause)) throw err;
-      }
+    let vectors: number[][];
+    try {
+      const r = await embedWithRateLimitRetry(embedder, texts, "document", { runId, conversationId: null, promptVersion: LISTING_TEXT_VERSION }, {
+        onWait: (ms) => console.log(`  rate limited or slow, waiting ${Math.round(ms / 1000)} s`),
+      });
+      logs.push(...r.logs);
+      vectors = r.vectors;
+    } catch (err) {
+      const failed = (err as { logs?: RunLog[] }).logs;
+      logs.push(...(failed ?? (err instanceof EmbedCallError ? [err.log] : [])));
+      throw err;
     }
     await storeEmbeddings(
       sql,
-      batch.map((l, j) => ({ id: l.id, model: config.model, inputHash: hashes.get(l.id)!, vector: vectors![j]! })),
+      batch.map((l, j) => ({ id: l.id, model: config.model, inputHash: hashes.get(l.id)!, vector: vectors[j]! })),
     );
     console.log(`  embedded ${Math.min(i + BATCH, stale.length)}/${stale.length}`);
   }

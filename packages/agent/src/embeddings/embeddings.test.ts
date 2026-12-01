@@ -4,6 +4,7 @@ import { createVoyageEmbedder, EmbeddingError, isPermanentEmbeddingError, type F
 import { EMBEDDING_DIMENSIONS, EmbeddingConfigError, loadEmbeddingConfig } from "./config.js";
 import { createFakeEmbedder, createHangingEmbedder } from "./fake.js";
 import { EMBED_TIMEOUT_MS, EmbedCallError, createLoggedEmbedder } from "./logging.js";
+import { embedWithRateLimitRetry } from "./rate-limit.js";
 
 const config = loadEmbeddingConfig({ VOYAGE_API_KEY: "vk-test" });
 const meta = { runId: "00000000-0000-4000-8000-000000000001", conversationId: null, promptVersion: "query.v1" };
@@ -137,5 +138,41 @@ describe("fake embedder", () => {
     expect(a).toHaveLength(EMBEDDING_DIMENSIONS);
     expect(cosineSimilarity(a, b)).toBeGreaterThan(cosineSimilarity(a, c));
     expect((await e.embed(["sea view apartment"], "query")).vectors[0]).toEqual(a);
+  });
+});
+
+describe("embedWithRateLimitRetry", () => {
+  const status = (s: number): FetchLike => async () => ({ ok: false, status: s, json: async () => ({}), text: async () => "limited" });
+  const sequence = (...fs: FetchLike[]): FetchLike => {
+    let i = 0;
+    return (url, init) => (fs[Math.min(i++, fs.length - 1)] as FetchLike)(url, init);
+  };
+
+  it("waits and retries on 429, keeping every attempt's log", async () => {
+    const waits: number[] = [];
+    const logged = createLoggedEmbedder(createVoyageEmbedder(config, sequence(status(429), status(429), okFetch([vec(1)]))));
+    const r = await embedWithRateLimitRetry(logged, ["x"], "document", meta, { waitMs: 10, sleep: async (ms) => void waits.push(ms) });
+    expect(r.vectors).toHaveLength(1);
+    expect(r.logs.map((l) => l.outcome)).toEqual(["error", "error", "ok"]);
+    expect(waits).toEqual([10, 10]);
+  });
+
+  it("also retries a timeout", async () => {
+    let calls = 0;
+    const slowThenOk: FetchLike = (url, init) => (++calls === 1 ? new Promise(() => {}) : okFetch([vec(1)])(url, init));
+    const logged = createLoggedEmbedder(createVoyageEmbedder(config, slowThenOk), { timeoutMs: 10 });
+    const r = await embedWithRateLimitRetry(logged, ["x"], "document", meta, { sleep: async () => {} });
+    expect(r.logs.map((l) => l.outcome)).toEqual(["error", "ok"]);
+  });
+
+  it("does not retry other errors", async () => {
+    const logged = createLoggedEmbedder(createVoyageEmbedder(config, status(403)));
+    await expect(embedWithRateLimitRetry(logged, ["x"], "document", meta, { sleep: async () => {} })).rejects.toBeInstanceOf(EmbedCallError);
+  });
+
+  it("gives up after maxAttempts", async () => {
+    const logged = createLoggedEmbedder(createVoyageEmbedder(config, status(429)));
+    const err = await embedWithRateLimitRetry(logged, ["x"], "document", meta, { maxAttempts: 3, sleep: async () => {} }).catch((e: unknown) => e);
+    expect((err as { logs: unknown[] }).logs).toHaveLength(3);
   });
 });
