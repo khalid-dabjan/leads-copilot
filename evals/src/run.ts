@@ -5,6 +5,7 @@
  *   pnpm eval                  all cases
  *   pnpm eval handoff          only cases whose id contains "handoff"
  *   pnpm eval --provider bedrock
+ *   pnpm eval --inventory memory   in-memory seed instead of mcp-inventory over Postgres (default: mcp)
  */
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -14,12 +15,14 @@ import {
   EXTRACT_PROMPT_VERSION,
   LlmConfigError,
   LlmProvider,
-  createInMemoryInventory,
+  INVENTORY_KINDS,
   createLoggedClient,
   createMessagesClient,
   loadLlmConfig,
+  openInventory,
   runTurn,
   type LlmConfig,
+  type OpenedInventory,
 } from "@lead-copilot/agent";
 import { Agency, EvalCase, LeadProfile, Listing } from "@lead-copilot/shared";
 import { z } from "zod";
@@ -37,6 +40,8 @@ if (existsSync(root(".env"))) process.loadEnvFile(root(".env"));
 const args = process.argv.slice(2).filter((a) => a !== "--");
 const providerIdx = args.indexOf("--provider");
 const providerArg = providerIdx >= 0 ? args.splice(providerIdx, 2)[1] : undefined;
+const inventoryIdx = args.indexOf("--inventory");
+const inventoryKind = z.enum(INVENTORY_KINDS).parse(inventoryIdx >= 0 ? args.splice(inventoryIdx, 2)[1] : "mcp");
 const filter = args[0] ?? null;
 
 let config: LlmConfig;
@@ -57,7 +62,19 @@ if (dupes.length > 0) throw new Error(`Duplicate case ids: ${dupes.join(", ")}`)
 const cases = filter ? allCases.filter((c) => c.id.includes(filter)) : allCases;
 
 const inventory = new Map(listings.map((l) => [l.id, l]));
-const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools: createInMemoryInventory(listings) };
+let opened: OpenedInventory;
+try {
+  opened = await openInventory(inventoryKind, {
+    listings,
+    mcpEntry: root("packages/mcp-inventory/src/stdio.ts"),
+    mcpCwd: root("packages/mcp-inventory"),
+    databaseUrl: process.env["DATABASE_URL"],
+  });
+} catch (err) {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+}
+const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools: opened.tools };
 
 async function runCase(c: EvalCase): Promise<CaseResult> {
   const messages = c.conversation.map((m, i) => ({ ...m, at: `${EVAL_TODAY}T09:${String(i).padStart(2, "0")}:00Z` }));
@@ -93,7 +110,7 @@ function gitRef(): string {
 }
 
 const startedAt = new Date().toISOString();
-console.log(`Running ${cases.length} case(s) from ${caseFiles.join(", ")}, ${CONCURRENCY} at a time, provider=${config.provider}`);
+console.log(`Running ${cases.length} case(s) from ${caseFiles.join(", ")}, ${CONCURRENCY} at a time, provider=${config.provider}, inventory=${opened.kind}`);
 let done = 0;
 const results = await mapLimit(cases, CONCURRENCY, async (c) => {
   const r = await runCase(c);
@@ -107,6 +124,7 @@ const meta = {
   startedAt,
   today: EVAL_TODAY,
   provider: config.provider,
+  inventory: opened.kind,
   models: config.models,
   promptVersions: [EXTRACT_PROMPT_VERSION, DRAFT_PROMPT_VERSION],
   gitRef: gitRef(),
@@ -118,6 +136,7 @@ writeFileSync(
   JSON.stringify({ meta, results: results.map(({ evalCase, ...r }) => ({ id: evalCase.id, category: evalCase.category, ...r })) }, null, 2),
 );
 
+await opened.close();
 const s = summarize(results);
 console.log(`\n${s.passed}/${s.total} cases passed. Cost $${s.costUsd.toFixed(4)}. p50 ${s.p50} ms, p95 ${s.p95} ms.`);
 console.log("Report: evals/reports/latest.md");

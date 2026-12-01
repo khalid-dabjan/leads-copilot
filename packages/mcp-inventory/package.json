@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:load": "tsx scripts/load.ts"
   },
@@ -19,6 +19,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@lead-copilot/agent": "workspace:*"
   }
 }

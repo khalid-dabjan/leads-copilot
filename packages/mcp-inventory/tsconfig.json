@@ -8,6 +8,8 @@
   },
   "include": [
     "src/**/*.ts",
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "test/**/*.ts",
+    "vitest.config.ts"
   ]
 }

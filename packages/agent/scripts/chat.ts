@@ -3,6 +3,7 @@
  *
  *   pnpm agent:chat                       provider from .env
  *   pnpm agent:chat --provider bedrock    force a provider
+ *   pnpm agent:chat --inventory memory    in-memory seed instead of mcp-inventory over Postgres (default: mcp)
  *
  * Commands:
  *   <text>        send a message as the lead
@@ -24,12 +25,14 @@ import { z } from "zod";
 import {
   LlmConfigError,
   LlmProvider,
-  createInMemoryInventory,
+  INVENTORY_KINDS,
   createLoggedClient,
   createMessagesClient,
   loadLlmConfig,
+  openInventory,
   runTurn,
   type LlmConfig,
+  type OpenedInventory,
   type TurnOutput,
 } from "../src/index.js";
 
@@ -42,6 +45,8 @@ if (existsSync(root(".env"))) process.loadEnvFile(root(".env"));
 // ---------- config and data, validated at the boundary ----------
 
 const args = process.argv.slice(2).filter((a) => a !== "--");
+const inventoryIdx = args.indexOf("--inventory");
+const inventoryKind = z.enum(INVENTORY_KINDS).parse(inventoryIdx >= 0 ? args[inventoryIdx + 1] : "mcp");
 const providerIdx = args.indexOf("--provider");
 let config: LlmConfig;
 try {
@@ -56,7 +61,19 @@ const listings = z.array(Listing).parse(readJson("data/listings.json"));
 const agency = Agency.parse(readJson("data/agency.json"));
 const cases = z.array(EvalCase).parse(readJson("evals/cases/starter.json"));
 
-const tools = createInMemoryInventory(listings);
+let inventory: OpenedInventory;
+try {
+  inventory = await openInventory(inventoryKind, {
+    listings,
+    mcpEntry: root("packages/mcp-inventory/src/stdio.ts"),
+    mcpCwd: root("packages/mcp-inventory"),
+    databaseUrl: process.env["DATABASE_URL"],
+  });
+} catch (err) {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+}
+const tools = inventory.tools;
 const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools };
 const byId = new Map(listings.map((l) => [l.id, l]));
 
@@ -231,7 +248,7 @@ async function handle(line: string): Promise<boolean> {
   return true;
 }
 
-console.log(bold(`Lead Copilot chat`) + dim(`  ${agency.name}  provider=${config.provider}  fast=${config.models.fast}  smart=${config.models.smart}`));
+console.log(bold(`Lead Copilot chat`) + dim(`  ${agency.name}  provider=${config.provider}  fast=${config.models.fast}  smart=${config.models.smart}  inventory=${inventory.kind}`));
 console.log(dim("You are the lead. Type a message, or /cases, /case <id>, /profile, /reset, /quit.\n"));
 
 const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
@@ -243,3 +260,4 @@ for await (const line of rl) {
   rl.prompt();
 }
 rl.close();
+await inventory.close();

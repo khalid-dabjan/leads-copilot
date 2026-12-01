@@ -48,7 +48,7 @@ pnpm typecheck
 pnpm test
 pnpm smoke                   # one tiny call per model tier through the provider in .env
 pnpm smoke --provider bedrock
-pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case
+pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case (--inventory memory skips Postgres)
 pnpm eval                    # run evals/cases/*.json, deterministic checks, writes evals/reports/latest.md
 ```
 
