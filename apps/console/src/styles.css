@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/*
+ * Lead Copilot console design tokens (D24). Restrained and data-first:
+ * zinc surfaces, one accent (teal) for actions, focus and live highlights,
+ * status colours only as small dots and pills with an icon and a label.
+ */
+@theme {
+  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "IBM Plex Sans Arabic", monospace;
+
+  /* Status palette (fixed, never used as a series colour). Always paired with an icon + label. */
+  --color-good: #0ca30c;
+  --color-good-ink: #006300;
+  --color-warning: #fab219;
+  --color-warning-ink: #8a5a00;
+  --color-serious: #ec835a;
+  --color-critical: #d03b3b;
+
+  /* Categorical chart palette, validated (dataviz): fixed order, never cycled. */
+  --color-series-1: #2a78d6;
+  --color-series-2: #eb6834;
+  --color-series-3: #1baf7a;
+  --color-series-4: #eda100;
+  --color-series-5: #e87ba4;
+
+  /* Chart chrome. */
+  --color-grid: #e4e4e7;
+  --color-axis: #d4d4d8;
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-field-flash: field-flash 2000ms ease-out;
+  --animate-pulse-dot: pulse-dot 1200ms ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes field-flash {
+    0%,
+    40% {
+      background-color: var(--color-teal-50);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-zinc-50 font-sans text-sm text-zinc-900 antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* Arabic text: Plex Sans Arabic at a slightly larger size reads at the same weight as Inter. */
+  :lang(ar),
+  [data-script="arabic"] {
+    font-family: "IBM Plex Sans Arabic", var(--font-sans);
+  }
+  ::selection {
+    @apply bg-teal-100;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-700;
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}

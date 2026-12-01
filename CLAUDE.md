@@ -45,6 +45,8 @@ pnpm db:migrate               # apply db/schema.sql (empty db) and db/migrations
 pnpm db:load                  # upsert data/agency.json + data/listings.json into Postgres (idempotent)
 pnpm db:embed                 # embed listings with Voyage (missing, other model, or changed text only)
 pnpm mock-crm                 # messy mock CRM on MOCK_CRM_URL (:4010), in-memory state
+pnpm console                  # console dev server on :5173 (proxies /api, /events, /webhooks to the API)
+pnpm screenshots <step>       # PNGs of every console screen at 1440x900 into docs/screenshots/<step>/
 pnpm seed:generate            # regenerate data/*.json (deterministic)
 pnpm typecheck
 pnpm test

@@ -97,5 +97,13 @@ The mock CRM is deliberately messy (three record shapes, free-text statuses, pho
 - **Idempotent notes.** Notes the adapter writes end with a marker holding their kind and a content hash. A summary or fields note is added only when it differs from the latest one of its kind, so syncing an unchanged profile twice adds nothing. The M2 summary is deterministic (`summarizeProfile`), not model-written.
 - **Sync on approval.** `runTurn` never touches the CRM. The caller syncs after approval (SPEC step 8): `/crm` in the CLI now, the approve endpoint in M3.
 
+## D24. Console: one origin, a restrained design, reviewable states
+- **One origin, no CORS.** In development Vite proxies `/api`, `/events` and `/webhooks` to the API; in production the Hono API serves the built console as static files. The browser only ever talks to one origin, so cookies are first-party and there is no CORS configuration to get wrong.
+- **Design.** Zinc surfaces, white cards, hairline borders, one accent (teal-700) for primary actions, focus and live highlights. Status colours (from the dataviz status palette) appear only as small dots and labels, always with an icon. Inter for the UI and IBM Plex Sans Arabic for Arabic, both self-hosted; every message and profile value is `dir="auto"`, so Arabic sets right to left. Motion is limited to short fades and a 2 s highlight on profile fields the latest turn changed.
+- **Layout for the demo frame (1440x900).** Lead phone (collapsible), conversations grouped by attention (needs review, needs a human, waiting on lead, closed), the thread with the pending draft pinned at the bottom, and a side panel (profile, listings, CRM normalized next to raw, the turn's model calls). The phone is a neutral device, not a messaging app's look; only the webhook payload is WhatsApp-shaped (D7).
+- **Keyboard first.** A approve, E edit, R reject, J/K next and previous conversation, Esc cancel edit, shown in a hint line under the draft.
+- **Charts** follow the dataviz method: stat tiles for headline numbers, a tall segmented bar for the action mix, a one-hue histogram and ranked bars, the validated categorical palette in fixed order, hover tooltips and a table view on every chart.
+- **Reviewable states.** Workspace state lives in the URL (`?c=&tab=&edit=&phone=`), so every state can be linked and screenshotted. `pnpm screenshots <step>` drives headless Chrome at 1440x900 and saves PNGs to `docs/screenshots/<step>/`.
+
 ## Open questions
 - Arabizi replies: answer in Arabic script or in Arabizi? Default to English plus Arabic script for now, revisit after talking to agents.
