@@ -9,6 +9,7 @@
  *   pnpm eval:retrieval                    Voyage + mcp-inventory over Postgres (run pnpm db:embed first)
  *   pnpm eval:retrieval --embedder fake    bag-of-words fake + in-memory inventory
  *   pnpm eval:retrieval --no-extractor     skip the extractor column (no Claude calls)
+ *   pnpm eval:retrieval garden             only cases whose id contains "garden"
  *
  * Writes evals/reports/retrieval.md (or retrieval-fake.md).
  */
@@ -42,10 +43,11 @@ const args = process.argv.slice(2).filter((a) => a !== "--");
 const embedderIdx = args.indexOf("--embedder");
 const mode = z.enum(["voyage", "fake"]).parse(embedderIdx >= 0 ? args[embedderIdx + 1] : "voyage");
 const viaExtractor = !args.includes("--no-extractor");
+const filter = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--embedder") ?? null;
 
 const readJson = (p: string): unknown => JSON.parse(readFileSync(root(p), "utf8"));
 const listings = z.array(Listing).parse(readJson("data/listings.json"));
-const cases = z.array(RetrievalCase).parse(readJson("evals/retrieval/cases.json"));
+const cases = z.array(RetrievalCase).parse(readJson("evals/retrieval/cases.json")).filter((c) => !filter || c.id.includes(filter));
 
 export function isRelevant(l: Listing, r: RetrievalCase["relevant"]): boolean {
   if (r.view && !(l.view !== null && r.view.includes(l.view))) return false;
@@ -147,8 +149,10 @@ try {
       logs.push(...r.logs);
       if (r.ok) {
         const { profile, hints } = r.value;
-        // Like buildSearch: structured wishes become filters on top of the case's hard filters.
+        // Like buildSearch: structured wishes become filters on top of the case's hard filters,
+        // including property types ("فيلا" -> villa), which then no longer appear in the softQuery.
         const structured = {
+          ...(profile.propertyTypes.length > 0 ? { propertyTypes: profile.propertyTypes } : {}),
           ...(hints.nearMetro ? { nearMetro: true } : {}),
           ...(profile.petsAllowed === true ? { petsAllowed: true } : {}),
           ...(profile.furnished !== null ? { furnished: profile.furnished } : {}),
@@ -181,11 +185,11 @@ const withX = viaExtractor;
 const lines: string[] = [
   "# Retrieval eval (soft queries)",
   "",
-  `Run ${new Date().toISOString()}. Embedder: ${label}.${withX && llmConfig ? ` Extractor: ${llmConfig.models.fast}.` : ""} ${cases.length} cases, ${scored.length} scored.`,
+  `Run ${new Date().toISOString()}.${filter ? ` Filtered to cases matching "${filter}".` : ""} Embedder: ${label}.${withX && llmConfig ? ` Extractor: ${llmConfig.models.fast}.` : ""} ${cases.length} cases, ${scored.length} scored.`,
   "",
   "- **without**: default ranking (price band, move-in date, price).",
   "- **with**: the case's query embedded as is; similarity buckets inside the price band (D21).",
-  ...(withX ? ["- **via extractor**: the query sent to the extractor as a lead message; its English softQuery is embedded and any structured filter it set is applied, as in a real turn. Relevance is judged on the case's own hard filters."] : []),
+  ...(withX ? ["- **via extractor**: the query sent to the extractor as a lead message; its English softQuery is embedded and any structured filter it set (property type, near metro, pets, furnished) is applied, as in a real turn. Relevance is judged on the case's own hard filters."] : []),
   "",
   "## Summary",
   "",

@@ -382,3 +382,40 @@ export const CrmLead = z.object({
   lastContactAt: z.string(), // ISO datetime
 });
 export type CrmLead = z.infer<typeof CrmLead>;
+
+export const CrmStatus = CrmLead.shape.status;
+export type CrmStatus = z.infer<typeof CrmStatus>;
+
+/** A value from the CRM that could not be parsed, kept so nothing is silently lost. */
+export const CrmParseIssue = z.object({ recordId: z.string(), field: z.string(), value: z.string(), problem: z.string() });
+export type CrmParseIssue = z.infer<typeof CrmParseIssue>;
+
+/** A CRM contact as the adapter sees it: all duplicate records for one phone number merged (D20). */
+export const CrmContact = z.object({
+  externalId: z.string(), // the primary record (most recently created)
+  duplicateIds: z.array(z.string()), // other records with the same normalized phone
+  fullName: z.string().nullable(),
+  phoneE164: z.string().nullable(),
+  email: z.string().nullable(),
+  status: CrmStatus,
+  rawStatus: z.string().nullable(),
+  createdAt: z.string().nullable(), // ISO date
+  budgetAed: z.number().int().nullable(),
+  communities: z.array(z.string()),
+  bedrooms: z.number().int().min(0).nullable(),
+  notes: z.string().nullable(),
+  parseIssues: z.array(CrmParseIssue),
+  raw: z.array(z.record(z.string(), z.unknown())), // the raw records, primary first
+});
+export type CrmContact = z.infer<typeof CrmContact>;
+
+/** What upsert_lead did. */
+export const CrmUpsertResult = z.object({
+  externalId: z.string(),
+  created: z.boolean(),
+  statusWritten: CrmStatus,
+  notesAdded: z.number().int(),
+  /** Fields the CRM record could not store; they were written into a note instead. */
+  droppedFields: z.array(z.string()),
+});
+export type CrmUpsertResult = z.infer<typeof CrmUpsertResult>;

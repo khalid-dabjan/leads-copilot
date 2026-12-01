@@ -224,6 +224,9 @@ importers:
       '@lead-copilot/agent':
         specifier: workspace:*
         version: link:../packages/agent
+      '@lead-copilot/mcp-crm':
+        specifier: workspace:*
+        version: link:../packages/mcp-crm
       '@lead-copilot/shared':
         specifier: workspace:*
         version: link:../packages/shared
@@ -265,9 +268,22 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
+      libphonenumber-js:
+        specifier: ^1.13.17
+        version: 1.13.17
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@lead-copilot/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@lead-copilot/mock-crm':
+        specifier: workspace:*
+        version: link:../../services/mock-crm
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/mcp-inventory:
     dependencies:
@@ -1166,6 +1182,9 @@ packages:
 
   json-schema-typed@8.0.2:
     resolution: {integrity: sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA==}
+
+  libphonenumber-js@1.13.17:
+    resolution: {integrity: sha512-V92dxRHhYTsHF5B6IjR8rtKW6qL7xKuERPFFqZt7XQl8A+NikbwEzjhxGpM+R6JnWjaL7/wokWSdTG/eyYAscQ==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -2531,6 +2550,8 @@ snapshots:
   json-schema-traverse@1.0.0: {}
 
   json-schema-typed@8.0.2: {}
+
+  libphonenumber-js@1.13.17: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

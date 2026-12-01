@@ -50,9 +50,10 @@ pnpm typecheck
 pnpm test
 pnpm smoke                   # one tiny call per model tier, plus one embedding, through the providers in .env
 pnpm smoke --provider bedrock
-pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case (--inventory memory skips Postgres)
+pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case (--inventory memory skips Postgres); /crm syncs to the mock CRM
 pnpm eval                    # run evals/cases/*.json, deterministic checks, writes evals/reports/latest.md
 pnpm eval:retrieval          # soft-query retrieval with vs without embeddings (--embedder fake: no network)
+pnpm eval:crm                # CRM normalization report over the mock CRM seed (evals/reports/crm-normalization-m2.md)
 ```
 
 Add new scripts to the root `package.json` and list them here.

@@ -17,7 +17,8 @@
     "db:load": "pnpm --filter @lead-copilot/mcp-inventory db:load",
     "db:embed": "pnpm --filter @lead-copilot/mcp-inventory db:embed",
     "eval:retrieval": "pnpm --filter @lead-copilot/evals eval:retrieval",
-    "mock-crm": "pnpm --filter @lead-copilot/mock-crm start"
+    "mock-crm": "pnpm --filter @lead-copilot/mock-crm start",
+    "eval:crm": "pnpm --filter @lead-copilot/evals eval:crm"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

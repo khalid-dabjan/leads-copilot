@@ -14,6 +14,8 @@ export { createMcpInventory } from "./tools/mcp-inventory.js";
 export { callTool, McpToolError, type McpToolCaller } from "./tools/mcp-client.js";
 export { connectStdioServer, type McpConnection } from "./tools/connect.js";
 export { openInventory, INVENTORY_KINDS, type InventoryKind, type OpenedInventory } from "./tools/open-inventory.js";
+export { createMcpCrm, openCrm, type CrmTools } from "./tools/crm.js";
+export { buildCrmLead, summarizeProfile } from "./crm-lead.js";
 export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
 export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";
 export * from "./llm/index.js";

@@ -10,6 +10,8 @@
  *   /cases        list the starter eval cases
  *   /case <id>    load a starter case and run the agent on it (fixed date 2026-12-01)
  *   /profile      show the full lead profile
+ *   /phone <num>  set the lead's phone (a /case sets it from the case)
+ *   /crm          sync the lead to the mock CRM (needs pnpm mock-crm) and show the stored record
  *   /reset        start a new conversation (live date again)
  *   /quit         exit
  *
@@ -29,10 +31,13 @@ import {
   createLoggedClient,
   createMessagesClient,
   loadLlmConfig,
+  buildCrmLead,
+  openCrm,
   openEmbedder,
   openInventory,
   runTurn,
   type LlmConfig,
+  type CrmTools,
   type OpenedInventory,
   type TurnOutput,
 } from "../src/index.js";
@@ -81,9 +86,18 @@ const byId = new Map(listings.map((l) => [l.id, l]));
 
 // ---------- session ----------
 
-type Session = { conversationId: string; today: string | null; profile: LeadProfile; messages: ChatMessage[]; turns: number; costUsd: number };
+type Session = {
+  conversationId: string;
+  today: string | null;
+  profile: LeadProfile;
+  messages: ChatMessage[];
+  turns: number;
+  costUsd: number;
+  phone: string | null;
+  name: string | null;
+};
 
-const newSession = (): Session => ({ conversationId: crypto.randomUUID(), today: null, profile: LeadProfile.parse({}), messages: [], turns: 0, costUsd: 0 });
+const newSession = (): Session => ({ conversationId: crypto.randomUUID(), today: null, profile: LeadProfile.parse({}), messages: [], turns: 0, costUsd: 0, phone: null, name: null });
 let session = newSession();
 
 const realToday = () => new Date().toISOString().slice(0, 10);
@@ -205,6 +219,48 @@ function printRuns(runs: RunLog[]): void {
   if (runs.some((r) => r.meta["priceUnknown"])) console.log(yellow("  cost unknown for this model: add it to src/llm/pricing.ts once verified"));
 }
 
+// ---------- CRM sync (on approval, SPEC step 8) ----------
+
+const crmUrl = process.env["MOCK_CRM_URL"] ?? "http://localhost:4010";
+let crm: { tools: CrmTools; close: () => Promise<void> } | null = null;
+
+async function closeCrm(): Promise<void> {
+  await crm?.close();
+}
+
+async function syncCrm(): Promise<void> {
+  if (!session.phone) {
+    console.log(red("Set the lead's phone first, e.g. /phone +971501234567 (a /case sets it)."));
+    return;
+  }
+  const up = await fetch(`${crmUrl}/health`).then((r) => r.ok, () => false);
+  if (!up) {
+    console.log(red(`The mock CRM is not reachable at ${crmUrl}. Start it in another terminal: pnpm mock-crm`));
+    return;
+  }
+  try {
+    crm ??= await openCrm({ mcpEntry: root("packages/mcp-crm/src/stdio.ts"), mcpCwd: root("packages/mcp-crm"), crmUrl, communities: await tools.listCommunities() });
+    const lead = buildCrmLead({ profile: session.profile, phoneE164: session.phone, name: session.name, lastContactAt: new Date().toISOString() });
+    const r = await crm.tools.upsertLead(lead);
+    const contact = await crm.tools.findContact(session.phone);
+    console.log(`\n${bold("crm")}       ${r.created ? green(`created contact ${r.externalId}`) : `updated contact ${r.externalId}`}  ${dim(`status ${r.statusWritten}, ${r.notesAdded} note(s) added`)}`);
+    if (r.droppedFields.length > 0) console.log(`          ${yellow(`kept in a note (the record cannot store them): ${r.droppedFields.join("; ")}`)}`);
+    console.log(bold("summary"));
+    for (const line of lead.summary.split("\n")) console.log(dim(`  ${line}`));
+    if (contact) {
+      const c = contact;
+      console.log(
+        `${bold("contact")}   ${dim("name=")}${c.fullName ?? "-"}  ${dim("phone=")}${c.phoneE164 ?? "-"}  ${dim("status=")}${c.status} ${dim(`(raw "${c.rawStatus ?? ""}")`)}  ${dim("budget=")}${c.budgetAed !== null ? aed(c.budgetAed) : "-"}  ${dim("bedrooms=")}${c.bedrooms ?? "-"}  ${dim("areas=")}${c.communities.join(", ") || "-"}  ${dim("duplicates=")}${c.duplicateIds.join(", ") || "none"}`,
+      );
+      if (c.parseIssues.length > 0) console.log(yellow(`          parse issues: ${c.parseIssues.map((i) => `${i.recordId} ${i.field}="${i.value}" (${i.problem})`).join("; ")}`));
+      console.log(bold("raw"));
+      for (const raw of c.raw) console.log(dim(`  ${JSON.stringify(raw)}`));
+    }
+  } catch (err) {
+    console.log(red(`CRM sync failed: ${err instanceof Error ? err.message : String(err)}`));
+  }
+}
+
 // ---------- commands ----------
 
 async function loadCase(id: string): Promise<void> {
@@ -215,6 +271,8 @@ async function loadCase(id: string): Promise<void> {
   }
   session = newSession();
   session.today = CASE_TODAY;
+  session.phone = c.lead.phone;
+  session.name = c.lead.name;
   session.messages = c.conversation.map((m, i) => ({ ...m, at: `${CASE_TODAY}T09:${String(i).padStart(2, "0")}:00Z` }));
   console.log(`\n${bold(c.id)}  ${dim(c.category)}\n${dim(c.description)}`);
   for (const m of session.messages) console.log(`${m.direction === "inbound" ? bold("lead") : dim("agent")}  ${m.body}`);
@@ -233,6 +291,15 @@ async function handle(line: string): Promise<boolean> {
     await loadCase(text.slice(6).trim());
     return true;
   }
+  if (text.startsWith("/phone ")) {
+    session.phone = text.slice(7).trim();
+    console.log(dim(`Lead phone set to ${session.phone}.`));
+    return true;
+  }
+  if (text === "/crm") {
+    await syncCrm();
+    return true;
+  }
   if (text === "/profile") {
     console.log(JSON.stringify(session.profile, null, 2));
     return true;
@@ -243,7 +310,7 @@ async function handle(line: string): Promise<boolean> {
     return true;
   }
   if (text.startsWith("/")) {
-    console.log(red("Unknown command. /cases, /case <id>, /profile, /reset, /quit"));
+    console.log(red("Unknown command. /cases, /case <id>, /profile, /phone <num>, /crm, /reset, /quit"));
     return true;
   }
   session.messages.push({ direction: "inbound", body: text, at: new Date().toISOString() });
@@ -252,7 +319,7 @@ async function handle(line: string): Promise<boolean> {
 }
 
 console.log(bold(`Lead Copilot chat`) + dim(`  ${agency.name}  provider=${config.provider}  fast=${config.models.fast}  smart=${config.models.smart}  inventory=${inventory.kind}  soft ranking ${soft.status}`));
-console.log(dim("You are the lead. Type a message, or /cases, /case <id>, /profile, /reset, /quit.\n"));
+console.log(dim("You are the lead. Type a message, or /cases, /case <id>, /profile, /phone <num>, /crm, /reset, /quit.\n"));
 
 const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
 rl.setPrompt(bold("lead> "));
@@ -264,3 +331,4 @@ for await (const line of rl) {
 }
 rl.close();
 await inventory.close();
+await closeCrm();
