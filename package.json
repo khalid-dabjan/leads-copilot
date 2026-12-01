@@ -1,0 +1,21 @@
+{
+  "name": "lead-copilot",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.scripts.json --noEmit",
+    "test": "pnpm -r --if-present test",
+    "seed:generate": "tsx scripts/generate-seed.ts",
+    "smoke": "pnpm --filter @lead-copilot/agent smoke"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "zod": "^4.6.7"
+  }
+}

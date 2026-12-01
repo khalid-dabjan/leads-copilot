@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "services/*"
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - postgres@4.2.0

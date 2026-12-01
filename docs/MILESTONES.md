@@ -1,0 +1,45 @@
+# Milestones
+
+Each milestone ends in something that runs. Stop after any of them and the repo still tells a coherent story.
+
+## M0. Foundation (done)
+- [x] Spec, architecture, decisions log, CLAUDE.md
+- [x] pnpm monorepo, TypeScript config, docker-compose with Postgres + pgvector
+- [x] Database schema
+- [x] Shared zod schemas (`packages/shared`)
+- [x] Deterministic seed data: 200 listings, 6 agents, messy mock CRM contacts
+- [x] Starter eval cases
+
+## M1. Agent core on the command line
+- [x] Provider config and client factory (Anthropic API / Bedrock Mantle) with unit tests, `pnpm smoke`
+- [ ] Per-call run logging wrapper (tokens, cost, latency) on top of `MessagesClient`
+- [ ] Extractor: conversation + current profile to `LeadProfilePatch` + `action` (structured output)
+- [ ] Drafter: profile + action + listings to reply with `citedListingIds`
+- [ ] Guardrail validator with unit tests
+- [ ] `pnpm agent:chat` interactive CLI using in-memory listings
+
+## M2. Inventory and CRM through MCP
+- [ ] Load seed listings into Postgres, generate embeddings
+- [ ] `mcp-inventory`: `search_listings`, `get_listing`, `list_communities`
+- [ ] Mock CRM service with the messy seed data
+- [ ] CRM adapter: phone normalization, dedupe, status mapping
+- [ ] `mcp-crm`: `find_contact`, `upsert_lead`, `add_note`
+- [ ] Agent uses MCP tools instead of in-memory data
+
+## M3. Console
+- [ ] Chat simulator (lead side) posting WhatsApp-shaped payloads
+- [ ] Approval queue: approve / edit / reject, with diff stored on edit
+- [ ] Lead profile panel that fills in live
+- [ ] CRM record view
+
+## M4. Evals and observability
+- [ ] 40 to 50 cases across all categories in `evals/README.md`
+- [ ] Runner with deterministic checks and model-judged tone and language
+- [ ] Markdown report (`evals/reports/latest.md`)
+- [ ] Runs dashboard: cost per conversation, p95 latency, action mix, guardrail failures
+
+## M5. Ship
+- [ ] Deploy (API + console + Postgres) behind a passcode with rate limiting
+- [ ] README with screenshots, results, and how to run
+- [ ] 2 to 3 minute demo video
+- [ ] Deck built from `docs/`

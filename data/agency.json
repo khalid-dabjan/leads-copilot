@@ -1,0 +1,85 @@
+{
+  "id": "agency_dune",
+  "name": "Dune & Co. Properties",
+  "toneGuide": "Warm, concise and professional. Short WhatsApp-style messages. Ask one or two questions at a time. Use the lead's first name when known. No pressure tactics, no em dashes, at most one emoji per message.",
+  "agents": [
+    {
+      "id": "agent_sara",
+      "name": "Sara Haddad",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "communities": [
+        "Dubai Marina",
+        "Jumeirah Lake Towers",
+        "Palm Jumeirah"
+      ]
+    },
+    {
+      "id": "agent_omar",
+      "name": "Omar Farouk",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "communities": [
+        "Downtown Dubai",
+        "Business Bay",
+        "Dubai Creek Harbour"
+      ]
+    },
+    {
+      "id": "agent_priya",
+      "name": "Priya Nair",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "communities": [
+        "Jumeirah Village Circle",
+        "Town Square",
+        "Al Barsha"
+      ]
+    },
+    {
+      "id": "agent_daniel",
+      "name": "Daniel Brooks",
+      "languages": [
+        "en"
+      ],
+      "communities": [
+        "Dubai Hills Estate",
+        "Arabian Ranches",
+        "Damac Hills 2"
+      ]
+    },
+    {
+      "id": "agent_layla",
+      "name": "Layla Mansour",
+      "languages": [
+        "ar",
+        "en",
+        "fr"
+      ],
+      "communities": [
+        "Palm Jumeirah",
+        "Downtown Dubai",
+        "Dubai Hills Estate"
+      ]
+    },
+    {
+      "id": "agent_rakesh",
+      "name": "Rakesh Menon",
+      "languages": [
+        "en",
+        "ml"
+      ],
+      "communities": [
+        "Dubai Silicon Oasis",
+        "International City",
+        "Mirdif"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,705 @@
+[
+  {
+    "id": "c_71051c66",
+    "first_name": "Hassan",
+    "last_name": "Morgan",
+    "phone_no": "055 462 0595",
+    "email": "hassan.morgan@example.com",
+    "lead_status": "HOT",
+    "created_at": "2026-02-05T08:00:00.000Z",
+    "budget_aed": "AED 65,000",
+    "preferred_area": "Dubai Marina",
+    "bedrooms": "1BR"
+  },
+  {
+    "id": "c_419321f5",
+    "first_name": "Rahul",
+    "last_name": "Al Mansoori",
+    "phone_no": "00971503079313",
+    "email": "rahul.almansoori@example.com",
+    "lead_status": "NO ANSWER",
+    "created_at": "2025-02-05T13:00:00.000Z",
+    "budget_aed": "115k",
+    "preferred_area": "DHE",
+    "bedrooms": "1"
+  },
+  {
+    "ID": "C-1007",
+    "Full Name": "عمر خليل",
+    "Mobile": "971 55 2781667",
+    "Email": "",
+    "Status": "",
+    "Created": "03/02/2025",
+    "Budget": "215k",
+    "Area": "DHE",
+    "Notes": ""
+  },
+  {
+    "contactId": 3019,
+    "name": "Hassan",
+    "phone": "+971-55-4620595",
+    "status": "Viewing booked",
+    "createdOn": "June 24, 2025",
+    "custom": {
+      "Budget": "AED 65,000",
+      "Beds": "1 bed",
+      "Location": "marina"
+    }
+  },
+  {
+    "contactId": 3006,
+    "name": "Lina Menon",
+    "phone": "+971-58-7435481",
+    "status": "New",
+    "createdOn": "December 9, 2025",
+    "custom": {
+      "Budget": "AED 130,000",
+      "Beds": "1",
+      "Location": "Marina"
+    }
+  },
+  {
+    "contactId": 3007,
+    "name": "Ahmed",
+    "phone": "971 55 5865422",
+    "status": "FOLLOW UP",
+    "createdOn": "March 18, 2025",
+    "custom": {
+      "Budget": "185000",
+      "Beds": "1 bed",
+      "Location": "Dubai Hills"
+    }
+  },
+  {
+    "contactId": 3009,
+    "name": "Reem Al Suwaidi",
+    "phone": "00491521446958",
+    "status": "Cold",
+    "createdOn": "July 17, 2026",
+    "custom": {
+      "Budget": "2.00 mil",
+      "Beds": "3",
+      "Location": "marina"
+    }
+  },
+  {
+    "ID": "C-1008",
+    "Full Name": "Rahul Al Mansoori",
+    "Mobile": "971 50 3079313",
+    "Email": "rahul.almansoori@example.com",
+    "Status": "hot lead",
+    "Created": "19/05/2025",
+    "Budget": "115k",
+    "Area": "DHE",
+    "Notes": "has 2 cats"
+  },
+  {
+    "ID": "C-1013",
+    "Full Name": "test test",
+    "Mobile": "123",
+    "Email": "test@test.com",
+    "Status": "",
+    "Created": "",
+    "Budget": "",
+    "Area": "",
+    "Notes": ""
+  },
+  {
+    "contactId": 3003,
+    "name": "Lina Darwish",
+    "phone": "0505762221",
+    "status": "f/up",
+    "createdOn": "September 28, 2026",
+    "custom": {
+      "Budget": "70k",
+      "Beds": "Studio",
+      "Location": "Dubai Hills"
+    }
+  },
+  {
+    "ID": "C-1004",
+    "Full Name": "Elena Ivanov",
+    "Mobile": "+44 7957115798",
+    "Email": "elena.ivanov@example.com",
+    "Status": "not interested",
+    "Created": "23/07/2026",
+    "Budget": "3600000",
+    "Area": "jvc",
+    "Notes": "relocating from London"
+  },
+  {
+    "ID": "C-1001",
+    "Full Name": "Sophie Sharma",
+    "Mobile": "+91 9548903540",
+    "Email": "sophie.sharma@example.com",
+    "Status": "New",
+    "Created": "27/04/2025",
+    "Budget": "AED 1.1M",
+    "Area": "marina",
+    "Notes": "looking for investment, ROI focused"
+  },
+  {
+    "contactId": 3014,
+    "name": "Fatima",
+    "phone": "+971545659330",
+    "status": "new lead",
+    "createdOn": "March 18, 2025",
+    "custom": {
+      "Budget": "130k",
+      "Beds": "2BR",
+      "Location": "Dubai Hills"
+    }
+  },
+  {
+    "id": "c_f01e7779",
+    "first_name": "James",
+    "last_name": "Morgan",
+    "phone_no": "0549677625",
+    "email": "james.morgan@example.com",
+    "lead_status": "FOLLOW UP",
+    "created_at": "2026-11-12T09:00:00.000Z",
+    "budget_aed": "135K/yr",
+    "preferred_area": "Business Bay",
+    "bedrooms": "1"
+  },
+  {
+    "contactId": 3005,
+    "name": "Vikram Iyer",
+    "phone": "+971564160223",
+    "status": "f/up",
+    "createdOn": "May 27, 2026",
+    "custom": {
+      "Budget": "215k",
+      "Beds": "4 bed",
+      "Location": "Dubai Hills"
+    }
+  },
+  {
+    "id": "c_e44679ac",
+    "first_name": "Ananya",
+    "last_name": "Sharma",
+    "phone_no": "054 934 3636",
+    "email": "ananya.sharma@example.com",
+    "lead_status": "NO ANSWER",
+    "created_at": "2026-11-01T14:00:00.000Z",
+    "budget_aed": "AED 205,000",
+    "preferred_area": "Downtown Dubai",
+    "bedrooms": "2BR"
+  },
+  {
+    "id": "c_059b2d3f",
+    "first_name": "Karim",
+    "last_name": "Al Suwaidi",
+    "phone_no": "+44 7633198984",
+    "email": "karim.alsuwaidi@example.com",
+    "lead_status": "LOST - WENT WITH OTHER AGENT",
+    "created_at": "2025-07-28T18:00:00.000Z",
+    "budget_aed": "4150000.0000000005",
+    "preferred_area": "JLT",
+    "bedrooms": "1BR"
+  },
+  {
+    "ID": "C-1009",
+    "Full Name": "Arjun Sharma",
+    "Mobile": "+971503714583",
+    "Email": "arjun.sharma@example.com",
+    "Status": "viewing done",
+    "Created": "02/04/2025",
+    "Budget": "230K/yr",
+    "Area": "Jumeirah Village",
+    "Notes": "looking for investment, ROI focused"
+  },
+  {
+    "contactId": 3004,
+    "name": "Reem Sharma",
+    "phone": "055 511 9300",
+    "status": "FOLLOW UP",
+    "createdOn": "March 4, 2026",
+    "custom": {
+      "Budget": "70k",
+      "Beds": "2 bed",
+      "Location": "DHE"
+    }
+  },
+  {
+    "id": "c_896f7585",
+    "first_name": "Vikram",
+    "last_name": "Fischer",
+    "phone_no": "055 472 2247",
+    "email": null,
+    "lead_status": null,
+    "created_at": "2026-07-27T08:00:00.000Z",
+    "budget_aed": "190k",
+    "preferred_area": "marina",
+    "bedrooms": "4 bed"
+  },
+  {
+    "id": "c_5a342820",
+    "first_name": "Aisha",
+    "last_name": "Al Suwaidi",
+    "phone_no": "052 424 0757",
+    "email": "aisha.alsuwaidi@example.com",
+    "lead_status": "LOST - WENT WITH OTHER AGENT",
+    "created_at": "2026-10-08T18:00:00.000Z",
+    "budget_aed": "4400000",
+    "preferred_area": "JLT",
+    "bedrooms": "2 bed"
+  },
+  {
+    "contactId": 3024,
+    "name": "Hassan",
+    "phone": "00919647913560",
+    "status": "",
+    "createdOn": "November 21, 2025",
+    "custom": {
+      "Budget": "4,050,000",
+      "Beds": "1 bed",
+      "Location": "Business Bay"
+    }
+  },
+  {
+    "contactId": 3017,
+    "name": "Mohammed",
+    "phone": "+971558450569",
+    "status": "not interested",
+    "createdOn": "October 25, 2025",
+    "custom": {
+      "Budget": "210k",
+      "Beds": "0BR",
+      "Location": "Dubai Hills"
+    }
+  },
+  {
+    "id": "c_a484bbed",
+    "first_name": "Ananya",
+    "last_name": "Rahman",
+    "phone_no": "+971544270388",
+    "email": null,
+    "lead_status": "NEW",
+    "created_at": "2026-09-14T20:00:00.000Z",
+    "budget_aed": "1950000.0000000002",
+    "preferred_area": "DT",
+    "bedrooms": "1BR"
+  },
+  {
+    "contactId": 3001,
+    "name": "Hana Al Mansoori",
+    "phone": "+447421790469",
+    "status": "New",
+    "createdOn": "June 18, 2026",
+    "custom": {
+      "Budget": "3600000",
+      "Beds": "4",
+      "Location": "jvc"
+    }
+  },
+  {
+    "id": "c_07a42d85",
+    "first_name": "Fatima",
+    "last_name": "Iyer",
+    "phone_no": "0588993610",
+    "email": null,
+    "lead_status": null,
+    "created_at": "2025-10-12T14:00:00.000Z",
+    "budget_aed": "1.15 mil",
+    "preferred_area": "Dubai Hills",
+    "bedrooms": "0BR"
+  },
+  {
+    "ID": "C-1002",
+    "Full Name": "Sophie Menon",
+    "Mobile": "+49 1554598805",
+    "Email": "sophie.menon@example.com",
+    "Status": "Viewing booked",
+    "Created": "03/02/2026",
+    "Budget": "AED 4.2M",
+    "Area": "Business Bay",
+    "Notes": "looking for investment, ROI focused"
+  },
+  {
+    "contactId": 3023,
+    "name": "Ananya Haddad",
+    "phone": "0542430050",
+    "status": "viewing done",
+    "createdOn": "February 27, 2025",
+    "custom": {
+      "Budget": "4050000",
+      "Beds": "0BR",
+      "Location": "Jumeirah Village"
+    }
+  },
+  {
+    "id": "c_a21eff57",
+    "first_name": "Vikram",
+    "last_name": "Khalil",
+    "phone_no": "00491551950641",
+    "email": "vikram.khalil@example.com",
+    "lead_status": "NOT INTERESTED",
+    "created_at": "2025-05-04T10:00:00.000Z",
+    "budget_aed": "AED 850,000",
+    "preferred_area": "DHE",
+    "bedrooms": "0BR"
+  },
+  {
+    "contactId": 3021,
+    "name": "Lina",
+    "phone": "971 58 4735875",
+    "status": "not interested",
+    "createdOn": "May 18, 2026",
+    "custom": {
+      "Budget": "AED 2.0M",
+      "Beds": "4BR",
+      "Location": "JVC"
+    }
+  },
+  {
+    "contactId": 3011,
+    "name": "Reem Fischer",
+    "phone": "00971523445896",
+    "status": "viewing done",
+    "createdOn": "April 9, 2026",
+    "custom": {
+      "Budget": "AED 1.8M",
+      "Beds": "Studio",
+      "Location": "JVC"
+    }
+  },
+  {
+    "contactId": 3026,
+    "name": "",
+    "phone": "",
+    "status": "New",
+    "createdOn": "",
+    "custom": {}
+  },
+  {
+    "ID": "C-1006",
+    "Full Name": "Emily Wright",
+    "Mobile": "+971-50-6205050",
+    "Email": "emily.wright@example.com",
+    "Status": "Hot",
+    "Created": "10/09/2026",
+    "Budget": "4250000",
+    "Area": "BB",
+    "Notes": "has 2 cats"
+  },
+  {
+    "contactId": 3016,
+    "name": "Elena Ivanov",
+    "phone": "971 55 9364910",
+    "status": "viewing done",
+    "createdOn": "March 1, 2025",
+    "custom": {
+      "Budget": "210k",
+      "Beds": "2BR",
+      "Location": "Downtown"
+    }
+  },
+  {
+    "id": "c_d86c5a00",
+    "first_name": "Arjun",
+    "last_name": "Menon",
+    "phone_no": "971 55 4673584",
+    "email": "arjun.menon@example.com",
+    "lead_status": "NA - CALL LATER",
+    "created_at": "2025-01-07T18:00:00.000Z",
+    "budget_aed": "220000",
+    "preferred_area": "bus. bay",
+    "bedrooms": "0BR"
+  },
+  {
+    "id": "c_1db6569c",
+    "first_name": "Fatima",
+    "last_name": "Ivanov",
+    "phone_no": "00971545659330",
+    "email": "fatima.ivanov@example.com",
+    "lead_status": "NO ANSWER",
+    "created_at": "2025-02-05T10:00:00.000Z",
+    "budget_aed": "130k",
+    "preferred_area": "DHE",
+    "bedrooms": "2"
+  },
+  {
+    "id": "c_3514dc80",
+    "first_name": "Arjun",
+    "last_name": "Sharma",
+    "phone_no": "054 388 2290",
+    "email": "arjun.sharma@example.com",
+    "lead_status": "NEW LEAD",
+    "created_at": "2025-01-28T11:00:00.000Z",
+    "budget_aed": "AED 4.4M",
+    "preferred_area": "DT",
+    "bedrooms": "3 bed"
+  },
+  {
+    "ID": "C-1010",
+    "Full Name": "محمد صالح",
+    "Mobile": "+971-56-5883742",
+    "Email": "mohammed.saleh@example.com",
+    "Status": "Hot",
+    "Created": "24/12/2025",
+    "Budget": "AED 4.3M",
+    "Area": "Dubai Hills",
+    "Notes": ""
+  },
+  {
+    "id": "c_0bab9ae9",
+    "first_name": "Fatima",
+    "last_name": "Khalil",
+    "phone_no": "+971589928854",
+    "email": null,
+    "lead_status": "NO ANSWER",
+    "created_at": "2026-06-08T16:00:00.000Z",
+    "budget_aed": "4.40 mil",
+    "preferred_area": "Marina",
+    "bedrooms": "3BR"
+  },
+  {
+    "contactId": 3025,
+    "name": "James Morgan",
+    "phone": "054 967 7625",
+    "status": "Viewing booked",
+    "createdOn": "June 13, 2026",
+    "custom": {
+      "Budget": "135K/yr",
+      "Beds": "1 bed",
+      "Location": "BB"
+    }
+  },
+  {
+    "id": "c_22d989d1",
+    "first_name": "Omar",
+    "last_name": "Khalil",
+    "phone_no": "055 278 1667",
+    "email": null,
+    "lead_status": "VIEWING DONE",
+    "created_at": "2026-08-16T15:00:00.000Z",
+    "budget_aed": "AED 215,000",
+    "preferred_area": "DHE",
+    "bedrooms": "1 bed"
+  },
+  {
+    "id": "c_cdc07008",
+    "first_name": "Fatima",
+    "last_name": "Smith",
+    "phone_no": "0506489827",
+    "email": null,
+    "lead_status": "HOT",
+    "created_at": "2025-04-05T15:00:00.000Z",
+    "budget_aed": "220K/yr",
+    "preferred_area": "JVC",
+    "bedrooms": "2 bed"
+  },
+  {
+    "ID": "C-1005",
+    "Full Name": "Emily Wright",
+    "Mobile": "+971-50-6205050",
+    "Email": "emily.wright@example.com",
+    "Status": "lost - went with other agent",
+    "Created": "03/11/2026",
+    "Budget": "4250000",
+    "Area": "BB",
+    "Notes": "company lease"
+  },
+  {
+    "contactId": 3013,
+    "name": "Yusuf Al Suwaidi",
+    "phone": "056 968 4662",
+    "status": "Cold",
+    "createdOn": "November 26, 2025",
+    "custom": {
+      "Budget": "140k",
+      "Beds": "4",
+      "Location": "DHE"
+    }
+  },
+  {
+    "ID": "C-1003",
+    "Full Name": "Lina Ivanov",
+    "Mobile": "00491575918849",
+    "Email": "",
+    "Status": "New",
+    "Created": "11/06/2025",
+    "Budget": "1550000",
+    "Area": "Dubai Hills",
+    "Notes": "looking for investment, ROI focused"
+  },
+  {
+    "contactId": 3020,
+    "name": "Reem",
+    "phone": "+971-50-4999801",
+    "status": "hot lead",
+    "createdOn": "June 8, 2026",
+    "custom": {
+      "Budget": "850.0000000000001k",
+      "Beds": "4 bed",
+      "Location": "Business Bay"
+    }
+  },
+  {
+    "id": "c_d7fd52a5",
+    "first_name": "Sophie",
+    "last_name": "Sharma",
+    "phone_no": "00919548903540",
+    "email": "sophie.sharma@example.com",
+    "lead_status": "VIEWING BOOKED",
+    "created_at": "2025-09-26T17:00:00.000Z",
+    "budget_aed": "1,050,000",
+    "preferred_area": "marina",
+    "bedrooms": "3"
+  },
+  {
+    "contactId": 3022,
+    "name": "Hana",
+    "phone": "050 495 6950",
+    "status": "hot lead",
+    "createdOn": "February 21, 2025",
+    "custom": {
+      "Budget": "130K/yr",
+      "Beds": "2",
+      "Location": "Downtown Dubai"
+    }
+  },
+  {
+    "contactId": 3010,
+    "name": "Omar",
+    "phone": "971 58 6724002",
+    "status": "FOLLOW UP",
+    "createdOn": "March 27, 2026",
+    "custom": {
+      "Budget": "245k",
+      "Beds": "1 bed",
+      "Location": "marina"
+    }
+  },
+  {
+    "contactId": 3012,
+    "name": "Arjun Morgan",
+    "phone": "055 840 2395",
+    "status": "f/up",
+    "createdOn": "November 4, 2026",
+    "custom": {
+      "Budget": "2.85 mil",
+      "Beds": "3 bed",
+      "Location": "bus. bay"
+    }
+  },
+  {
+    "contactId": 3018,
+    "name": "Thomas Smith",
+    "phone": "+971-56-9872262",
+    "status": "f/up",
+    "createdOn": "September 4, 2026",
+    "custom": {
+      "Budget": "205000",
+      "Beds": "3 bed",
+      "Location": "Downtown"
+    }
+  },
+  {
+    "ID": "C-1011",
+    "Full Name": "Lina Petrova",
+    "Mobile": "+971-58-4735875",
+    "Email": "lina.petrova@example.com",
+    "Status": "Hot",
+    "Created": "30/09/2026",
+    "Budget": "AED 2.0M",
+    "Area": "JVC",
+    "Notes": "company lease"
+  },
+  {
+    "contactId": 3002,
+    "name": "Lina",
+    "phone": "+971-50-5762221",
+    "status": "new lead",
+    "createdOn": "July 7, 2026",
+    "custom": {
+      "Budget": "70000",
+      "Beds": "0BR",
+      "Location": "DHE"
+    }
+  },
+  {
+    "ID": "C-1012",
+    "Full Name": "Vikram Khalil",
+    "Mobile": "+49 1551950641",
+    "Email": "vikram.khalil@example.com",
+    "Status": "hot lead",
+    "Created": "10/11/2025",
+    "Budget": "850000.0000000001",
+    "Area": "Dubai Hills",
+    "Notes": "company lease"
+  },
+  {
+    "contactId": 3008,
+    "name": "Fatima Patel",
+    "phone": "00491541653958",
+    "status": "viewing done",
+    "createdOn": "June 18, 2026",
+    "custom": {
+      "Budget": "AED 175,000",
+      "Beds": "1 bed",
+      "Location": "Jumeirah Village"
+    }
+  },
+  {
+    "id": "c_d7266bec",
+    "first_name": "Ananya",
+    "last_name": "Wright",
+    "phone_no": "0526042362",
+    "email": null,
+    "lead_status": "NA - CALL LATER",
+    "created_at": "2026-07-01T11:00:00.000Z",
+    "budget_aed": "2,150,000",
+    "preferred_area": "bus. bay",
+    "bedrooms": "Studio"
+  },
+  {
+    "id": "c_0e35ae6e",
+    "first_name": "Reem",
+    "last_name": "Darwish",
+    "phone_no": "0079740420083",
+    "email": null,
+    "lead_status": "NEW LEAD",
+    "created_at": "2025-09-22T20:00:00.000Z",
+    "budget_aed": "1,900,000",
+    "preferred_area": "bus. bay",
+    "bedrooms": "0BR"
+  },
+  {
+    "id": "c_b8149ddc",
+    "first_name": "Reem",
+    "last_name": "Patel",
+    "phone_no": "+919836972617",
+    "email": "reem.patel@example.com",
+    "lead_status": "VIEWING BOOKED",
+    "created_at": "2025-08-22T09:00:00.000Z",
+    "budget_aed": "1,450,000",
+    "preferred_area": "Downtown",
+    "bedrooms": "4 bed"
+  },
+  {
+    "contactId": 3015,
+    "name": "Hassan",
+    "phone": "+79235607467",
+    "status": "hot lead",
+    "createdOn": "May 13, 2025",
+    "custom": {
+      "Budget": "160000",
+      "Beds": "3BR",
+      "Location": "Downtown Dubai"
+    }
+  },
+  {
+    "id": "c_a0b6667f",
+    "first_name": "Yusuf",
+    "last_name": "Smith",
+    "phone_no": "971 55 2983198",
+    "email": null,
+    "lead_status": "LOST - WENT WITH OTHER AGENT",
+    "created_at": "2026-03-03T12:00:00.000Z",
+    "budget_aed": "240K/yr",
+    "preferred_area": "marina",
+    "bedrooms": "4BR"
+  }
+]

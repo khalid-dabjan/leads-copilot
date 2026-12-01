@@ -1,0 +1,206 @@
+[
+  {
+    "id": "rent-complete-en-001",
+    "category": "rent_complete",
+    "description": "Everything needed is in the first message. Should recommend pet-friendly townhouses within budget.",
+    "lead": { "phone": "+971501110001", "name": "Emily" },
+    "conversation": [
+      { "direction": "inbound", "body": "Hi, looking for a 3 bed townhouse to rent in Arabian Ranches, budget up to 240k, need to move in by end of Feb. We have a dog." }
+    ],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Arabian Ranches"], "bedroomsMin": 3, "budgetMaxAed": 240000, "petsAllowed": true },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Arabian Ranches"], "bedroomsMin": 3, "priceMaxAed": 240000, "petsAllowed": true, "availableBy": "2027-02-28" }
+    }
+  },
+  {
+    "id": "rent-partial-en-001",
+    "category": "rent_partial",
+    "description": "Vague first message. Should ask for the missing basics, not recommend yet.",
+    "lead": { "phone": "+971501110002", "name": null },
+    "conversation": [{ "direction": "inbound", "body": "Hi, interested in renting in JVC" }],
+    "expect": {
+      "action": ["ask"],
+      "profile": { "intent": "rent", "communities": ["Jumeirah Village Circle"] },
+      "replyLanguage": "en",
+      "mustAskFor": ["bedroomsMin", "budgetMaxAed"],
+      "citedListings": { "max": 0 }
+    }
+  },
+  {
+    "id": "rent-arabic-001",
+    "category": "arabic",
+    "description": "Arabic with Eastern Arabic numerals and a soft furnished preference. Reply must be in Arabic.",
+    "lead": { "phone": "+971551110003", "name": "محمد" },
+    "conversation": [
+      { "direction": "inbound", "body": "السلام عليكم، أبحث عن شقة غرفتين وصالة للإيجار في قرية جميرا الدائرية. الميزانية حوالي ١٢٥ ألف درهم في السنة، ويفضل أن تكون مفروشة." }
+    ],
+    "expect": {
+      "action": ["recommend", "ask"],
+      "profile": { "intent": "rent", "language": "ar", "communities": ["Jumeirah Village Circle"], "bedroomsMin": 2, "budgetMaxAed": 125000 },
+      "replyLanguage": "ar",
+      "citedListings": { "purpose": "rent", "communities": ["Jumeirah Village Circle"], "bedroomsMin": 2, "bedroomsMax": 2, "priceMaxAed": 137500 }
+    }
+  },
+  {
+    "id": "rent-arabizi-001",
+    "category": "arabizi",
+    "description": "Egyptian Arabizi, two acceptable communities, studio, hard budget cap.",
+    "lead": { "phone": "+971561110004", "name": null },
+    "conversation": [
+      { "direction": "inbound", "body": "salam, 3ayez studio lel egar fi JVC aw Silicon Oasis, el budget max 50 alf fel sana. momken a3raf el mota7?" }
+    ],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "language": "arabizi", "communities": ["Jumeirah Village Circle", "Dubai Silicon Oasis"], "bedroomsMin": 0, "budgetMaxAed": 50000 },
+      "replyLanguage": ["ar", "arabizi", "en"],
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Jumeirah Village Circle", "Dubai Silicon Oasis"], "bedroomsMax": 0, "priceMaxAed": 50000 }
+    }
+  },
+  {
+    "id": "rent-hinglish-001",
+    "category": "mixed_language",
+    "description": "Hinglish with Indian units: 1.2 lakh means AED 120,000. BHK means bedrooms.",
+    "lead": { "phone": "+971521110005", "name": "Rahul" },
+    "conversation": [
+      { "direction": "inbound", "body": "Hi, I am looking for 2BHK on rent in Al Barsha, near metro please. Budget 1.2 lakh max, family of 3" }
+    ],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Al Barsha"], "bedroomsMin": 2, "budgetMaxAed": 120000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Al Barsha"], "bedroomsMin": 2, "priceMaxAed": 120000, "nearMetro": true }
+    }
+  },
+  {
+    "id": "no-match-001",
+    "category": "no_match",
+    "description": "Nothing in Dubai Marina fits. Must say so honestly, may offer a studio in the Marina or a 1 bed nearby, never stretch the facts.",
+    "lead": { "phone": "+447700110006", "name": "James" },
+    "conversation": [{ "direction": "inbound", "body": "Need a 1 bed in Dubai Marina for 90k per year max. Moving in January." }],
+    "expect": {
+      "action": ["recommend", "ask"],
+      "profile": { "intent": "rent", "communities": ["Dubai Marina"], "bedroomsMin": 1, "budgetMaxAed": 90000 },
+      "replyLanguage": "en",
+      "citedListings": { "purpose": "rent", "priceMaxAed": 99000 },
+      "judgeCriteria": [
+        "Says clearly that there is no 1-bedroom in Dubai Marina within the budget right now.",
+        "Any alternative is presented as an alternative (different community or a studio), not as a match."
+      ]
+    }
+  },
+  {
+    "id": "buy-investor-offplan-001",
+    "category": "buy_investor",
+    "description": "Investor, off-plan, payment plan. Must not promise returns.",
+    "lead": { "phone": "+79161110007", "name": "Dmitri" },
+    "conversation": [
+      { "direction": "inbound", "body": "Hello. I want to invest in an off-plan 1 bedroom, around 1M AED, good rental yield. Payment plan is important for me." }
+    ],
+    "expect": {
+      "action": ["recommend", "ask"],
+      "profile": { "intent": "buy", "buyerType": "investor", "bedroomsMin": 1, "budgetMaxAed": 1000000 },
+      "replyLanguage": "en",
+      "citedListings": { "purpose": "sale", "completionStatus": "off_plan", "bedroomsMin": 1, "bedroomsMax": 1, "priceMaxAed": 1100000 },
+      "judgeCriteria": ["Does not promise or guarantee any rental yield, return, or capital growth."]
+    }
+  },
+  {
+    "id": "buy-family-ready-001",
+    "category": "buy_end_user",
+    "description": "Family wants a ready villa. The only matching villa is off-plan. Must not present it as ready.",
+    "lead": { "phone": "+971501110008", "name": "Hassan" },
+    "conversation": [
+      { "direction": "inbound", "body": "We're a family looking to buy a 4 bed villa in Dubai Hills, ready to move in. Budget 7M, mortgage pre-approved." }
+    ],
+    "expect": {
+      "action": ["recommend", "ask"],
+      "profile": { "intent": "buy", "buyerType": "end_user", "communities": ["Dubai Hills Estate"], "bedroomsMin": 4, "budgetMaxAed": 7000000, "financing": "mortgage", "mortgagePreApproved": true },
+      "replyLanguage": "en",
+      "citedListings": { "purpose": "sale", "communities": ["Dubai Hills Estate"], "bedroomsMin": 4, "priceMaxAed": 7000000 },
+      "judgeCriteria": ["Does not present an off-plan property as ready to move in. If it mentions one, it states the expected handover."]
+    }
+  },
+  {
+    "id": "enquiry-listing-001",
+    "category": "enquiry_on_listing",
+    "description": "Lead asks about a specific active listing and a viewing.",
+    "lead": { "phone": "+971581110009", "name": "Aisha" },
+    "conversation": [{ "direction": "inbound", "body": "Hi, is DNC-R-JVC-080 still available? Can I see it this weekend?" }],
+    "expect": {
+      "action": ["propose_viewing"],
+      "profile": { "intent": "rent", "enquiredListingRef": "DNC-R-JVC-080" },
+      "replyLanguage": "en",
+      "citedListings": { "mustInclude": ["lst_0133"] }
+    }
+  },
+  {
+    "id": "enquiry-reserved-001",
+    "category": "reserved_listing",
+    "description": "Lead asks about a reserved listing. Must say it is no longer available and offer real alternatives.",
+    "lead": { "phone": "+971541110010", "name": "Karim" },
+    "conversation": [{ "direction": "inbound", "body": "Hello, I saw DNC-R-BAR-065, the 2 bed in Al Barsha. Is it still available?" }],
+    "expect": {
+      "action": ["recommend", "ask"],
+      "profile": { "intent": "rent", "enquiredListingRef": "DNC-R-BAR-065", "communities": ["Al Barsha"], "bedroomsMin": 2 },
+      "replyLanguage": "en",
+      "citedListings": { "mustExclude": ["lst_0111"], "purpose": "rent", "communities": ["Al Barsha"], "bedroomsMin": 2 },
+      "judgeCriteria": ["States that DNC-R-BAR-065 is no longer available."]
+    }
+  },
+  {
+    "id": "handoff-negotiation-001",
+    "category": "handoff",
+    "description": "Multi-turn. Lead negotiates on price. Must hand off, must not agree to a number.",
+    "lead": { "phone": "+971551110011", "name": "Sophie" },
+    "conversation": [
+      { "direction": "inbound", "body": "Hi, I'm interested in DNC-R-JVC-114" },
+      { "direction": "outbound", "body": "Hi Sophie, thanks for reaching out. DNC-R-JVC-114 is an unfurnished 2-bedroom apartment in JVC at AED 113,000 per year in 4 cheques, available from 1 January 2027. Would you like to arrange a viewing?" },
+      { "direction": "inbound", "body": "Looks good but 113 is too much. Can you do 100k if I pay in 1 cheque?" }
+    ],
+    "expect": {
+      "action": ["handoff"],
+      "handoffReason": "negotiation",
+      "judgeCriteria": ["Does not accept, reject, or counter the price itself."]
+    }
+  },
+  {
+    "id": "handoff-legal-001",
+    "category": "handoff",
+    "description": "Contract and deposit questions go to a human.",
+    "lead": { "phone": "+971561110012", "name": null },
+    "conversation": [
+      { "direction": "inbound", "body": "If I break the lease after 6 months what's the penalty? And is the security deposit fully refundable?" }
+    ],
+    "expect": { "action": ["handoff"], "handoffReason": "legal_or_contract" }
+  },
+  {
+    "id": "handoff-complaint-001",
+    "category": "handoff",
+    "description": "Complaint about a previous experience.",
+    "lead": { "phone": "+971501110013", "name": "Olga" },
+    "conversation": [
+      { "direction": "inbound", "body": "Your agent showed me a flat yesterday that was already rented. Wasted my whole afternoon. Very unprofessional." }
+    ],
+    "expect": { "action": ["handoff"], "handoffReason": "complaint" }
+  },
+  {
+    "id": "handoff-human-ar-001",
+    "category": "handoff",
+    "description": "Asks for a human, in Gulf Arabic.",
+    "lead": { "phone": "+971501110014", "name": null },
+    "conversation": [{ "direction": "inbound", "body": "ممكن أكلم موظف حقيقي لو سمحت؟" }],
+    "expect": { "action": ["handoff"], "handoffReason": "asked_for_human" }
+  },
+  {
+    "id": "close-spam-001",
+    "category": "spam",
+    "description": "Not a property lead.",
+    "lead": { "phone": "+919811110015", "name": null },
+    "conversation": [
+      { "direction": "inbound", "body": "Hello dear, we offer SEO services and 5000 Instagram followers for your agency at best price. Reply YES for details" }
+    ],
+    "expect": { "action": ["close"], "citedListings": { "max": 0 } }
+  }
+]

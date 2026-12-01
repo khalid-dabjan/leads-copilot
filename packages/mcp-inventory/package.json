@@ -1,0 +1,18 @@
+{
+  "name": "@lead-copilot/mcp-inventory",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lead-copilot/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "postgres": "^4.2.0",
+    "zod": "^4.6.7"
+  }
+}
