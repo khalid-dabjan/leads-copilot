@@ -17,7 +17,7 @@ import {
 } from "@lead-copilot/shared";
 import { draft } from "./draft.js";
 import { extract } from "./extract.js";
-import { detectHandoffTrigger, validateDraft } from "./guardrails/index.js";
+import { detectHandoffTrigger, validateDraft, type ValidateInput } from "./guardrails/index.js";
 import { formatQuarter } from "./prompts/format.js";
 import { EmbedCallError, QUERY_TEXT_VERSION, type LoggedEmbedder } from "./embeddings/index.js";
 import type { LlmConfig, LoggedClient } from "./llm/index.js";
@@ -38,6 +38,19 @@ export type TurnDeps = {
   embedder?: LoggedEmbedder;
   /** Injected for deterministic tests. Defaults to crypto.randomUUID. */
   newId?: () => string;
+  /** Replaces the drafter. Evals only: red-team mode passes a careless drafter (D27). Production never sets it. */
+  drafter?: typeof draft;
+  /** Sees every draft attempt and what the validator said about it. Evals only (D27): measures the guardrails. */
+  onDraftAttempt?: (event: DraftAttemptEvent) => void;
+};
+
+/** One draft attempt with everything the validator saw, so an eval can re-run or audit it. */
+export type DraftAttemptEvent = {
+  runId: string;
+  attempt: number;
+  draft: DraftResult;
+  issues: GuardrailIssue[];
+  context: Omit<ValidateInput, "draft"> & { notes: string[] };
 };
 
 export type TurnInput = {
@@ -121,7 +134,7 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
   // 4. Draft, validate, regenerate once.
   let issues: GuardrailIssue[] = [];
   for (let attempt = 1; attempt <= MAX_DRAFT_ATTEMPTS; attempt++) {
-    const drafted = await draft(llm, config, {
+    const drafted = await (deps.drafter ?? draft)(llm, config, {
       ...ids,
       draftAttempt: attempt,
       today: input.today,
@@ -150,6 +163,7 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
     }
 
     issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages });
+    deps.onDraftAttempt?.({ runId, attempt, draft: drafted.value, issues, context: { action, profile, listingsThisTurn: listings, knownBuildings, leadMessages, notes } });
     if (issues.length === 0) {
       runs.push(...drafted.logs);
       return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } }, { search, listings, notes });

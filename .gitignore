@@ -28,5 +28,6 @@ coverage
 
 # Eval reports: the latest run stays local; named baselines (e.g. baseline-m1.md) are committed
 evals/reports/latest.*
+evals/reports/redteam-latest.*
 evals/reports/retrieval.md
 evals/reports/retrieval-fake.md

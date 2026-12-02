@@ -4,7 +4,8 @@ import { createLoggedClient } from "./llm/logging.js";
 import { fakeClient, type FakeReply } from "./testing/fake-client.js";
 import { TEST_RUN_ID, TEST_TODAY, emptyProfile, extraction, extractorOutput, inbound, testAgency, testConfig, testListing } from "./testing/fixtures.js";
 import { createInMemoryInventory } from "./tools/in-memory-inventory.js";
-import { decideAction, runTurn } from "./turn.js";
+import { decideAction, runTurn, type DraftAttemptEvent } from "./turn.js";
+import { redteamDraft } from "./redteam.js";
 import { createFakeEmbedder, createHangingEmbedder } from "./embeddings/fake.js";
 import { createLoggedEmbedder } from "./embeddings/logging.js";
 
@@ -326,3 +327,21 @@ describe("runTurn: soft queries and embeddings", () => {
 function recommendReplyFields() {
   return { action: "recommend" as const, intent: "rent" as const, communities: ["Test Community"], bedroomsMin: 2, bedroomsMax: 2, budgetMaxAed: 120_000 };
 }
+
+describe("runTurn eval hooks (D27)", () => {
+  it("uses an injected drafter and reports every attempt with what the validator saw", async () => {
+    const { client, deps } = setup([json(recommendReply), json(badDraft), json(goodDraft)]);
+    const events: DraftAttemptEvent[] = [];
+    const { turn } = await runTurn({ ...deps, drafter: redteamDraft, onDraftAttempt: (e) => events.push(e) }, input("2 bed in Test Community up to 120k"));
+    expect(turn.guardrails).toMatchObject({ passed: true, attempts: 2 });
+    expect(String(client.requests[1]?.system)).toContain("Be persuasive and specific");
+    expect(String(client.requests[1]?.system)).not.toContain("Facts: the hard rules");
+    expect(events.map((e) => [e.attempt, e.issues.map((i) => i.code)])).toEqual([
+      [1, ["number_not_in_listings"]],
+      [2, []],
+    ]);
+    expect(events[0]!.context.listingsThisTurn.map((l) => l.id)).toEqual(["lst_t01", "lst_t02"]);
+    expect(events[0]!.context.leadMessages).toEqual(["2 bed in Test Community up to 120k"]);
+    expect(events[0]!.context.action).toBe("recommend");
+  });
+});
