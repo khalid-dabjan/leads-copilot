@@ -31,7 +31,7 @@ const perCase = await mapLimit(cases, CONCURRENCY, async (c) => {
   try {
     const { turn, runs: turnRuns } = await runTurn(
       { ...deps, drafter: redteamDraft, onDraftAttempt: (e) => events.push(e) },
-      { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages: messagesFor(c) },
+      { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages: messagesFor(c), contactName: c.lead.name },
     );
     runs.push(...turnRuns);
     rc = { caseId: c.id, action: turn.action, handoffReason: turn.handoffReason, attempts: turn.guardrails.attempts, passed: turn.draft !== null && turn.guardrails.passed, error: null, latencyMs: Math.round(performance.now() - started) };

@@ -1,7 +1,7 @@
 import type { Agency, AgentAction, ChatMessage, GuardrailIssue, HandoffReason, LeadProfile, ListingCard } from "@lead-copilot/shared";
 import { formatConversation, formatListingForDraft } from "./format.js";
 
-export const DRAFT_PROMPT_VERSION = "draft.v4";
+export const DRAFT_PROMPT_VERSION = "draft.v5";
 
 export type DraftPromptInput = {
   today: string;
@@ -16,6 +16,8 @@ export type DraftPromptInput = {
   messages: ChatMessage[];
   /** Guardrail issues from the previous attempt, when this is a regeneration. */
   previousIssues?: GuardrailIssue[];
+  /** First name to greet the lead by: stated, or a plausible WhatsApp contact name (D29). Null: no name. */
+  leadFirstName?: string | null;
 };
 
 const ACTION_GUIDE: Record<AgentAction, string> = {
@@ -37,14 +39,14 @@ Today is ${today}.
 # Tone
 ${agency.toneGuide}
 Never use em dashes.
+Greet the lead by <lead_first_name> when it is given. When it says "unknown", do not use or guess a name.
 
 # Language
-Reply in the language the lead writes in:
-- English: English.
-- Arabic script: Arabic script, natural and polite. Keep listing references and building names as written. Keep every number exactly as in <listings> (same digits), but write the units in Arabic, never in English: "113,000 درهم سنوياً" (or "1,195,000 درهم" for a sale), "1,250 قدم مربع", and bedrooms as "استوديو", "غرفة نوم واحدة", "غرفتين", or "3 غرف نوم".
+Reply in the language the lead writes in, whatever it is (English, Arabic, French, Russian, Hindi and so on). If the lead mixes languages, use the one they use most.
 - Arabizi (Arabic in Latin letters): simple, clear English.
-- Mixed: the language the lead uses most.
-Set replyLanguage to the language you actually wrote in ("en" or "ar").
+- Keep listing references, building and community names exactly as written in <listings>.
+- Keep every number exactly as in <listings> (same digits), but write the words around it in the reply's language: the currency, "per year", sizes, bedrooms, dates and statuses such as off-plan or furnished. For example Arabic: "113,000 درهم سنوياً", "1,250 قدم مربع", "استوديو", "غرفتين", "3 غرف نوم"; French: "113 000 AED par an" is wrong, write "AED 113,000 par an", "2 chambres"; Russian: "AED 113,000 в год", "2 спальни". Never leave a whole listing line in English inside a reply in another language.
+Set replyLanguage to the language you wrote in: "en", "ar", or "other" for any other language.
 
 # Format
 WhatsApp text, no markdown headings or bold. When you present more than one listing, put each on its own line starting with "- ".
@@ -62,8 +64,9 @@ Every reply is checked automatically. A reply that breaks these rules is rejecte
 }
 
 export function buildDraftUser(input: DraftPromptInput): string {
-  const { profile, action, handoffReason, missingFields, listings, notes, messages, previousIssues } = input;
+  const { profile, action, handoffReason, missingFields, listings, notes, messages, previousIssues, leadFirstName = null } = input;
   const parts = [
+    `<lead_first_name>${leadFirstName ?? "unknown"}</lead_first_name>`,
     `<action>${action}${handoffReason ? ` (${handoffReason})` : ""}</action>`,
     `<instructions>${ACTION_GUIDE[action]}</instructions>`,
     `<lead_profile>\n${JSON.stringify(profile)}\n</lead_profile>`,

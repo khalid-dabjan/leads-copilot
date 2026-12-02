@@ -15,6 +15,7 @@ import {
   type QueryEmbedding,
   type RunLog,
 } from "@lead-copilot/shared";
+import { greetingName } from "./contact-name.js";
 import { draft } from "./draft.js";
 import { extract } from "./extract.js";
 import { detectHandoffTrigger, validateDraft, type ValidateInput } from "./guardrails/index.js";
@@ -61,6 +62,11 @@ export type TurnInput = {
   profile: LeadProfile;
   /** The whole conversation so far, oldest first. The last message is the lead's. */
   messages: ChatMessage[];
+  /**
+   * WhatsApp contact display name, if any (D29). Used to greet the lead only when it looks like a real
+   * first name and the lead has not stated a name. Never written into the profile.
+   */
+  contactName?: string | null;
 };
 
 export type TurnOutput = {
@@ -118,17 +124,21 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
   const extraction = extracted.value.result;
 
   // 2. Decide: deterministic triggers override the model (D14), then the confidence floor.
-  const { action, handoffReason } = decideAction(extraction, leadMessages.at(-1) ?? "");
+  const decided = decideAction(extraction, leadMessages.at(-1) ?? "");
+  let action = decided.action;
+  const handoffReason = decided.handoffReason;
 
   if (action === "close") {
     return finish(runs, extraction, { runId, action, handoffReason: null, profile, draft: null, listingsConsidered: [], guardrails: noDraft() });
   }
 
   // 3. Listings and notes for the drafter.
-  const { listings, notes, search } =
+  const { listings, notes, search, enquiredInactive } =
     action === "recommend" || action === "propose_viewing"
       ? await gatherListings(tools, action, profile, extraction, embedQuery)
-      : { listings: [], notes: [], search: null };
+      : { listings: [], notes: [], search: null, enquiredInactive: false };
+  // No viewing of a listing that is reserved, off the market or unknown: offer alternatives instead.
+  if (action === "propose_viewing" && enquiredInactive) action = "recommend";
   const listingsConsidered = listings.map((l) => l.id);
 
   // 4. Draft, validate, regenerate once.
@@ -146,6 +156,7 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
       listings,
       notes,
       messages: input.messages,
+      leadFirstName: greetingName(profile.name, input.contactName),
       ...(issues.length > 0 ? { previousIssues: issues } : {}),
     });
     if (!drafted.ok) {
@@ -204,7 +215,7 @@ async function gatherListings(
   profile: LeadProfile,
   extraction: ExtractionResult,
   embedQuery: (text: string) => Promise<QueryEmbedding | null>,
-): Promise<{ listings: ListingCard[]; notes: string[]; search: SearchInfo | null }> {
+): Promise<{ listings: ListingCard[]; notes: string[]; search: SearchInfo | null; enquiredInactive: boolean }> {
   const notes: string[] = [];
   let info: SearchInfo | null = null;
   const listings: ListingCard[] = [];
@@ -212,12 +223,14 @@ async function gatherListings(
   const refIsNew = extraction.profilePatch.enquiredListingRef !== undefined;
 
   let enquiredActive = false;
+  let enquiredInactive = false;
   if (ref && (refIsNew || action === "propose_viewing")) {
     const listing = await tools.getListing(ref);
     if (listing?.status === "active") {
       enquiredActive = true;
       listings.push(ListingCard.parse(listing));
-    } else if (refIsNew) {
+    } else {
+      enquiredInactive = true;
       notes.push(listing ? `${ref} is no longer available.` : `${ref} is not in our current listings.`);
     }
   }
@@ -227,9 +240,9 @@ async function gatherListings(
     const search = extraction.search;
     const queryEmbedding = search.softQuery ? await embedQuery(search.softQuery) : null;
     let result = await tools.searchListings({ search, queryEmbedding });
-    // Ready vs off-plan is a preference, not a D4 hard constraint. When it empties the result, offer
-    // the other kind as clearly labelled alternatives instead of nothing (D18).
-    if (result.listings.length === 0 && search.completionStatus !== null) {
+    // Ready vs off-plan is usually a preference, not a D4 hard constraint. When it empties the result, offer
+    // the other kind as clearly labelled alternatives instead of nothing (D18). Not when the lead refused it.
+    if (result.listings.length === 0 && search.completionStatus !== null && !search.completionStrict) {
       result = await tools.searchListings({ search: { ...search, completionStatus: null }, queryEmbedding });
       if (result.listings.length > 0) notes.push(completionFallbackNote(search.completionStatus, result.listings));
     }
@@ -239,7 +252,7 @@ async function gatherListings(
       if (!listings.some((l) => l.id === card.id)) listings.push(card);
     }
   }
-  return { listings: listings.slice(0, MAX_LISTINGS), notes, search: info };
+  return { listings: listings.slice(0, MAX_LISTINGS), notes, search: info, enquiredInactive };
 }
 
 function completionFallbackNote(wanted: "ready" | "off_plan", found: ListingCard[]): string {

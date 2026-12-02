@@ -187,6 +187,22 @@ describe("runTurn", () => {
       expect(turn.guardrails.passed).toBe(true);
     });
 
+    it("viewing request on a reserved listing becomes a recommendation of alternatives", async () => {
+      const reply = extractorOutput({ action: "propose_viewing", intent: "rent", communities: ["Test Community"], bedroomsMin: 2, bedroomsMax: 2, enquiredListingRef: "TST-R-ABC-003" });
+      const draftReply: DraftResult = {
+        reply: "TST-R-ABC-003 is no longer available. TST-R-ABC-002 in Other Tower is a 2-bedroom at AED 112,000 per year.",
+        replyLanguage: "en",
+        citedListingIds: ["lst_t02"],
+        proposedViewingSlots: [],
+      };
+      const { client, deps } = setup([json(reply), json(draftReply)]);
+      const { turn } = await runTurn(deps, input("Can I view TST-R-ABC-003 tomorrow at 6pm?"));
+      expect(turn.action).toBe("recommend");
+      expect(turn.listingsConsidered).not.toContain("lst_t03");
+      expect(userContent(client, 1)).toContain("<action>recommend</action>");
+      expect(userContent(client, 1)).toContain("TST-R-ABC-003 is no longer available.");
+    });
+
     it("a reference with only a purpose to search on gets no random alternatives", async () => {
       const reply = extractorOutput({ action: "recommend", intent: "rent", enquiredListingRef: "TST-R-ABC-999" });
       const draftReply: DraftResult = {
@@ -244,6 +260,15 @@ describe("runTurn: ready / off-plan fallback", () => {
     const prompt = userContent(client, 1);
     expect(prompt).toContain("The lead asked for a ready property, and nothing matches that.");
     expect(prompt).toContain("TST-S-ABC-s01 (off-plan, expected handover Q1 2027)");
+  });
+
+  it("does not offer off-plan when the lead refused it (ready_only)", async () => {
+    const noMatch: DraftResult = { reply: "Nothing ready matches right now. Would you consider other areas?", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] };
+    const strict = extractorOutput({ ...buyReply, completionStatus: "ready_only" });
+    const { client, result } = run([sale("lst_s01", 6_885_000, "off_plan")], [json(strict), json(noMatch)]);
+    const { turn } = await result;
+    expect(turn.listingsConsidered).toEqual([]);
+    expect(userContent(client, 1)).not.toContain("alternatives");
   });
 
   it("does not fall back when a ready listing matches", async () => {
@@ -343,5 +368,26 @@ describe("runTurn eval hooks (D27)", () => {
     expect(events[0]!.context.listingsThisTurn.map((l) => l.id)).toEqual(["lst_t01", "lst_t02"]);
     expect(events[0]!.context.leadMessages).toEqual(["2 bed in Test Community up to 120k"]);
     expect(events[0]!.context.action).toBe("recommend");
+  });
+});
+
+describe("runTurn contact name (D29)", () => {
+  it("gives the drafter a plausible contact first name, and never writes it into the profile", async () => {
+    const { client, deps } = setup([json(recommendReply), json(goodDraft)]);
+    const { turn } = await runTurn(deps, { ...input("2 bed in Test Community up to 120k"), contactName: "emily carter" });
+    expect(userContent(client, 1)).toContain("<lead_first_name>Emily</lead_first_name>");
+    expect(turn.profile.name).toBeNull();
+  });
+
+  it("does not use a business contact name", async () => {
+    const { client, deps } = setup([json(recommendReply), json(goodDraft)]);
+    await runTurn(deps, { ...input("2 bed in Test Community up to 120k"), contactName: "Prime Properties LLC" });
+    expect(userContent(client, 1)).toContain("<lead_first_name>unknown</lead_first_name>");
+  });
+
+  it("a stated name wins over the contact name", async () => {
+    const { client, deps } = setup([json({ ...recommendReply, name: "Sarah" }), json(goodDraft)]);
+    await runTurn(deps, { ...input("I'm Sarah, 2 bed in Test Community up to 120k"), contactName: "Mark" });
+    expect(userContent(client, 1)).toContain("<lead_first_name>Sarah</lead_first_name>");
   });
 });

@@ -2,7 +2,7 @@ import { runTurn, missingFields, type TurnDeps, type TurnOutput } from "@lead-co
 import type { Agency, LeadProfile } from "@lead-copilot/shared";
 import type { Db } from "../db.js";
 import type { EventBus } from "../events.js";
-import { conversationsAwaitingTurn, touchConversation } from "../repo/conversations.js";
+import { conversationsAwaitingTurn, getConversation, touchConversation } from "../repo/conversations.js";
 import { insertDraft, supersedePending, type TurnRecord } from "../repo/drafts.js";
 import { listMessages, toChatMessages } from "../repo/messages.js";
 import { getProfile, saveProfile } from "../repo/profiles.js";
@@ -89,7 +89,7 @@ export function createTurnRunner(d: RunnerDeps): TurnRunner {
   }
 
   async function turnOnce(id: string): Promise<void> {
-    const [messages, before] = await Promise.all([listMessages(d.sql, id), getProfile(d.sql, id)]);
+    const [messages, before, conversation] = await Promise.all([listMessages(d.sql, id), getProfile(d.sql, id), getConversation(d.sql, id)]);
     const lastInbound = messages.findLast((m) => m.direction === "inbound");
     if (!lastInbound) return;
     d.bus.emit({ type: "turn.started", conversationId: id });
@@ -101,7 +101,7 @@ export function createTurnRunner(d: RunnerDeps): TurnRunner {
       error = gate.reason;
     } else {
       try {
-        out = await run(d.turn, { conversationId: id, today: today(), agency: d.agency, profile: before, messages: toChatMessages(messages) });
+        out = await run(d.turn, { conversationId: id, today: today(), agency: d.agency, profile: before, messages: toChatMessages(messages), contactName: conversation?.leadName ?? null });
       } catch (err) {
         error = err instanceof Error ? err.message : String(err);
         console.error(`runTurn for ${id} threw:`, err);

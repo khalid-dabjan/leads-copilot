@@ -65,7 +65,8 @@ export function buildSearch(profile: LeadProfile, hints: SearchHints): ListingSe
     priceMinAed: profile.budgetMinAed,
     // From the profile, not this turn's hint: "around 125k" stays approximate on later turns.
     priceMaxAed: cap === null ? null : profile.budgetIsApproximate ? Math.round(cap * (1 + APPROXIMATE_BUDGET_MARGIN)) : cap,
-    completionStatus: hints.completionStatus === "any" ? null : hints.completionStatus,
+    completionStatus: hints.completionStatus === "any" ? null : hints.completionStatus === "ready_only" ? "ready" : hints.completionStatus,
+    completionStrict: hints.completionStatus === "ready_only",
     furnished: profile.furnished,
     // "No pets" is not a reason to exclude pet-friendly listings.
     petsAllowed: profile.petsAllowed === true ? true : null,

@@ -315,6 +315,11 @@ describe("detectHandoffTrigger", () => {
     ["What are the penalty clauses in the contract?", "legal_or_contract"],
     ["ممكن أعرف شروط العقد؟", "legal_or_contract"],
     ["This is too expensive, would you accept 90k?", "negotiation"],
+    ["Is DNC-R-JVC-114 still available? Can I pay monthly instead of cheques?", "negotiation"],
+    ["Could we split it into 12 cheques?", "negotiation"],
+    ["Any chance of monthly payments?", "negotiation"],
+    ["ممكن دفعات شهرية بدل الشيكات؟", "negotiation"],
+    ["Honestly that viewing was a waste of my time.", "complaint"],
   ])("%s -> %s", (text, reason) => {
     expect(detectHandoffTrigger(text)?.reason).toBe(reason);
   });
@@ -332,6 +337,9 @@ describe("detectHandoffTrigger", () => {
     ["I need a 1 year contract"],
     ["عقد سنة لو سمحت"],
     ["الإجراءات معقدة شوي"],
+    ["Is DNC-R-MAR-070 guaranteed to still be available if I come to see it on Saturday? I don't want to waste my time."],
+    ["Looking for a 1 bed in Dubai Silicon Oasis, I can pay 6k a month, need it from February."],
+    ["2 bed in JVC, 4 cheques is fine"],
     ["ابحث عن اقل سعر في JVC"],
   ])("stays silent on a normal lead message: %s", (text) => {
     expect(detectHandoffTrigger(text)).toBeNull();

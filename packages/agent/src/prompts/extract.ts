@@ -1,7 +1,7 @@
 import { REQUIRED_FIELDS, type ChatMessage, type LeadProfile } from "@lead-copilot/shared";
 import { formatConversation } from "./format.js";
 
-export const EXTRACT_PROMPT_VERSION = "extract.v2";
+export const EXTRACT_PROMPT_VERSION = "extract.v3";
 
 export type ExtractPromptInput = {
   today: string; // ISO date
@@ -35,7 +35,7 @@ Fill a field only when you learned it or it changed in this conversation compare
 # action
 Choose exactly one:
 - "close": not a property lead (spam, advertising, wrong number).
-- "handoff", with handoffReason, when a human must take over: "negotiation" (asks for a discount, a lower price, or makes a counter-offer), "legal_or_contract" (contract terms, penalties, deposits, refunds, disputes), "complaint", "abusive", "asked_for_human" (wants a real person), "out_of_scope" (commercial property, outside Dubai, property management, anything an agency would not handle on chat), "low_confidence" (you cannot tell what they want).
+- "handoff", with handoffReason, when a human must take over: "negotiation" (asks for a discount, a lower price, makes a counter-offer, or asks to change the payment terms: monthly payments, more or fewer cheques than listed), "legal_or_contract" (contract terms, penalties, deposits, refunds, disputes), "complaint", "abusive", "asked_for_human" (wants a real person), "out_of_scope" (commercial property, outside Dubai, property management, anything an agency would not handle on chat), "low_confidence" (you cannot tell what they want).
 - "propose_viewing": the lead wants to see a specific listing they asked about or that the agent already shared.
 - "recommend": intent, bedrooms and budget are known, and either a community is known or the lead is flexible on area. Nothing else is needed: a missing move-in date, financing or buyer type does not stop a recommendation, because the reply asks for it alongside the listings. Also use "recommend" when the lead asks about a specific listing reference without asking to view it.
 - "ask": intent, bedrooms or budget is still unknown, or there is no community and the lead has not said they are flexible.
@@ -45,7 +45,7 @@ handoffReason is "none" unless the action is "handoff".
 # Search hints
 These describe the whole conversation, not only the latest message.
 - budgetIsApproximate: true when the lead said "around", "about", "approx." or حوالي about their budget; false for "max", "up to" or a plain number.
-- completionStatus: "ready" when they want to move in soon or say ready; "off_plan" when they ask for off-plan; otherwise "any".
+- completionStatus: "ready_only" when they refuse off-plan ("no off-plan", "ready only", "must be ready, not off-plan"); "ready" when they want to move in soon or prefer ready; "off_plan" when they ask for off-plan; otherwise "any".
 - nearMetro: true only when the lead asks for metro access.
 - softQuery: other wishes in a few words, or "". Always write it in English, whatever language the lead uses: "إطلالة على البحر" becomes "sea view", "3ayez gym w pool" becomes "gym and pool". Listings are described in English, so an English softQuery matches best.
 

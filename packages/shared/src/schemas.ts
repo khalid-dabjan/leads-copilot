@@ -65,6 +65,8 @@ export const ListingSearch = z.object({
   priceMinAed: z.number().int().nullable().default(null),
   priceMaxAed: z.number().int().nullable().default(null),
   completionStatus: CompletionStatus.nullable().default(null),
+  /** The lead refused the other kind ("no off-plan"): no ready/off-plan fallback (D18). */
+  completionStrict: z.boolean().default(false),
   furnished: z.boolean().nullable().default(null),
   petsAllowed: z.boolean().nullable().default(null),
   nearMetro: z.boolean().nullable().default(null),
@@ -218,7 +220,8 @@ export const ExtractorOutput = z.object({
   handoffReason: z.enum([...HandoffReason.options, "none"]),
   // Search hints from the conversation that the profile does not hold.
   budgetIsApproximate: z.boolean(),
-  completionStatus: z.enum([...CompletionStatus.options, "any"]),
+  // "ready_only": the lead refused off-plan, a hard constraint (no D18 fallback); "ready" is a preference.
+  completionStatus: z.enum([...CompletionStatus.options, "any", "ready_only"]),
   nearMetro: z.boolean(),
   softQuery: z.string(),
   confidence: z.number().min(0).max(1),

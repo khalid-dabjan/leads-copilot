@@ -18,7 +18,9 @@ const TRIGGERS: { reason: TriggerReason; patterns: RegExp[] }[] = [
     patterns: [
       /\bunprofessional\b/i,
       /\bcomplain/i,
-      /\bwasted?\s+my\b/i,
+      // Past tense only: "I don't want to waste my time" is a worry, not a complaint.
+      /\bwasted\s+my\b/i,
+      /\b(?:a|such\s+a)\s+waste\s+of\s+(?:my|our)\s+time\b/i,
       /\b(?:terrible|horrible|awful|worst)\s+(?:service|experience|agent|agency)\b/i,
       /\bdisappointed\b/i,
       /\bscam|\bfraud/i,
@@ -58,6 +60,13 @@ const TRIGGERS: { reason: TriggerReason; patterns: RegExp[] }[] = [
       // "أقل سعر" is left out: "ابحث عن اقل سعر في JVC" means cheapest, not a negotiation.
       /خصم|تخفيض|تنزيل السعر|آخر سعر|اخر سعر|تفاوض/,
       /\b(?:5asm|a5er\s+se3r|akher\s+se3r)\b/i,
+      // Changing the payment terms is a negotiation: monthly payments, more or fewer cheques than listed.
+      /\b(?:pay|paying|payments?)\s+(?:it\s+)?(?:monthly|every\s+month|per\s+month|month\s+by\s+month)\b/i,
+      /\bmonthly\s+(?:payments?|instal(?:l)?ments?|cheques?)\b/i,
+      /\binstead\s+of\s+(?:\d+\s+)?cheques?\b/i,
+      /\b(?:can|could)\s+(?:i|we)\s+(?:pay|do|split|make)\b[^.?!]{0,30}\b(?:\d{1,2}|more|fewer|six|twelve)\s+cheques?\b/i,
+      /\bmore\s+cheques\b/i,
+      /دفع(?:ات)?\s+شهري|أقساط\s+شهرية|اقساط\s+شهرية|شيكات\s+أكثر|شيكات\s+اكثر|بدل\s+الشيكات/,
     ],
   },
   {

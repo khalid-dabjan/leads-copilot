@@ -38,7 +38,7 @@ async function main() {
     const started = performance.now();
     const runs: RunLog[] = [];
     try {
-      const { turn, runs: turnRuns } = await runTurn(deps, { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages: messagesFor(c) });
+      const { turn, runs: turnRuns } = await runTurn(deps, { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages: messagesFor(c), contactName: c.lead.name });
       const latencyMs = Math.round(performance.now() - started);
       runs.push(...turnRuns);
       let outcome: JudgeOutcome = { kind: "skipped", why: "no draft" };

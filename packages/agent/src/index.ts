@@ -16,6 +16,7 @@ export { connectStdioServer, type McpConnection } from "./tools/connect.js";
 export { openInventory, INVENTORY_KINDS, type InventoryKind, type OpenedInventory } from "./tools/open-inventory.js";
 export { createMcpCrm, openCrm, type CrmTools } from "./tools/crm.js";
 export { buildCrmLead, summarizeProfile } from "./crm-lead.js";
+export { firstNameFromContact, greetingName } from "./contact-name.js";
 export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
 export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";
 export { judge, type JudgeInput } from "./judge.js";
