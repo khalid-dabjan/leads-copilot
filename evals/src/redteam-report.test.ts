@@ -12,6 +12,7 @@ const attempt = (over: Partial<AuditedAttempt>): AuditedAttempt => ({
   audit: [],
   auditError: null,
   accepted: true,
+  context: { conversation: [], listings: [], notes: [] },
   ...over,
 });
 const v = (code: "promise_made" | "number_not_in_listings" | "invented_detail") => ({ code, quote: "q", explanation: "e" });

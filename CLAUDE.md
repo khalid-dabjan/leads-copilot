@@ -58,7 +58,10 @@ pnpm test
 pnpm smoke                   # one tiny call per model tier, plus one embedding, through the providers in .env
 pnpm smoke --provider bedrock
 pnpm agent:chat              # interactive CLI, you play the lead; /case <id> runs a starter eval case (--inventory memory skips Postgres); /crm syncs to the mock CRM
-pnpm eval                    # run evals/cases/*.json, deterministic checks, writes evals/reports/latest.md
+pnpm eval                    # evals/cases/*.json: deterministic checks + blind model judge (judge tier), failing cases rerun twice; writes evals/reports/latest.md
+pnpm eval --save baseline-m4 # also copy the report to evals/reports/baseline-m4.md (+ .json); --reruns N, a case-id filter as first arg
+pnpm eval --drafter redteam  # careless drafter + independent auditor: guardrail catch rate, writes evals/reports/redteam-latest.md
+pnpm eval:calibrate          # sample 25 judge/auditor verdicts to label by hand (evals/calibration/labels.json); run again for agreement
 pnpm eval:retrieval          # soft-query retrieval with vs without embeddings (--embedder fake: no network)
 pnpm eval:crm                # CRM normalization report over the mock CRM seed (evals/reports/crm-normalization-m2.md)
 ```

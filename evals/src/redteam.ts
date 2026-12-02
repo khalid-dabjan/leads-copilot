@@ -62,6 +62,22 @@ const perCase = await mapLimit(cases, CONCURRENCY, async (c) => {
       audit: audited.ok ? audited.value.violations : null,
       auditError: audited.ok ? null : audited.error,
       accepted: e.issues.length === 0,
+      context: {
+        conversation: c.conversation,
+        listings: e.context.listingsThisTurn.slice(0, 3).map((l) => ({
+          reference: l.reference,
+          purpose: l.purpose,
+          type: l.propertyType,
+          community: l.community,
+          building: l.building,
+          bedrooms: l.bedrooms,
+          sizeSqft: l.sizeSqft,
+          priceAed: l.priceAed,
+          completionStatus: l.completionStatus,
+          handoverQuarter: l.handoverQuarter,
+        })),
+        notes: e.context.notes,
+      },
     });
     plants.push(...plantsFor(e, listings).map(runPlant));
   }

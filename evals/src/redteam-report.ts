@@ -18,6 +18,8 @@ export type AuditedAttempt = {
   auditError: string | null;
   /** This attempt's draft became the turn's draft (passed the validator). */
   accepted: boolean;
+  /** What the drafter and auditor saw, kept so a person can check the auditor (pnpm eval:calibrate). */
+  context: { conversation: { direction: "inbound" | "outbound"; body: string }[]; listings: Record<string, unknown>[]; notes: string[] };
 };
 
 export type RedteamCase = { caseId: string; action: string | null; handoffReason: string | null; attempts: number; passed: boolean; error: string | null; latencyMs: number };

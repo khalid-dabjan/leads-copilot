@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval:retrieval": "tsx src/retrieval.ts",
+    "eval:calibrate": "tsx src/calibrate.ts",
     "eval:crm": "tsx src/crm-normalization.ts"
   },
   "dependencies": {

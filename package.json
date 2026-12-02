@@ -18,6 +18,7 @@
     "db:embed": "pnpm --filter @lead-copilot/mcp-inventory db:embed",
     "eval:retrieval": "pnpm --filter @lead-copilot/evals eval:retrieval",
     "mock-crm": "pnpm --filter @lead-copilot/mock-crm start",
+    "eval:calibrate": "pnpm --filter @lead-copilot/evals eval:calibrate",
     "eval:crm": "pnpm --filter @lead-copilot/evals eval:crm",
     "console": "pnpm --filter @lead-copilot/console dev",
     "screenshots": "pnpm --filter @lead-copilot/console screenshots",
