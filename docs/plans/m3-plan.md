@@ -1,7 +1,7 @@
 # M3: API + console
 
 ## Context
-M1 and M2 give us an agent that runs one turn over MCP (Postgres inventory with Voyage soft ranking, messy mock CRM behind an adapter). M3 makes it a product a person can see: an API that receives WhatsApp-shaped messages, runs turns safely, and persists everything, and a console where an agent approves drafts while the lead side is simulated next to it. The console is what the demo video shows, so visual quality is a requirement, and the design is reviewed as a static mock before any wiring.
+M1 and M2 give us an agent that runs one turn over MCP (Postgres inventory with Voyage soft ranking, messy mock CRM behind an adapter). M3 makes it a product a person can see: an API that receives WhatsApp-shaped messages, runs turns safely, and persists everything, and a console where an agent approves drafts while the lead side is simulated next to it. The console is what reviewers see, so visual quality is a requirement, and the design is reviewed as a static mock before any wiring.
 
 Decided with you: live updates over SSE; the demo seed is recorded once from real runs and replayed; a static design mock comes first (pause for review); the lead simulator is a docked phone panel in the same frame as the agent workspace.
 
@@ -24,7 +24,7 @@ Every screen is built from real components fed by a typed fixture in `src/mock/`
 - **Palette.** Neutral zinc surfaces: page zinc-50, cards white, 1px zinc-200 borders, text zinc-900 and zinc-600. One accent, teal-700, used only for primary actions, focus and live highlights. Status colours appear only as small dots and pills: amber for handoff or waiting on a human, emerald for passed or approved, rose for a guardrail failure, zinc for closed.
 - **Type.** 14px UI, 15px chat text, 12px meta text. `tabular-nums` for money, milliseconds and counts. `dir="auto"` on every message and profile value, so Arabic sets right to left in IBM Plex Sans Arabic.
 - **Shape.** 8px radius on cards, 16px on chat bubbles. Shadow only on the floating draft card (`shadow-sm`). 4px spacing grid. No gradients and no decorative illustration.
-- **Motion.** 150–200ms fades for new messages. A profile field that changed this turn gets a soft teal background that fades over 2s, so the panel "fills in" on video. Nothing bounces.
+- **Motion.** 150–200ms fades for new messages. A profile field that changed this turn gets a soft teal background that fades over 2s, so the panel visibly "fills in". Nothing bounces.
 - **Brand.** Neutral, not WhatsApp's look. The phone panel is a generic device frame with plain grey and white bubbles. Only the payload shape is WhatsApp's (D7).
 
 **Workspace** (`/`), laid out for a 1440×900 recording frame:

@@ -48,7 +48,6 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 ## M5. Ship
 - [ ] Deploy (API + console + Postgres) behind a passcode with rate limiting
 - [ ] README with screenshots, results, and how to run
-- [ ] 2 to 3 minute demo video
 - [ ] Deck built from `docs/`
 
 ## Backlog
