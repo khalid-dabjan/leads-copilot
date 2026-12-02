@@ -8,7 +8,7 @@ export function authRoutes(deps: AppDeps, loginLimiter: RateLimiter) {
   r.post("/login", rateLimit(loginLimiter, "login"), async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as { passcode?: unknown };
     if (!passcodeMatches(deps.config.demoPasscode, body.passcode)) return c.json({ error: "wrong passcode" }, 401);
-    startSession(c, deps.config.sessionSecret);
+    startSession(c, deps.config.sessionSecret, deps.config.production);
     return c.json({ ok: true });
   });
   r.post("/logout", (c) => {

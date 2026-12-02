@@ -18,6 +18,8 @@ const num = (min: number) =>
 
 const Env = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  NODE_ENV: optional,
+  HOST: optional,
   PORT: num(1),
   AGENCY_ID: optional,
   WHATSAPP_APP_SECRET: optional,
@@ -31,6 +33,10 @@ const Env = z.object({
 
 export type ApiConfig = {
   databaseUrl: string;
+  /** NODE_ENV=production: secure cookies always, and real secrets are required (D30). */
+  production: boolean;
+  /** Listen address. 127.0.0.1 by default: in production only Nginx on the same host reaches the API. */
+  host: string;
   port: number;
   agencyId: string;
   /** HMAC key for X-Hub-Signature-256 on the WhatsApp webhook. */
@@ -48,6 +54,8 @@ export function loadApiConfig(env: Record<string, string | undefined> = process.
   const e = Env.parse(env);
   return {
     databaseUrl: e.DATABASE_URL,
+    production: e.NODE_ENV === "production",
+    host: e.HOST ?? "127.0.0.1",
     port: e.PORT ?? 4000,
     agencyId: e.AGENCY_ID ?? "agency_dune",
     whatsappAppSecret: e.WHATSAPP_APP_SECRET ?? "dev-whatsapp-secret",
@@ -58,4 +66,20 @@ export function loadApiConfig(env: Record<string, string | undefined> = process.
     dailyBudgetUsd: e.DEMO_DAILY_BUDGET_USD ?? 2,
     demoMode: e.DEMO_MODE === "1" || e.DEMO_MODE === "true",
   };
+}
+
+const DEV_DEFAULTS = new Set(["change-me", "change-me-to-a-long-random-string", "dev-session-secret-change-me", "dev-whatsapp-secret"]);
+
+/** In production, refuse to start with a development default or a short value for any secret. Empty list: fine. */
+export function productionProblems(c: ApiConfig): string[] {
+  if (!c.production) return [];
+  const problems: string[] = [];
+  const check = (name: string, value: string, minLength: number) => {
+    if (DEV_DEFAULTS.has(value)) problems.push(`${name} is a development default; set a real value in the site's .env`);
+    else if (value.length < minLength) problems.push(`${name} is too short (at least ${minLength} characters)`);
+  };
+  check("SESSION_SECRET", c.sessionSecret, 32);
+  check("DEMO_PASSCODE", c.demoPasscode, 8);
+  check("WHATSAPP_APP_SECRET", c.whatsappAppSecret, 16);
+  return problems;
 }

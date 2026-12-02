@@ -48,6 +48,9 @@ pnpm mock-crm                 # messy mock CRM on MOCK_CRM_URL (:4010), in-memor
 pnpm api                      # API on :4000 (needs Postgres with db:migrate + db:load); serves the built console if apps/console/dist exists
 pnpm console                  # console dev server on :5173 (proxies /api, /events, /webhooks to the API)
 pnpm dev                      # mock CRM + API + console together (needs Postgres with db:migrate + db:load)
+pnpm build                    # production build: console (Vite) + API bundle (esbuild) into apps/api/dist; run with node apps/api/dist/main.js (D30)
+pnpm deploy:seed              # on the server, after pnpm build: migrations, db:load, db:embed, demo:load (needs DEMO_MODE=1; safe to re-run)
+pnpm deploy:check [url]       # from your laptop: certificate, /healthz, login page, SSE ping within 30 s (DEPLOY_PASSCODE or prompt); docs/DEPLOY.md
 pnpm screenshots <step>       # PNGs of every console screen at 1440x900 into docs/screenshots/<step>/ (static mock)
 pnpm screenshots:live <step>  # the same from the running console with the seeded demo (pnpm dev + demo:load first)
 DEMO_MODE=1 pnpm demo:record  # play data/demo/scenarios.json with real models (~$0.10), save data/demo/demo-state.json

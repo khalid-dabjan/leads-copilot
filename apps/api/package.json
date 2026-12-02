@@ -12,11 +12,17 @@
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
     "demo:record": "tsx scripts/demo-record.ts",
-    "demo:load": "tsx scripts/demo-load.ts"
+    "demo:load": "tsx scripts/demo-load.ts",
+    "build": "node scripts/build.mjs",
+    "deploy:seed": "node dist/deploy-seed.js",
+    "start:prod": "node --max-old-space-size=512 dist/main.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@lead-copilot/agent": "workspace:*",
+    "@lead-copilot/mcp-crm": "workspace:*",
+    "@lead-copilot/mcp-inventory": "workspace:*",
+    "@lead-copilot/mock-crm": "workspace:*",
     "@lead-copilot/shared": "workspace:*",
     "diff": "^9.0.0",
     "hono": "^4.13.23",
@@ -24,9 +30,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@lead-copilot/mcp-crm": "workspace:*",
-    "@lead-copilot/mcp-inventory": "workspace:*",
-    "@lead-copilot/mock-crm": "workspace:*",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "esbuild": "^0.28.2"
   }
 }

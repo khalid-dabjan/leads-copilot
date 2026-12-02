@@ -46,3 +46,19 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   let t: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([p, new Promise<never>((_, reject) => (t = setTimeout(() => reject(new Error(`CRM did not answer within ${ms / 1000} s`)), ms)))]).finally(() => clearTimeout(t));
 }
+
+/**
+ * Sync every conversation of the agency with an approved or edited draft (D30). The in-process mock
+ * CRM starts empty on every API start, so demo mode calls this at startup to put those leads back.
+ * Idempotent: upsert by phone (D20).
+ */
+export async function resyncCrm(d: { sql: Db; bus: EventBus; crm: CrmTools | null }, agencyId: string): Promise<{ synced: number; failed: number }> {
+  const rows = await d.sql<{ id: string }[]>`
+    SELECT c.id FROM conversations c
+    WHERE c.agency_id = ${agencyId}
+      AND EXISTS (SELECT 1 FROM drafts dr WHERE dr.conversation_id = c.id AND dr.status IN ('approved', 'edited'))
+    ORDER BY c.created_at`;
+  let synced = 0;
+  for (const r of rows) if ((await syncCrm(d, r.id)).ok) synced++;
+  return { synced, failed: rows.length - synced };
+}

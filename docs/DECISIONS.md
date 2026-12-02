@@ -174,5 +174,26 @@ The mock CRM is deliberately messy (three record shapes, free-text statuses, pho
 - **Fails open.** If the guard call fails twice, the draft stands and the error is logged: the deterministic validator passed and a person reviews every draft. Failing closed would turn a model outage into handoffs with no draft.
 - **Evals.** `TurnDeps.semanticGuard: false` turns it off for scripted unit tests only. The red-team report counts it as part of "the guardrails" and says how many real violations only it caught; the planted regression check stays deterministic-only.
 
+## D30. Deployment: one process on one Forge server
+- **Target.** A Laravel Forge App server (Ubuntu) with Nginx, Postgres plus pgvector in Docker bound to 127.0.0.1:5433, and one supervisor daemon. Runbook: docs/DEPLOY.md.
+- **One process in demo mode.** `DEMO_MODE=1` runs mcp-inventory and mcp-crm inside the API over the MCP SDK's in-memory transport (`connectInMemoryServer`): the same protocol and tool contracts as stdio (D5), without child processes or tsx. The mock CRM is served from the same process on `MOCK_CRM_URL` (127.0.0.1:4010), unless something already answers there (`pnpm dev` runs its own, which is reused). Outside demo mode the stdio servers are still spawned with tsx, as in development.
+- **The in-memory CRM is refilled on start.** Every restart (deploy, crash) empties the mock CRM, so in demo mode the API re-syncs every conversation with an approved or edited draft after it starts listening (idempotent, D20). `pnpm deploy:seed` therefore loads the demo without a CRM sync, and the next start fills the CRM.
+- **Plain node in production.** `pnpm build` builds the console with Vite and bundles the API entry and the seed script with esbuild into `apps/api/dist` (about 8 MB), workspace packages and npm dependencies included. Packages keep exporting their TypeScript sources, so development, tests and every dev script are unchanged. Paths to `db/`, `data/` and the console build are found at runtime by searching upward for `pnpm-workspace.yaml`, so the same code runs from `src/` under tsx and from `dist/`.
+- **The API migrates itself.** On start: Postgres reachable, then pending migrations (the baseline includes `CREATE EXTENSION IF NOT EXISTS vector`), then the seed must be present (listings, agency). Each failure is one clear line ("Cannot start the API: ...") and exit 1, so the daemon log says what to do. No separate migrate step on deploy.
+- **Hardening.**
+  - `NODE_ENV=production` makes the session cookie Secure (plus HttpOnly, SameSite=Lax) even though the hop from Nginx is plain HTTP, and refuses to start with development-default or short secrets.
+  - The API listens on 127.0.0.1 only.
+  - `X-Forwarded-For` and `X-Forwarded-Proto` are trusted only from a loopback peer, so a client that reaches the API some other way cannot pick its own rate-limit key.
+  - Every response carries `X-Robots-Tag: noindex, nofollow`.
+  - The daily budget cap (D23) stays on.
+- **Cloudflare in front.** The on-forge.com domain is proxied by Cloudflare (it terminates HTTPS with its own certificate). Nginx takes the visitor's address from `CF-Connecting-IP`, trusted only from Cloudflare's published ranges, and passes it as X-Forwarded-For; otherwise every visitor would share one edge address's rate limit.
+- **SSE through proxies.** `/events` sends `X-Accel-Buffering: no` and a comment ping every 20 s. That is under Cloudflare's 100 s idle timeout, and `pnpm deploy:check` waits for it to prove nothing buffers the stream.
+- **Health.** `GET /healthz` reports db, inventory, crm (required: 503 if any is down) and embedder (optional), each checked with a timeout, plus the process's RSS, heap and uptime. It holds no secrets.
+- **Memory.** Measured locally on the production build, through 3 turns, approvals with CRM sync, the CRM tab, the dashboard and a demo reset:
+  - `process.memoryUsage().rss` was 89 MB right after start;
+  - during the session it read 36 to 65 MB, and the macOS footprint peaked at 63 MB.
+  - macOS compresses idle pages, so expect roughly 90 to 150 MB RSS on Linux. `/healthz` reports the real figure on the server.
+  - The heap is capped at 512 MB (`--max-old-space-size=512`).
+
 ## Open questions
 - Arabizi replies: answer in Arabic script or in Arabizi? Default to English plus Arabic script for now, revisit after talking to agents.

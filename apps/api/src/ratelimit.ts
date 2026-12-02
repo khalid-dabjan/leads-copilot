@@ -1,3 +1,4 @@
+import { clientIp } from "./proxy.js";
 import type { Context, MiddlewareHandler } from "hono";
 
 /** In-memory sliding window (D23). Enough for one demo instance; a shared store would replace it at scale. */
@@ -19,13 +20,7 @@ export function createRateLimiter(limit: number, windowMs: number): RateLimiter 
   };
 }
 
-/** The client address: the first X-Forwarded-For hop behind a proxy, else the socket, else "local" (tests). */
-export function clientIp(c: Context): string {
-  const fwd = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
-  if (fwd) return fwd;
-  const env = c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined;
-  return env?.incoming?.socket?.remoteAddress ?? "local";
-}
+export { clientIp } from "./proxy.js";
 
 export function rateLimit(limiter: RateLimiter, name: string): MiddlewareHandler {
   return async (c, next) => {

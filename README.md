@@ -43,6 +43,10 @@ Open http://localhost:5173 and enter `DEMO_PASSCODE`. The left panel is the lead
 
 Other commands: `pnpm test`, `pnpm typecheck`, `pnpm eval` (15 starter cases, about $0.11), `pnpm agent:chat` (the agent in a terminal). The full list is in `CLAUDE.md`.
 
+## Deploy
+
+The demo runs as one Node process behind Nginx on a Laravel Forge server, with Postgres in Docker. `pnpm build` produces the console and a plain-JS API bundle; the runbook is [docs/DEPLOY.md](docs/DEPLOY.md), the deploy files are in `deploy/`, and `pnpm deploy:check` verifies a deployment from your laptop.
+
 ## Data
 
 All data is synthetic. Community names are real; buildings, prices, people, agencies, and permit numbers are invented. Nothing is scraped.

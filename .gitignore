@@ -12,6 +12,7 @@ coverage
 .env
 .env.*
 !.env.example
+!.env.production.example
 *.pem
 
 # Claude Code: personal settings stay local; shared .claude/ config can be committed

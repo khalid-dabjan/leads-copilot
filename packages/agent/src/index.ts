@@ -12,7 +12,7 @@ export { createInMemoryInventory, passesHardFilters, similarityFor, type Listing
 export type { InventoryTools } from "./tools/tools.js";
 export { createMcpInventory } from "./tools/mcp-inventory.js";
 export { callTool, McpToolError, type McpToolCaller } from "./tools/mcp-client.js";
-export { connectStdioServer, type McpConnection } from "./tools/connect.js";
+export { connectInMemoryServer, connectStdioServer, type ConnectableServer, type McpConnection } from "./tools/connect.js";
 export { openInventory, INVENTORY_KINDS, type InventoryKind, type OpenedInventory } from "./tools/open-inventory.js";
 export { createMcpCrm, openCrm, type CrmTools } from "./tools/crm.js";
 export { buildCrmLead, summarizeProfile } from "./crm-lead.js";

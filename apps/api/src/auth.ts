@@ -1,3 +1,4 @@
+import { isHttps } from "./proxy.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -39,13 +40,12 @@ export function passcodeMatches(expected: string, given: unknown): boolean {
   return timingSafeEqual(a, b);
 }
 
-const isHttps = (c: Context) => c.req.header("x-forwarded-proto") === "https" || new URL(c.req.url).protocol === "https:";
-
-export function startSession(c: Context, secret: string): void {
+/** Secure always in production (D30); otherwise only when the request came over HTTPS. */
+export function startSession(c: Context, secret: string, production = false): void {
   setCookie(c, SESSION_COOKIE, createSessionToken(secret), {
     httpOnly: true,
     sameSite: "Lax",
-    secure: isHttps(c),
+    secure: production || isHttps(c),
     path: "/",
     maxAge: SESSION_HOURS * 3600,
   });

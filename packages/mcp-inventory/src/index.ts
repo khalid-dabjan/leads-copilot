@@ -9,3 +9,4 @@ export { migrate } from "./migrate.js";
 export { loadSeed } from "./seed.js";
 export { staleEmbeddings, storeEmbeddings, type StoredEmbedding } from "./embeddings-store.js";
 export { insertRunLogs } from "./runs.js";
+export { embedListings, type EmbedSummary } from "./embed-listings.js";

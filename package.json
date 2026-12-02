@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.scripts.json --noEmit",
     "test": "pnpm -r --if-present test",
+    "build": "pnpm --filter @lead-copilot/console build && pnpm --filter @lead-copilot/api build",
     "seed:generate": "tsx scripts/generate-seed.ts",
     "smoke": "pnpm --filter @lead-copilot/agent smoke",
     "agent:chat": "pnpm --filter @lead-copilot/agent chat",
@@ -26,7 +27,9 @@
     "demo:record": "pnpm --filter @lead-copilot/api demo:record",
     "demo:load": "pnpm --filter @lead-copilot/api demo:load",
     "dev": "pnpm --parallel --stream --filter @lead-copilot/mock-crm --filter @lead-copilot/api --filter @lead-copilot/console run dev",
-    "screenshots:live": "pnpm --filter @lead-copilot/console screenshots:live"
+    "screenshots:live": "pnpm --filter @lead-copilot/console screenshots:live",
+    "deploy:seed": "pnpm --filter @lead-copilot/api deploy:seed",
+    "deploy:check": "tsx scripts/deploy-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -72,7 +72,7 @@ function shift(row: Record<string, unknown>, ms: number): Record<string, unknown
  * `endMinutesAgo` before `now` (the demo always reads as today). Then the CRM sync is replayed for
  * conversations that were synced when recorded (the mock CRM keeps its state in memory).
  */
-export async function loadDemoState(d: { sql: Db; bus?: EventBus; crm: CrmTools | null }, agencyId: string, state: DemoState, now = Date.now()) {
+export async function loadDemoState(d: { sql: Db; bus?: EventBus; crm: CrmTools | null }, agencyId: string, state: DemoState, now = Date.now(), options: { syncCrm?: boolean } = {}) {
   const { sql } = d;
   const t = state.tables;
   const convOf = (r: Record<string, unknown>) => String(r["conversation_id"] ?? r["id"]);
@@ -102,7 +102,8 @@ export async function loadDemoState(d: { sql: Db; bus?: EventBus; crm: CrmTools 
       await tx.unsafe(`UPDATE messages m SET draft_id = l.draft_id FROM jsonb_to_recordset($1::text::jsonb) AS l(id uuid, draft_id uuid) WHERE m.id = l.id`, [JSON.stringify(links)]);
   });
 
-  const toSync = state.conversations.filter((c) => c.crmSync);
+  // deploy:seed loads without a CRM: the API re-syncs decided conversations when it starts (resyncCrm, D30).
+  const toSync = options.syncCrm === false ? [] : state.conversations.filter((c) => c.crmSync);
   const results = [];
   for (const c of toSync) results.push(await syncCrm({ sql, bus: d.bus ?? { emit: () => {}, subscribe: () => () => {} }, crm: d.crm }, c.id));
   return { conversations: conversations.length, crmSynced: results.filter((r) => r.ok).length, crmFailed: results.filter((r) => !r.ok).map((r) => (r.ok ? "" : r.error)) };
