@@ -29,7 +29,7 @@ pnpm build
 
 # Restart the API daemon so it runs the new build (and applies any new migrations on start).
 # >>> PLACEHOLDER: set your daemon id, e.g. daemon-123456 <<<
-DAEMON="daemon-REPLACE_WITH_DAEMON_ID"
+DAEMON="daemon-1269977"
 sudo -n supervisorctl restart "${DAEMON}:*"
 
 echo "Deployed $(git rev-parse --short HEAD). Check it: pnpm deploy:check (from your laptop)."
