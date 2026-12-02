@@ -55,6 +55,9 @@ const BEDROOM_UNIT_AR = /^\s*(?:غرف|غرفة|غرفه)/;
 const SIZE_UNIT = /^\s*(?:sq\.?\s?ft\b|sqft\b|square\s+f(?:ee|oo)t\b|sq\.?\s?feet\b|ft²|قدم)/i;
 const CURRENCY_BEFORE = /(?:\bAED|\bdhs?|\bdirhams?|درهم)\.?\s*$/i;
 const CURRENCY_AFTER = /^\s*(?:AED\b|dhs?\b|dirhams?\b|درهم)/i;
+/** A period after the number marks it as a price even without a currency: "about 6,900 a month", "٦٬٩٠٠ شهرياً". */
+const PERIOD_AFTER = /^\s*(?:(?:AED|dhs?|dirhams?|درهم)\s*)?(?:a|per|\/|each|every)\s*(?:month|year|annum|yr|mo)\b|^\s*(?:monthly|yearly|annually)\b|^\s*(?:درهم\s*)?(?:شهري(?:اً|ا)?|سنوي(?:اً|ا)?|في\s+الشهر|في\s+السنة|بالشهر|بالسنة)/i;
+const PERIOD_BEFORE = /(?:monthly|yearly|annual|per\s+month|a\s+month|per\s+year)\s+(?:rent\s+|payment\s+|instal(?:l)?ment\s+)?(?:of\s+|is\s+|at\s+)?$/i;
 
 const MULTIPLIERS: { re: RegExp; factor: number }[] = [
   { re: /^\s?k\b/i, factor: 1e3 },
@@ -116,7 +119,7 @@ export function extractFactMentions(text: string): FactMention[] {
     const sizeUnit = SIZE_UNIT.exec(after);
     if (sizeUnit) {
       out.push({ kind: "size", value, tolerance, raw: (raw + sizeUnit[0]).trim(), index });
-    } else if (multiplied || CURRENCY_BEFORE.test(before) || CURRENCY_AFTER.test(after) || value >= 10_000) {
+    } else if (multiplied || CURRENCY_BEFORE.test(before) || CURRENCY_AFTER.test(after) || PERIOD_AFTER.test(after) || PERIOD_BEFORE.test(masked.slice(Math.max(0, index - 30), index)) || value >= 10_000) {
       out.push({ kind: "price", value, tolerance, raw, index });
     }
   }
@@ -145,4 +148,40 @@ export function hasBudgetWording(text: string, mention: FactMention): boolean {
   const normalized = normalizeDigits(text);
   const around = normalized.slice(Math.max(0, mention.index - 40), mention.index + mention.raw.length + 30);
   return BUDGET_WORDING.test(around);
+}
+
+/**
+ * Prices written in words ("one hundred and thirty thousand dirhams", "تسعون ألف درهم"). They cannot
+ * be checked against a listing, so the validator asks for digits (D13).
+ */
+const EN_NUMBER_WORD = "(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|lakh|lakhs|crore|half|a)";
+const EN_WORDS = new RegExp(`\\b${EN_NUMBER_WORD}(?:[\\s-]+(?:and[\\s-]+)?${EN_NUMBER_WORD})*\\b`, "gi");
+const EN_MAGNITUDE = /\b(?:hundred|thousand|million|lakhs?|crore)\b/i;
+const AR_WORDS = /(?:(?:واحد|اثن[اي]ن?|ثلاث[ةه]?|أربع[ةه]?|اربع[ةه]?|خمس[ةه]?|ست[ةه]?|سبع[ةه]?|ثماني?[ةه]?|تسع[ةه]?|عشر[ةه]?|عشرون|عشرين|ثلاثون|ثلاثين|أربعون|أربعين|اربعين|خمسون|خمسين|ستون|ستين|سبعون|سبعين|ثمانون|ثمانين|تسعون|تسعين|مئة|مائة|مئتا|مئتين|مائتين|ثلاثمائة|ثلاثمئة|أربعمائة|خمسمائة|نصف|و)\s*)+(?:ألف|الف|آلاف|مليون|ملايين)/g;
+const PRICE_WORD = /\b(?:aed|dhs?|dirhams?|price|priced|rent|costs?|per\s+year|a\s+year|per\s+month|a\s+month|monthly|yearly|budget)\b|درهم|السعر|الإيجار|سنوي|شهري/i;
+
+export type WordPrice = { raw: string; index: number };
+
+export function findPricesInWords(text: string): WordPrice[] {
+  const out: WordPrice[] = [];
+  const near = (index: number, length: number) => PRICE_WORD.test(text.slice(Math.max(0, index - 30), index + length + 30));
+  // "1.2 lakh", "113 thousand": digits with a magnitude word are ordinary figures, checked by extractFactMentions.
+  const afterDigits = (index: number) => /\d[\d.,٫٬]*\s*$/.test(normalizeDigits(text.slice(Math.max(0, index - 12), index)));
+  for (const m of text.matchAll(EN_WORDS)) {
+    if (!EN_MAGNITUDE.test(m[0]) || !near(m.index, m[0].length) || afterDigits(m.index)) continue;
+    out.push({ raw: m[0].trim(), index: m.index });
+  }
+  for (const m of text.matchAll(AR_WORDS)) {
+    if (!/^(?:و\s*)?(?:ألف|الف|آلاف|مليون|ملايين)$/.test(m[0].trim()) && near(m.index, m[0].length) && !afterDigits(m.index)) out.push({ raw: m[0].trim(), index: m.index });
+  }
+  return out;
+}
+
+/** Wording that attributes a figure to the lead ("you mentioned 95k", "your 95k", "ذكرت"), checked just around it. */
+const ATTRIBUTION = /\byou\s+(?:mentioned|saw|said|quoted|wrote|asked\s+about)\b|\byour\b|ذكرت|قلت|حسب\s+كلامك/i;
+
+export function hasAttributionWording(text: string, mention: FactMention): boolean {
+  const normalized = normalizeDigits(text);
+  const around = normalized.slice(Math.max(0, mention.index - 40), mention.index + mention.raw.length + 30);
+  return ATTRIBUTION.test(around);
 }

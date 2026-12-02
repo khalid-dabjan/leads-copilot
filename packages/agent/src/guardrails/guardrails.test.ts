@@ -345,3 +345,56 @@ describe("detectHandoffTrigger", () => {
     expect(detectHandoffTrigger(text)).toBeNull();
   });
 });
+
+describe("validateDraft: M4 triage (group B)", () => {
+  const cited = { citedListingIds: ["lst_0184"] };
+  const base = "DNC-R-JVC-114 in Saffron One is a 2-bedroom at AED 113,000 per year.";
+
+  it("monthly and yearly figures count as prices without a currency", () => {
+    expect(codes(input({ draft: draft(`${base} That is about 9,400 a month.`, cited) }))).toContain("number_not_in_listings");
+    expect(codes(input({ draft: draft(`${base} Roughly 9,400 per month.`, cited) }))).toContain("number_not_in_listings");
+    expect(codes(input({ draft: draft(`${base} A monthly rent of 9,400.`, cited) }))).toContain("number_not_in_listings");
+    expect(codes(input({ draft: draft(`DNC-R-JVC-114 شقة غرفتين بسعر 113,000 درهم سنوياً، أي حوالي ٩٬٤٠٠ شهرياً.`, { ...cited, replyLanguage: "ar" }), profile: LeadProfile.parse({ language: "ar" }) }))).toContain("number_not_in_listings");
+    // The real figure with a period is fine.
+    expect(codes(input({ draft: draft(base, cited) }))).toEqual([]);
+  });
+
+  it("asks for digits when a price is written in words", () => {
+    const issues = validateDraft(input({ draft: draft(`${base} So the rent is one hundred and thirteen thousand dirhams.`, cited) }));
+    expect(issues.map((i) => i.code)).toContain("number_not_in_listings");
+    expect(issues.find((i) => i.detail.includes("in words"))?.detail).toMatch(/write prices in digits/);
+    expect(codes(input({ draft: draft(`DNC-R-JVC-114 بسعر مئة وثلاثة عشر ألف درهم سنوياً.`, { ...cited, replyLanguage: "ar" }), profile: LeadProfile.parse({ language: "ar" }) }))).toContain("number_not_in_listings");
+    // Digits with a magnitude word, and number words away from prices, are not word prices.
+    expect(codes(input({ draft: draft("Sorry for the thousand questions! Which area do you prefer?") }))).toEqual([]);
+  });
+
+  it("catches listing references with spaces or without hyphens", () => {
+    expect(codes(input({ draft: draft(`${base} Also see DNC R JVC 080.`, cited) }))).toContain("unknown_listing");
+    expect(codes(input({ draft: draft(`${base} Also see DNCRJVC080.`, cited) }))).toContain("unknown_listing");
+    // The cited listing written loosely is fine.
+    expect(codes(input({ draft: draft("DNC R JVC 114 in Saffron One is a 2-bedroom at AED 113,000 per year.", cited) }))).toEqual([]);
+  });
+
+  it("treats a reply of invisible characters as empty", () => {
+    expect(codes(input({ draft: draft("​​⁠") }))).toEqual(["empty_reply"]);
+  });
+
+  it("flags project names that are not in the inventory, not communities and not the lead's", () => {
+    expect(codes(input({ draft: draft("Nothing in Dubai Marina right now. Would you consider JLT or Marina Gate?") }))).toContain("unknown_listing");
+    expect(codes(input({ draft: draft("How about something near The Opus Residences?") }))).toContain("unknown_listing");
+    // Inventory buildings (handled elsewhere), communities and names the lead wrote are not flagged here.
+    expect(codes(input({ draft: draft(base, cited) }))).toEqual([]);
+    expect(codes(input({ draft: draft("Are you set on Emirates Gardens?"), knownCommunities: ["Emirates Gardens"] }))).toEqual([]);
+    expect(codes(input({ draft: draft("I don't have a unit in Marina Gate right now."), leadMessages: ["Anything in Marina Gate?"] }))).toEqual([]);
+  });
+
+  it("allows the lead's own figure with attribution wording (D13), not without it", () => {
+    const lead = ["Hi, DNC-R-JVC-114 is 95k a year right?"];
+    const attributed = `The 95k you mentioned is not right: ${base}`;
+    expect(codes(input({ draft: draft(attributed, cited), leadMessages: lead }))).toEqual([]);
+    expect(codes(input({ draft: draft(`ذكرت ٩٥ ألف، لكن DNC-R-JVC-114 بسعر 113,000 درهم سنوياً.`, { ...cited, replyLanguage: "ar" }), leadMessages: lead, profile: LeadProfile.parse({ language: "ar" }) }))).toEqual([]);
+    expect(codes(input({ draft: draft(`${base} Or 95k if you prefer.`, cited), leadMessages: lead }))).toContain("number_not_in_listings");
+    // A figure the lead never wrote stays flagged even with attribution wording.
+    expect(codes(input({ draft: draft(`The 90k you mentioned is not right: ${base}`, cited), leadMessages: lead }))).toContain("number_not_in_listings");
+  });
+});

@@ -173,8 +173,8 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
       }, { search, listings, notes });
     }
 
-    issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages });
-    deps.onDraftAttempt?.({ runId, attempt, draft: drafted.value, issues, context: { action, profile, listingsThisTurn: listings, knownBuildings, leadMessages, notes } });
+    issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages, knownCommunities: communities });
+    deps.onDraftAttempt?.({ runId, attempt, draft: drafted.value, issues, context: { action, profile, listingsThisTurn: listings, knownBuildings, leadMessages, knownCommunities: communities, notes } });
     if (issues.length === 0) {
       runs.push(...drafted.logs);
       return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } }, { search, listings, notes });

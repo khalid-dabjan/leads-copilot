@@ -7,6 +7,7 @@
  *   pnpm eval handoff                only cases whose id contains "handoff"
  *   pnpm eval --save baseline-m4     also copy the report to evals/reports/baseline-m4.md
  *   pnpm eval --reruns 0             no reruns of failing cases (default 2)
+ *   pnpm eval --no-judge             deterministic checks only (cheap rerun after a validator change)
  *   pnpm eval --drafter redteam      red-team mode: careless drafter, guardrail catch rate (D27)
  *   pnpm eval --provider bedrock
  *   pnpm eval --inventory memory     in-memory seed instead of mcp-inventory over Postgres (default: mcp)
@@ -43,7 +44,7 @@ async function main() {
       runs.push(...turnRuns);
       let outcome: JudgeOutcome = { kind: "skipped", why: "no draft" };
       let judgeLatencyMs = 0;
-      if (turn.draft) {
+      if (turn.draft && args.judge) {
         const t0 = performance.now();
         const judged = await judge(deps.llm, config, { runId: turn.runId, conversationId: null, ...judgeInputFor(c, turn.draft.reply, agency.toneGuide) });
         judgeLatencyMs = Math.round(performance.now() - t0);

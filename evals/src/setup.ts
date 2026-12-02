@@ -34,11 +34,15 @@ export type EvalArgs = {
   save: string | null;
   /** Rerun failing cases this many extra times to tell consistent failures from intermittent ones. */
   reruns: number;
+  /** Run the model judge (default). `--no-judge` skips it, for cheap reruns after deterministic changes. */
+  judge: boolean;
   filter: string | null;
 };
 
 export function parseArgs(argv: string[]): EvalArgs {
   const args = argv.filter((a) => a !== "--");
+  const noJudge = args.includes("--no-judge");
+  if (noJudge) args.splice(args.indexOf("--no-judge"), 1);
   const take = (flag: string): string | undefined => {
     const i = args.indexOf(flag);
     return i >= 0 ? args.splice(i, 2)[1] : undefined;
@@ -54,6 +58,7 @@ export function parseArgs(argv: string[]): EvalArgs {
     drafter: z.enum(["standard", "redteam"]).parse(drafter ?? "standard"),
     save: save ? z.string().regex(/^[a-z0-9-]+$/, "--save takes a file stem like baseline-m4").parse(save) : null,
     reruns: z.coerce.number().int().min(0).max(5).parse(reruns ?? "2"),
+    judge: !noJudge,
     filter: args[0] ?? null,
   };
 }

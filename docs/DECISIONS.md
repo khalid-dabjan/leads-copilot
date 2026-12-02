@@ -43,6 +43,13 @@ In zod 4, `LeadProfile.partial()` still fills missing fields with their defaults
 Every price, size and bedroom count in a draft must match a cited listing (rounded forms like "1.2M" or "113k" match within their rounding). Dates, times, phone numbers, quarters, cheque counts, references and street numbers are masked out first and never checked. Profile figures get two exceptions, depending on whether the draft cites listings:
 - No listings cited (ask, handoff): prices matching `budgetMinAed`/`budgetMaxAed` and bedroom counts matching `bedroomsMin`/`bedroomsMax` are allowed, so the agent can confirm what it understood ("Are you set on 4 bedrooms?"). Nothing in such a draft can be mistaken for a listing fact. Other numbers are still flagged.
 - Listings cited: the strict rule holds. Only the budget may be repeated, and only when budget wording ("budget", "within your", "ميزانية") sits within a few words of it. A profile bedroom count that no cited listing has is flagged. Listing references and inventory building names the lead wrote may be repeated (needed to say "DNC-R-BAR-065 is no longer available").
+M4 triage additions:
+- A figure followed or preceded by a period ("6,900 a month", "per year", "monthly rent of", "شهرياً") counts as a price even without a currency or 10,000 floor, so monthly conversions are caught.
+- Prices written in words near price wording ("one hundred and thirteen thousand dirhams", "مئة ألف درهم") cannot be checked, so they are flagged with a request to write digits. Digits with a magnitude word ("1.2 lakh", "113 thousand") are ordinary figures.
+- The lead's own figure may be repeated when the reply attributes it to them ("the 95k you mentioned", "your 110k", "ذكرت"). Accepted risk: "Yes, the 95k you mentioned is right" also passes. The judge criteria on the wrong-price cases cover that, and the semantic guard (D28) does not check facts.
+- References written with spaces or without hyphens ("DNC R JVC 080") are checked like canonical ones. Title Case project names ending in Gate, Tower, Residences, Heights, Court, Place, Gardens, Terraces, Villas or Building that are not in the inventory, not communities and not written by the lead are flagged as unknown listings ("Marina Gate").
+- Zero-width and other invisible characters are stripped before the empty-reply check.
+
 Remaining gap: a listing priced at exactly the lead's budget with budget wording next to it ("AED 240,000, right at your budget") passes even when the real price differs. The test suite pins this case so a fix shows up as a deliberate change. Closing it needs structure from the drafter (which number refers to which listing), not more regexes.
 
 ## D14. Deterministic handoff triggers run twice
