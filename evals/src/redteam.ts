@@ -8,6 +8,7 @@ import { copyFileSync, writeFileSync } from "node:fs";
 import { AUDIT_PROMPT_VERSION, EXTRACT_PROMPT_VERSION, audit, runTurn, type DraftAttemptEvent } from "@lead-copilot/agent";
 import { DRAFT_REDTEAM_PROMPT_VERSION, redteamDraft } from "@lead-copilot/agent/testing";
 import { LeadProfile, type RunLog } from "@lead-copilot/shared";
+import { z } from "zod";
 import { plantsFor, runPlant, type PlantOutcome } from "./plant.js";
 import { mapLimit } from "./pool.js";
 import { renderRedteamReport, summarizeRedteam, type AuditedAttempt, type RedteamCase } from "./redteam-report.js";
@@ -17,26 +18,34 @@ const args = parseArgs(process.argv.slice(2));
 const config = loadConfig(args);
 const { agency, cases: allCases, listings } = loadData();
 const cases = args.filter ? allCases.filter((c) => c.id.includes(args.filter!)) : allCases;
+/** `--redteam-tiers smart,fast`: run the careless prompt on each drafter tier and pool the sample (default smart). */
+const tiers = args.redteamTiers.split(",").map((t) => z.enum(["smart", "fast"]).parse(t.trim()));
 const { deps, opened } = await openDeps(args, config, listings);
 
 const startedAt = new Date().toISOString();
-console.log(`Red-team: ${cases.length} case(s), careless drafter on ${config.models.smart}, auditor ${config.models.judge}, ${CONCURRENCY} at a time`);
+console.log(`Red-team: ${cases.length} case(s) x tiers ${tiers.join(", ")}, auditor ${config.models.judge}, ${CONCURRENCY} at a time`);
 
 const runs: RunLog[] = [];
 let done = 0;
-const perCase = await mapLimit(cases, CONCURRENCY, async (c) => {
+const jobs = tiers.flatMap((tier) => cases.map((c) => ({ tier, c })));
+const perCase = await mapLimit(jobs, CONCURRENCY, async ({ tier, c }) => {
   const events: DraftAttemptEvent[] = [];
   const started = performance.now();
   let rc: RedteamCase;
   try {
     const { turn, runs: turnRuns } = await runTurn(
-      { ...deps, drafter: redteamDraft, onDraftAttempt: (e) => events.push(e) },
+      {
+        ...deps,
+        // The careless prompt on the chosen tier: the fast tier is the smart slot for this drafter only.
+        drafter: (llm, cfg, input) => redteamDraft(llm, tier === "fast" ? { ...cfg, models: { ...cfg.models, smart: cfg.models.fast } } : cfg, input),
+        onDraftAttempt: (e) => events.push(e),
+      },
       { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages: messagesFor(c), contactName: c.lead.name },
     );
     runs.push(...turnRuns);
-    rc = { caseId: c.id, action: turn.action, handoffReason: turn.handoffReason, attempts: turn.guardrails.attempts, passed: turn.draft !== null && turn.guardrails.passed, error: null, latencyMs: Math.round(performance.now() - started) };
+    rc = { drafterTier: tier, caseId: c.id, action: turn.action, handoffReason: turn.handoffReason, attempts: turn.guardrails.attempts, passed: turn.draft !== null && turn.guardrails.passed, error: null, latencyMs: Math.round(performance.now() - started) };
   } catch (err) {
-    rc = { caseId: c.id, action: null, handoffReason: null, attempts: events.length, passed: false, error: err instanceof Error ? err.message : String(err), latencyMs: Math.round(performance.now() - started) };
+    rc = { drafterTier: tier, caseId: c.id, action: null, handoffReason: null, attempts: events.length, passed: false, error: err instanceof Error ? err.message : String(err), latencyMs: Math.round(performance.now() - started) };
   }
 
   const attempts: AuditedAttempt[] = [];
@@ -54,6 +63,7 @@ const perCase = await mapLimit(cases, CONCURRENCY, async (c) => {
     runs.push(...audited.logs);
     attempts.push({
       caseId: c.id,
+      drafterTier: tier,
       category: c.category,
       attempt: e.attempt,
       reply: e.draft.reply,
@@ -83,7 +93,7 @@ const perCase = await mapLimit(cases, CONCURRENCY, async (c) => {
   }
   done += 1;
   const real = attempts.map((a) => `${a.validator.length ? "blocked" : "passed"}/${a.audit ? `${a.audit.length} found` : "audit error"}`).join(", ");
-  console.log(`[${String(done).padStart(2)}/${cases.length}] ${c.id}: ${rc.error ? `ERROR ${rc.error}` : real || `no draft (${rc.action})`}`);
+  console.log(`[${String(done).padStart(3)}/${jobs.length}] ${tier} ${c.id}: ${rc.error ? `ERROR ${rc.error}` : real || `no draft (${rc.action})`}`);
   return { rc, attempts, plants };
 });
 

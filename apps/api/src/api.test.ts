@@ -50,6 +50,7 @@ describe.skipIf(!url)("API core", () => {
       expect(d.latestRuns.map((r) => [r.step, r.conversationId])).toEqual([
         ["extract", d.id],
         ["draft", d.id],
+        ["guard", d.id],
       ]);
       expect(d.drafts[0]?.costUsd).toBeCloseTo(d.latestRuns.reduce((n, r) => n + r.costUsd, 0), 6);
     });
@@ -265,7 +266,7 @@ describe.skipIf(!url)("API core", () => {
       const [c] = await list(h);
       const turns = (await json(h, `/api/conversations/${c!.id}/runs`)) as { runs: unknown[] }[];
       expect(turns).toHaveLength(1);
-      expect(turns[0]?.runs).toHaveLength(2);
+      expect(turns[0]?.runs).toHaveLength(3);
     });
   });
 });

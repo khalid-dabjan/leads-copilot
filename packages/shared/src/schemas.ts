@@ -356,6 +356,18 @@ export const RetrievalCase = z
   .strict();
 export type RetrievalCase = z.infer<typeof RetrievalCase>;
 
+/**
+ * The semantic guard's findings on one draft (D28): a fast-tier check after the deterministic validator
+ * for what regexes miss. Flat and fully required (D17). Any finding becomes a guardrail issue.
+ */
+export const GuardResult = z.object({
+  /** Exact words from the reply that promise or confidently predict availability, approval, yield, returns or growth. */
+  promises: z.array(z.string()),
+  needsHuman: z.object({ needed: z.boolean(), reason: z.string() }),
+  language: z.object({ lead: z.string(), reply: z.string(), matches: z.boolean() }),
+});
+export type GuardResult = z.infer<typeof GuardResult>;
+
 /** One pass/fail verdict from the judge, with a one-line reason that quotes the reply. */
 export const JudgeVerdict = z.object({ pass: z.boolean(), reason: z.string() });
 export type JudgeVerdict = z.infer<typeof JudgeVerdict>;
@@ -384,7 +396,7 @@ export type AuditResult = z.infer<typeof AuditResult>;
 
 // ---------- Observability ----------
 
-export const RunStep = z.enum(["extract", "draft", "judge", "embed"]);
+export const RunStep = z.enum(["extract", "draft", "guard", "judge", "embed"]);
 
 export const RunLog = z.object({
   runId: z.string().uuid(),

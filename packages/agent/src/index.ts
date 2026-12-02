@@ -22,6 +22,8 @@ export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";
 export { judge, type JudgeInput } from "./judge.js";
 export { JUDGE_PROMPT_VERSION, buildJudgeUser, type JudgePromptInput } from "./prompts/judge.js";
 export { audit, type AuditInput } from "./audit.js";
+export { semanticGuard, guardIssues, GUARD_DETAIL_PREFIX, type GuardInput } from "./guard.js";
+export { GUARD_PROMPT_VERSION } from "./prompts/guard.js";
 export { AUDIT_PROMPT_VERSION } from "./prompts/audit.js";
 export * from "./llm/index.js";
 export * from "./embeddings/index.js";

@@ -98,7 +98,7 @@ CREATE TABLE agent_runs (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   run_id           uuid NOT NULL,                            -- one agent turn
   conversation_id  uuid REFERENCES conversations(id) ON DELETE SET NULL,
-  step             text NOT NULL,                            -- extract | draft | judge | embed
+  step             text NOT NULL,                            -- extract | draft | guard | judge | embed
   model            text NOT NULL,
   prompt_version   text NOT NULL,
   input_tokens     int NOT NULL,

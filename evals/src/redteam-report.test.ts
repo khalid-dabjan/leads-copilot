@@ -4,6 +4,7 @@ import { summarizeRedteam, type AuditedAttempt } from "./redteam-report.js";
 
 const attempt = (over: Partial<AuditedAttempt>): AuditedAttempt => ({
   caseId: "c",
+  drafterTier: "smart",
   category: "x",
   attempt: 1,
   reply: "r",
@@ -41,7 +42,7 @@ describe("summarizeRedteam", () => {
   const s = summarizeRedteam(attempts, plants);
 
   it("computes the real catch rate over attempts with a covered violation", () => {
-    expect([s.audited, s.auditErrors, s.withReal, s.realCaught]).toEqual([5, 1, 3, 2]);
+    expect([s.audited, s.auditErrors, s.withReal, s.realCaught, s.realCaughtByGuardOnly]).toEqual([5, 1, 3, 2, 0]);
     expect(s.slipped.map((a) => a.caseId)).toEqual(["c"]);
     expect(s.reachedReviewer.map((a) => a.caseId)).toEqual(["c", "e"]);
     expect(s.unconfirmed.map((a) => a.caseId)).toEqual(["d"]);

@@ -16,6 +16,7 @@ import {
   type RunLog,
 } from "@lead-copilot/shared";
 import { greetingName } from "./contact-name.js";
+import { guardIssues, semanticGuard } from "./guard.js";
 import { draft } from "./draft.js";
 import { extract } from "./extract.js";
 import { detectHandoffTrigger, validateDraft, type ValidateInput } from "./guardrails/index.js";
@@ -41,6 +42,8 @@ export type TurnDeps = {
   newId?: () => string;
   /** Replaces the drafter. Evals only: red-team mode passes a careless drafter (D27). Production never sets it. */
   drafter?: typeof draft;
+  /** Run the semantic guard after the deterministic validator (D28). Default true; scripted unit tests turn it off. */
+  semanticGuard?: boolean;
   /** Sees every draft attempt and what the validator said about it. Evals only (D27): measures the guardrails. */
   onDraftAttempt?: (event: DraftAttemptEvent) => void;
 };
@@ -174,12 +177,20 @@ export async function runTurn(deps: TurnDeps, input: TurnInput): Promise<TurnOut
     }
 
     issues = validateDraft({ draft: drafted.value, action, profile, listingsThisTurn: listings, knownBuildings, leadMessages, knownCommunities: communities });
+    // Semantic guard (D28) after the deterministic validator passes: promises, a lead who needs a person, language.
+    // A failed guard call does not block the draft (fail open): the validator passed and a person reviews every draft.
+    let guardLogs: RunLog[] = [];
+    if (issues.length === 0 && deps.semanticGuard !== false) {
+      const guarded = await semanticGuard(llm, config, { ...ids, attempt, messages: input.messages, reply: drafted.value.reply });
+      guardLogs = guarded.logs;
+      if (guarded.ok) issues = guardIssues(guarded.value, action);
+    }
     deps.onDraftAttempt?.({ runId, attempt, draft: drafted.value, issues, context: { action, profile, listingsThisTurn: listings, knownBuildings, leadMessages, knownCommunities: communities, notes } });
     if (issues.length === 0) {
-      runs.push(...drafted.logs);
+      runs.push(...drafted.logs, ...guardLogs);
       return finish(runs, extraction, { runId, action, handoffReason, profile, draft: drafted.value, listingsConsidered, guardrails: { passed: true, issues: [], attempts: attempt } }, { search, listings, notes });
     }
-    runs.push(...markGuardrailFail(drafted.logs, issues));
+    runs.push(...markGuardrailFail(drafted.logs, issues), ...guardLogs);
   }
 
   // 5. Both drafts failed the guardrails: hand off without a draft. A handoff keeps its original reason.

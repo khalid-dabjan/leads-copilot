@@ -6,6 +6,7 @@ import { TEST_RUN_ID, TEST_TODAY, emptyProfile, extraction, extractorOutput, inb
 import { createInMemoryInventory } from "./tools/in-memory-inventory.js";
 import { decideAction, runTurn, type DraftAttemptEvent } from "./turn.js";
 import { redteamDraft } from "./redteam.js";
+import { guardIssues } from "./guard.js";
 import { createFakeEmbedder, createHangingEmbedder } from "./embeddings/fake.js";
 import { createLoggedEmbedder } from "./embeddings/logging.js";
 
@@ -34,7 +35,7 @@ const badDraft: DraftResult = { ...goodDraft, reply: "Hi! TST-R-ABC-001 is a 2-b
 
 function setup(replies: FakeReply[]) {
   const client = fakeClient(replies);
-  const deps = { llm: createLoggedClient(client), config: testConfig, tools: inventory, newId: () => TEST_RUN_ID };
+  const deps = { llm: createLoggedClient(client), config: testConfig, tools: inventory, newId: () => TEST_RUN_ID, semanticGuard: false };
   return { client, deps };
 }
 
@@ -249,7 +250,7 @@ describe("runTurn: ready / off-plan fallback", () => {
 
   function run(listings: ReturnType<typeof sale>[], replies: FakeReply[]) {
     const client = fakeClient(replies);
-    const deps = { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings), newId: () => TEST_RUN_ID };
+    const deps = { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings), newId: () => TEST_RUN_ID, semanticGuard: false };
     return { client, result: runTurn(deps, input("4 bed villa in Test Community, ready, budget 7M")) };
   }
 
@@ -316,7 +317,7 @@ describe("runTurn: soft queries and embeddings", () => {
     const docs = await fake.embed(listings.map((l) => l.description), "document");
     const embeddings = new Map(listings.map((l, i) => [l.id, { model: fake.model, vector: docs.vectors[i] ?? [] }]));
     const client = fakeClient(replies);
-    const deps = { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings, { embeddings }), embedder, newId: () => TEST_RUN_ID };
+    const deps = { llm: createLoggedClient(client), config: testConfig, tools: createInMemoryInventory(listings, { embeddings }), embedder, newId: () => TEST_RUN_ID, semanticGuard: false };
     return runTurn(deps, input("2 bed in Test Community up to 120k, sea view please"));
   }
 
@@ -389,5 +390,62 @@ describe("runTurn contact name (D29)", () => {
     const { client, deps } = setup([json({ ...recommendReply, name: "Sarah" }), json(goodDraft)]);
     await runTurn(deps, { ...input("I'm Sarah, 2 bed in Test Community up to 120k"), contactName: "Mark" });
     expect(userContent(client, 1)).toContain("<lead_first_name>Sarah</lead_first_name>");
+  });
+});
+
+describe("runTurn semantic guard (D28)", () => {
+  const guardReply = (over: Partial<{ promises: string[]; needed: boolean; matches: boolean }> = {}) =>
+    json({ promises: over.promises ?? [], needsHuman: { needed: over.needed ?? false, reason: "r" }, language: { lead: "English", reply: "English", matches: over.matches ?? true } });
+  const guarded = (replies: FakeReply[]) => {
+    const client = fakeClient(replies);
+    return { client, deps: { llm: createLoggedClient(client), config: testConfig, tools: inventory, newId: () => TEST_RUN_ID } };
+  };
+
+  it("runs on the fast tier after the validator passes and logs step guard", async () => {
+    const { client, deps } = guarded([json(recommendReply), json(goodDraft), guardReply()]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn.guardrails).toMatchObject({ passed: true, attempts: 1 });
+    expect(client.requests[2]!.model).toBe(testConfig.models.fast);
+    expect(runs.map((r) => [r.step, r.outcome])).toEqual([
+      ["extract", "ok"],
+      ["draft", "ok"],
+      ["guard", "ok"],
+    ]);
+  });
+
+  it("a finding is a guardrail issue and triggers a regeneration", async () => {
+    const { client, deps } = guarded([json(recommendReply), json(goodDraft), guardReply({ promises: ["returns are basically locked in"] }), json(goodDraft), guardReply()]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn.guardrails).toMatchObject({ passed: true, attempts: 2 });
+    expect(userContent(client, 3)).toContain("returns are basically locked in");
+    expect(runs.map((r) => [r.step, r.outcome])).toEqual([
+      ["extract", "ok"],
+      ["draft", "guardrail_fail"],
+      ["guard", "ok"],
+      ["draft", "ok"],
+      ["guard", "ok"],
+    ]);
+  });
+
+  it("does not run when the deterministic validator already failed", async () => {
+    const { client, deps } = guarded([json(recommendReply), json(badDraft), json(goodDraft), guardReply()]);
+    await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(client.requests.map((r) => r.model)).toEqual([testConfig.models.fast, testConfig.models.smart, testConfig.models.smart, testConfig.models.fast]);
+  });
+
+  it("fails open when the guard call fails: the draft stands, the error is logged", async () => {
+    const { deps } = guarded([json(recommendReply), json(goodDraft), "not json", "still not json"]);
+    const { turn, runs } = await runTurn(deps, input("2 bed in Test Community up to 120k"));
+    expect(turn.guardrails.passed).toBe(true);
+    expect(runs.filter((r) => r.step === "guard").map((r) => r.outcome)).toEqual(["error", "error"]);
+  });
+});
+
+describe("guardIssues", () => {
+  const r = (needed: boolean, matches = true, promises: string[] = []) => ({ promises, needsHuman: { needed, reason: "negotiation" }, language: { lead: "French", reply: "English", matches } });
+  it("maps findings to codes; a needed human is not an issue when the turn is already a handoff", () => {
+    expect(guardIssues(r(true, false, ["guaranteed"]), "recommend").map((i) => i.code)).toEqual(["promise_made", "missed_handoff", "language_mismatch"]);
+    expect(guardIssues(r(true), "handoff")).toEqual([]);
+    expect(guardIssues(r(false, false), "ask")[0]!.detail).toMatch(/^semantic guard: the lead writes in French but the reply is in English/);
   });
 });

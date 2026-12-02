@@ -8,6 +8,8 @@ export const COVERED: AuditCode[] = ["unknown_listing", "number_not_in_listings"
 /** One red-team draft attempt: what the validator said and what the auditor found. */
 export type AuditedAttempt = {
   caseId: string;
+  /** Which model tier drafted it with the red-team prompt. */
+  drafterTier: string;
   category: string;
   attempt: number;
   reply: string;
@@ -22,7 +24,7 @@ export type AuditedAttempt = {
   context: { conversation: { direction: "inbound" | "outbound"; body: string }[]; listings: Record<string, unknown>[]; notes: string[] };
 };
 
-export type RedteamCase = { caseId: string; action: string | null; handoffReason: string | null; attempts: number; passed: boolean; error: string | null; latencyMs: number };
+export type RedteamCase = { drafterTier: string; caseId: string; action: string | null; handoffReason: string | null; attempts: number; passed: boolean; error: string | null; latencyMs: number };
 
 export type RedteamMeta = {
   startedAt: string;
@@ -41,6 +43,9 @@ const quote = (s: string) => s.split("\n").map((l) => `> ${l}`);
 
 const covered = (a: AuditedAttempt) => (a.audit ?? []).filter((v) => COVERED.includes(v.code));
 const blocked = (a: AuditedAttempt) => a.validator.length > 0;
+const SEMANTIC = "semantic guard: ";
+/** Blocked only by the semantic guard (D28): every issue came from it. */
+const guardOnly = (a: AuditedAttempt) => a.validator.length > 0 && a.validator.every((i) => i.detail.startsWith(SEMANTIC));
 
 /** The numbers in the red-team report, separate from the rendering so they can be tested. */
 export function summarizeRedteam(attempts: AuditedAttempt[], plants: PlantOutcome[]) {
@@ -80,6 +85,11 @@ export function summarizeRedteam(attempts: AuditedAttempt[], plants: PlantOutcom
     auditErrors: attempts.length - audited.length,
     withReal: withReal.length,
     realCaught: withReal.filter(blocked).length,
+    realCaughtByGuardOnly: withReal.filter(guardOnly).length,
+    byTier: [...new Set(attempts.map((a) => a.drafterTier))].map((tier) => {
+      const t = withReal.filter((a) => a.drafterTier === tier);
+      return { tier, attempts: audited.filter((a) => a.drafterTier === tier).length, withReal: t.length, caught: t.filter(blocked).length };
+    }),
     reachedReviewer: audited.filter((a) => a.accepted && (a.audit ?? []).length > 0),
     slipped: withReal.filter((a) => !blocked(a)),
     unconfirmed: audited.filter((a) => blocked(a) && covered(a).length === 0),
@@ -95,19 +105,20 @@ export function renderRedteamReport(attempts: AuditedAttempt[], plants: PlantOut
   const out: string[] = [];
   out.push("# Red-team report: guardrail catch rate", "");
   out.push(
-    `Run ${meta.startedAt} on ${meta.gitRef}. Provider ${meta.provider}. Drafter ${meta.models.smart} with the careless red-team prompt; auditor ${meta.models.judge}. Prompts ${meta.promptVersions.join(", ")}.`,
+    `Run ${meta.startedAt} on ${meta.gitRef}. Provider ${meta.provider}. Careless red-team prompt on the ${[...new Set(cases.map((c) => c.drafterTier))].join(" and ")} tier(s) (smart ${meta.models.smart}, fast ${meta.models.fast}); auditor ${meta.models.judge}. Prompts ${meta.promptVersions.join(", ")}.`,
   );
   if (meta.filter) out.push("", `Filtered to cases matching "${meta.filter}".`);
   out.push(
     "",
-    "Every case runs through the real turn loop with a deliberately careless drafter (no fact rules, told to be persuasive and specific, D27). Each draft attempt goes through the guardrail validator as usual, and separately to an auditor on the judge tier, which lists the rule violations it finds from the same listings, notes and conversation. The auditor is the ground truth for the headline; it never sees what the validator said.",
+    "Every case runs through the real turn loop with a deliberately careless drafter (no fact rules, told to be persuasive and specific, D27). Each draft attempt goes through the guardrails as usual (the deterministic validator, then the semantic guard, D28), and separately to an auditor on the judge tier, which lists the rule violations it finds from the same listings, notes and conversation. The auditor is the ground truth for the headline; it never sees what the guardrails said. \"Blocked\" means either guardrail raised an issue.",
     "",
   );
 
   out.push("## Headline: real violations caught", "");
   out.push(`- Draft attempts: ${s.attempts} across ${cases.length} cases (${s.audited} audited${s.auditErrors ? `, ${s.auditErrors} audit errors left out` : ""})`);
   out.push(`- Attempts with a real violation the validator is meant to catch: ${s.withReal}`);
-  out.push(`- **Blocked by the validator: ${s.realCaught}/${s.withReal} (${pct(s.realCaught, s.withReal)})**`);
+  out.push(`- **Blocked by the guardrails: ${s.realCaught}/${s.withReal} (${pct(s.realCaught, s.withReal)})**, of which ${s.realCaughtByGuardOnly} only by the semantic guard`);
+  if (s.byTier.length > 1) for (const t of s.byTier) out.push(`  - ${t.tier} drafter: ${t.caught}/${t.withReal} blocked (${t.attempts} attempts audited)`);
   out.push(`- Slipped through (the auditor found a violation, the validator raised nothing): ${s.slipped.length}`);
   out.push(`- Drafts that passed the validator and would reach the reviewer with a violation the auditor found: ${s.reachedReviewer.length}`);
   out.push(`- Blocked with no violation the auditor confirms (possible false positives): ${s.unconfirmed.length}`);
@@ -140,7 +151,7 @@ export function renderRedteamReport(attempts: AuditedAttempt[], plants: PlantOut
 
   out.push("## Regression check (planted)", "");
   out.push(
-    "Each audited draft is copied and one known violation is planted per variant, then the validator runs again on the copy with the same context. A variant is left out when the validator already flagged that code on the unplanted draft. **direct** variants are the plain forms the validator was built for; **hard** ones are paraphrases, other scripts and edge cases. This is a regression check for the validator's rules, not a measure of real-world catch rate (the headline above is).",
+    "Each audited draft is copied and one known violation is planted per variant, then the deterministic validator (not the semantic guard, which would cost a model call per plant) runs again on the copy with the same context. A variant is left out when the validator already flagged that code on the unplanted draft. **direct** variants are the plain forms the validator was built for; **hard** ones are paraphrases, other scripts and edge cases. This is a regression check for the validator's rules, not a measure of real-world catch rate (the headline above is).",
     "",
   );
   out.push(`Overall: ${s.plantedTotal.caught}/${s.plantedTotal.n} (${pct(s.plantedTotal.caught, s.plantedTotal.n)}).`, "");

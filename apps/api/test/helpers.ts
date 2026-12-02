@@ -18,10 +18,10 @@ export const listings = z.array(Listing).parse(JSON.parse(readFileSync(fileURLTo
 export const AGENCY = { name: "Dune & Co. Properties", toneGuide: "Warm, concise and professional." };
 
 type Params = { system?: unknown; messages: unknown[] };
-export type Llm = { handler: (p: Params) => string | Promise<string>; calls: { kind: "extract" | "draft"; params: Params }[] };
+export type Llm = { handler: (p: Params) => string | Promise<string>; calls: { kind: "extract" | "draft" | "guard"; params: Params }[] };
 
 /** A scripted model: extract calls get `extract`, draft calls get `draft`; both can be async (gates). */
-export function scriptedLlm(opts: { extract?: (p: Params, n: number) => Partial<ExtractorOutput> | Promise<Partial<ExtractorOutput>> | string; draft?: (p: Params, n: number) => DraftResult | string | Promise<DraftResult | string> } = {}) {
+export function scriptedLlm(opts: { guard?: (p: Params) => unknown; extract?: (p: Params, n: number) => Partial<ExtractorOutput> | Promise<Partial<ExtractorOutput>> | string; draft?: (p: Params, n: number) => DraftResult | string | Promise<DraftResult | string> } = {}) {
   const calls: Llm["calls"] = [];
   let e = 0;
   let d = 0;
@@ -29,6 +29,12 @@ export function scriptedLlm(opts: { extract?: (p: Params, n: number) => Partial<
     messages: {
       create: async (params: Params & { model: string }) => {
         const isExtract = String(params.system).startsWith("You read WhatsApp conversations");
+        // The semantic guard (D28) finds nothing unless a test scripts otherwise.
+        if (String(params.system).startsWith("You check a draft")) {
+          calls.push({ kind: "guard", params });
+          const out = opts.guard ? await opts.guard(params) : { promises: [], needsHuman: { needed: false, reason: "" }, language: { lead: "English", reply: "English", matches: true } };
+          return fakeMessage(params.model, JSON.stringify(out));
+        }
         calls.push({ kind: isExtract ? "extract" : "draft", params });
         if (isExtract) {
           const out = await (opts.extract ?? (() => ({ action: "ask", intent: "rent" })))(params, ++e);
