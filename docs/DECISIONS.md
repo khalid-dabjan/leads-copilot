@@ -134,5 +134,13 @@ The mock CRM is deliberately messy (three record shapes, free-text statuses, pho
 - **Scenarios are tuned to the inventory.** A scenario whose recorded draft did not show what it was meant to show (an investor message without an area got a question instead of a recommendation) was fixed by changing the lead's message, never by editing the recorded output.
 - **Screenshots.** `pnpm screenshots` shoots the static mock (fixed data and clock, for design review); `pnpm screenshots:live` shoots the running console with the seeded demo at 1440x900, logging in and driving headless Chrome over the DevTools protocol.
 
+## D26. A blind model judge on its own tier
+- **Its own tier.** The judge uses a `judge` tier (`ANTHROPIC_MODEL_JUDGE` / `BEDROCK_MODEL_JUDGE`, default Opus 5.5), never the drafter's `smart` tier. No model grades its own drafts: a model tends to accept its own phrasing and its own blind spots. `loadLlmConfig` refuses a judge that is the same model as `smart`.
+- **Blind.** The judge sees the conversation, the lead's name, the reply, the agency tone guide and the case's `judgeCriteria`. It never sees the expected action, profile, listings, description or `failsIf`. `evals/src/judge-input.ts` is the only place a case becomes judge input, and a test checks every case's prompt for leaks.
+- **What it decides.** Pass or fail with a one-line reason that quotes the reply, per criterion, plus a tone check against the tone guide and a language check on every draft. It is told to fail when unsure. The criteria must come back one to one, or the call counts as failed.
+- **Separate from the validator.** The guardrail validator (D6) is deterministic and blocks drafts; the judge only scores evals and never runs in production. Judge errors are reported as "not judged", never as agent failures.
+- **Cost and flakiness.** Judge cost and latency are reported apart from the agent's, so agent numbers stay comparable with M3. Every failing case is rerun twice; a failure is consistent (3/3) or intermittent (1/3, 2/3). Pass rates come from the first run.
+- **Checked against people.** `pnpm eval:calibrate` samples judge and auditor verdicts for hand labelling and reports agreement (see D27).
+
 ## Open questions
 - Arabizi replies: answer in Arabic script or in Arabizi? Default to English plus Arabic script for now, revisit after talking to agents.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mapLimit } from "./pool.js";
-import { percentile } from "./report.js";
+import { consistency, percentile } from "./report.js";
 
 describe("percentile (nearest rank)", () => {
   it("handles small samples", () => {
@@ -25,5 +25,16 @@ describe("mapLimit", () => {
     });
     expect(out).toEqual([50, 10, 40, 20, 30, 0]);
     expect(peak).toBe(2);
+  });
+});
+
+describe("consistency", () => {
+  const run = (passed: boolean) => ({ passed, failed: [], action: null });
+  it("labels failures by how many runs failed", () => {
+    expect(consistency({ passed: true, reruns: [] })).toBeNull();
+    expect(consistency({ passed: false, reruns: [] })).toEqual({ failed: 1, runs: 1, label: "not rerun" });
+    expect(consistency({ passed: false, reruns: [run(false), run(false)] })).toEqual({ failed: 3, runs: 3, label: "consistent" });
+    expect(consistency({ passed: false, reruns: [run(true), run(false)] })).toEqual({ failed: 2, runs: 3, label: "intermittent" });
+    expect(consistency({ passed: false, reruns: [run(true), run(true)] })).toEqual({ failed: 1, runs: 3, label: "intermittent" });
   });
 });

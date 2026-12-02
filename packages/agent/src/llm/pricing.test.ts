@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_MODELS, MODEL_TIERS } from "./config.js";
 import { PRICES, costUsd } from "./pricing.js";
 import type { Usage } from "./types.js";
 
 const usage = (u: Partial<Usage>): Usage =>
   ({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: null, cache_creation_input_tokens: null, cache_creation: null, ...u }) as Usage;
+
+describe("PRICES", () => {
+  it("prices every default Anthropic tier, the judge included", () => {
+    for (const tier of MODEL_TIERS) expect(PRICES[DEFAULT_MODELS.anthropic[tier]], tier).toBeDefined();
+    expect(PRICES["claude-opus-5-5"]).toMatchObject({ input: 4, output: 20 });
+  });
+});
 
 describe("costUsd", () => {
   it("prices input and output per million tokens", () => {

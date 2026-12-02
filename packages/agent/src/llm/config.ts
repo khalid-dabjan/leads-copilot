@@ -2,13 +2,14 @@ import { z } from "zod";
 
 /**
  * LLM provider configuration. The rest of the codebase asks for a model *tier*
- * ("fast" | "smart") and never sees provider-specific model IDs.
+ * ("fast" | "smart" | "judge") and never sees provider-specific model IDs.
+ * "judge" grades drafts in evals; it is a different model from "smart" so no model grades its own drafts (D26).
  */
 
 export const LlmProvider = z.enum(["anthropic", "bedrock"]);
 export type LlmProvider = z.infer<typeof LlmProvider>;
 
-export const MODEL_TIERS = ["fast", "smart"] as const;
+export const MODEL_TIERS = ["fast", "smart", "judge"] as const;
 export type ModelTier = (typeof MODEL_TIERS)[number];
 
 export type LlmConfig =
@@ -25,15 +26,17 @@ const Env = z.object({
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL_FAST: optional,
   ANTHROPIC_MODEL_SMART: optional,
+  ANTHROPIC_MODEL_JUDGE: optional,
   AWS_REGION: optional,
   AWS_PROFILE: optional,
   BEDROCK_MODEL_FAST: optional,
   BEDROCK_MODEL_SMART: optional,
+  BEDROCK_MODEL_JUDGE: optional,
 });
 
 export const DEFAULT_MODELS: Record<LlmProvider, Record<ModelTier, string>> = {
-  anthropic: { fast: "claude-haiku-5-5", smart: "claude-sonnet-5-5" },
-  bedrock: { fast: "anthropic.claude-haiku-5-5", smart: "anthropic.claude-sonnet-5-5" },
+  anthropic: { fast: "claude-haiku-5-5", smart: "claude-sonnet-5-5", judge: "claude-opus-5-5" },
+  bedrock: { fast: "anthropic.claude-haiku-5-5", smart: "anthropic.claude-sonnet-5-5", judge: "anthropic.claude-opus-5-5" },
 };
 
 export class LlmConfigError extends Error {
@@ -59,8 +62,10 @@ export function loadLlmConfig(
     const models = {
       fast: e.ANTHROPIC_MODEL_FAST ?? DEFAULT_MODELS.anthropic.fast,
       smart: e.ANTHROPIC_MODEL_SMART ?? DEFAULT_MODELS.anthropic.smart,
+      judge: e.ANTHROPIC_MODEL_JUDGE ?? DEFAULT_MODELS.anthropic.judge,
     };
     assertModelIds(provider, models);
+    assertJudgeDiffers(models);
     if (!e.ANTHROPIC_API_KEY) {
       throw new LlmConfigError("LLM_PROVIDER=anthropic needs ANTHROPIC_API_KEY in .env");
     }
@@ -70,8 +75,10 @@ export function loadLlmConfig(
   const models = {
     fast: e.BEDROCK_MODEL_FAST ?? DEFAULT_MODELS.bedrock.fast,
     smart: e.BEDROCK_MODEL_SMART ?? DEFAULT_MODELS.bedrock.smart,
+    judge: e.BEDROCK_MODEL_JUDGE ?? DEFAULT_MODELS.bedrock.judge,
   };
   assertModelIds(provider, models);
+  assertJudgeDiffers(models);
   return { provider, models, region: e.AWS_REGION ?? "eu-west-1", profile: e.AWS_PROFILE ?? null };
 }
 
@@ -86,6 +93,13 @@ function assertModelIds(provider: LlmProvider, models: Record<ModelTier, string>
     if (provider === "anthropic" && looksBedrock) {
       throw new LlmConfigError(`"${id}" is a Bedrock model ID; the Anthropic API uses IDs like "claude-haiku-5-5" (${tier} tier)`);
     }
+  }
+}
+
+/** The judge must not be the model that drafts (D26). */
+function assertJudgeDiffers(models: Record<ModelTier, string>): void {
+  if (models.judge === models.smart) {
+    throw new LlmConfigError(`The judge tier must be a different model from the smart tier (both are "${models.smart}"): no model grades its own drafts`);
   }
 }
 

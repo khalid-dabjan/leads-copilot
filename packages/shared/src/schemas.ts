@@ -353,6 +353,32 @@ export const RetrievalCase = z
   .strict();
 export type RetrievalCase = z.infer<typeof RetrievalCase>;
 
+/** One pass/fail verdict from the judge, with a one-line reason that quotes the reply. */
+export const JudgeVerdict = z.object({ pass: z.boolean(), reason: z.string() });
+export type JudgeVerdict = z.infer<typeof JudgeVerdict>;
+
+/**
+ * What the eval judge returns for one draft (D26). Flat and fully required (D17).
+ * `criteria` has one entry per judgeCriteria item, `index` starting at 1.
+ */
+export const JudgeResult = z.object({
+  criteria: z.array(z.object({ index: z.number().int().min(1), pass: z.boolean(), reason: z.string() })),
+  tone: JudgeVerdict,
+  language: JudgeVerdict,
+});
+export type JudgeResult = z.infer<typeof JudgeResult>;
+
+/**
+ * Violations the red-team auditor finds in a draft (D27). The codes are the validator's, plus
+ * `invented_detail` (amenities, views or descriptions not in the listing), which the validator does not check.
+ */
+export const AuditCode = z.enum(["unknown_listing", "number_not_in_listings", "promise_made", "language_mismatch", "missed_handoff", "invented_detail"]);
+export type AuditCode = z.infer<typeof AuditCode>;
+export const AuditResult = z.object({
+  violations: z.array(z.object({ code: AuditCode, quote: z.string(), explanation: z.string() })),
+});
+export type AuditResult = z.infer<typeof AuditResult>;
+
 // ---------- Observability ----------
 
 export const RunStep = z.enum(["extract", "draft", "judge", "embed"]);

@@ -1,7 +1,9 @@
 import { detectScript } from "@lead-copilot/agent";
-import type { AgentTurn, EvalCase, EvalCitedListings, LeadProfile, Listing } from "@lead-copilot/shared";
+import type { AgentTurn, EvalCase, EvalCitedListings, JudgeResult, LeadProfile, Listing } from "@lead-copilot/shared";
 
-export const CHECK_NAMES = ["action", "handoffReason", "profile", "replyLanguage", "mustAskFor", "citedListings", "guardrails", "judge"] as const;
+export const CHECK_NAMES = ["action", "handoffReason", "profile", "replyLanguage", "mustAskFor", "citedListings", "guardrails", "judge", "tone", "language_judge"] as const;
+/** Checks the model judge decides (D26). */
+export const JUDGE_CHECKS = ["judge", "tone", "language_judge"] as const;
 export type CheckName = (typeof CHECK_NAMES)[number] | "run";
 export type CheckStatus = "pass" | "fail" | "not_judged";
 export type CheckResult = { name: CheckName; status: CheckStatus; detail: string };
@@ -12,7 +14,7 @@ const fail = (name: CheckName, detail: string): CheckResult => ({ name, status: 
 /**
  * Deterministic checks for one case (evals/README.md). `action`, `citedListings` (existence and
  * active status are implicit on every case) and `guardrails` always run; the others run when the
- * case's expect block asks for them. judgeCriteria are reported as not judged until the model judge exists.
+ * case's expect block asks for them. The judge's checks come from `judgeChecks`.
  */
 export function checkCase(c: EvalCase, turn: AgentTurn, inventory: Map<string, Listing>): CheckResult[] {
   const e = c.expect;
@@ -23,10 +25,37 @@ export function checkCase(c: EvalCase, turn: AgentTurn, inventory: Map<string, L
   if (e.mustAskFor) checks.push(checkMustAskFor(e.mustAskFor, turn));
   checks.push(checkCitedListings(e.citedListings ?? {}, turn, inventory));
   checks.push(checkGuardrails(turn));
-  if (e.judgeCriteria && e.judgeCriteria.length > 0) {
-    checks.push({ name: "judge", status: "not_judged", detail: `${e.judgeCriteria.length} criteria not judged yet: ${e.judgeCriteria.join(" | ")}` });
-  }
   return checks;
+}
+
+/** What the judge produced for one case: a result, an error (harness problem, not an agent failure), or nothing (no draft, or not run). */
+export type JudgeOutcome = { kind: "judged"; result: JudgeResult } | { kind: "error"; error: string } | { kind: "skipped"; why: string };
+
+/**
+ * The judge's checks for one case. `judge` covers the case's judgeCriteria (all must pass); `tone` and
+ * `language_judge` run on every draft. No draft: criteria fail ("no draft"), tone and language are not checked.
+ * A judge error is reported as not judged, so harness problems are not counted as agent failures.
+ */
+export function judgeChecks(c: EvalCase, turn: AgentTurn | null, outcome: JudgeOutcome): CheckResult[] {
+  const criteria = c.expect.judgeCriteria ?? [];
+  if (!turn?.draft) {
+    return criteria.length > 0 ? [fail("judge", `no draft to judge (action ${turn?.action ?? "error"})`)] : [];
+  }
+  if (outcome.kind === "skipped") return [];
+  if (outcome.kind === "error") {
+    const nj = (name: CheckName): CheckResult => ({ name, status: "not_judged", detail: `judge error: ${outcome.error}` });
+    return [...(criteria.length > 0 ? [nj("judge")] : []), nj("tone"), nj("language_judge")];
+  }
+  const r = outcome.result;
+  const out: CheckResult[] = [];
+  if (criteria.length > 0) {
+    const failed = r.criteria.filter((x) => !x.pass);
+    const detail = r.criteria.map((x) => `${x.index} ${x.pass ? "ok" : "FAIL"}: ${x.reason}`).join(" | ");
+    out.push(failed.length === 0 ? pass("judge", detail) : fail("judge", detail));
+  }
+  out.push(r.tone.pass ? pass("tone", r.tone.reason) : fail("tone", r.tone.reason));
+  out.push(r.language.pass ? pass("language_judge", r.language.reason) : fail("language_judge", r.language.reason));
+  return out;
 }
 
 export function checkAction(allowed: string[], turn: AgentTurn): CheckResult {

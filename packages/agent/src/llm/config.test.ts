@@ -37,6 +37,30 @@ describe("loadLlmConfig", () => {
     expect(modelFor(config, "smart")).toBe(DEFAULT_MODELS.anthropic.smart);
   });
 
+  it("has a judge tier that defaults to a different model from the drafter", () => {
+    for (const provider of ["anthropic", "bedrock"] as const) {
+      const config = loadLlmConfig(anthropicEnv, { provider });
+      expect(modelFor(config, "judge")).toBe(DEFAULT_MODELS[provider].judge);
+      expect(modelFor(config, "judge")).not.toBe(modelFor(config, "smart"));
+    }
+    expect(DEFAULT_MODELS.anthropic.judge).toBe("claude-opus-5-5");
+    expect(DEFAULT_MODELS.bedrock.judge).toBe("anthropic.claude-opus-5-5");
+  });
+
+  it("reads the judge model from ANTHROPIC_MODEL_JUDGE and BEDROCK_MODEL_JUDGE", () => {
+    expect(modelFor(loadLlmConfig({ ...anthropicEnv, ANTHROPIC_MODEL_JUDGE: "claude-sonnet-5" }), "judge")).toBe("claude-sonnet-5");
+    expect(modelFor(loadLlmConfig({ LLM_PROVIDER: "bedrock", BEDROCK_MODEL_JUDGE: "anthropic.claude-sonnet-5" }), "judge")).toBe("anthropic.claude-sonnet-5");
+  });
+
+  it("refuses a judge that is the same model as the drafter", () => {
+    expect(() => loadLlmConfig({ ...anthropicEnv, ANTHROPIC_MODEL_JUDGE: "claude-sonnet-5-5" })).toThrow(/different model/);
+    expect(() => loadLlmConfig({ LLM_PROVIDER: "bedrock", BEDROCK_MODEL_JUDGE: "anthropic.claude-sonnet-5-5" })).toThrow(/different model/);
+  });
+
+  it("rejects a Bedrock judge ID on the Anthropic provider", () => {
+    expect(() => loadLlmConfig({ ...anthropicEnv, ANTHROPIC_MODEL_JUDGE: "anthropic.claude-opus-5-5" })).toThrow(/Bedrock model ID/);
+  });
+
   it("requires an API key for the Anthropic provider", () => {
     expect(() => loadLlmConfig({})).toThrow(LlmConfigError);
   });

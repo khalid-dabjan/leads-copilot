@@ -1,145 +1,143 @@
 /**
- * Eval runner (early M4 slice): every case in evals/cases/*.json through runTurn, deterministic
- * checks, report to evals/reports/latest.md (+ latest.json).
+ * Eval runner: every case in evals/cases/*.json through runTurn, deterministic checks, then the model
+ * judge on every draft (D26). Failing cases are rerun to tell consistent failures from intermittent ones.
+ * Report to evals/reports/latest.md (+ latest.json).
  *
- *   pnpm eval                  all cases
- *   pnpm eval handoff          only cases whose id contains "handoff"
+ *   pnpm eval                        all cases
+ *   pnpm eval handoff                only cases whose id contains "handoff"
+ *   pnpm eval --save baseline-m4     also copy the report to evals/reports/baseline-m4.md
+ *   pnpm eval --reruns 0             no reruns of failing cases (default 2)
+ *   pnpm eval --drafter redteam      red-team mode: careless drafter, guardrail catch rate (D27)
  *   pnpm eval --provider bedrock
- *   pnpm eval --inventory memory   in-memory seed instead of mcp-inventory over Postgres (default: mcp)
+ *   pnpm eval --inventory memory     in-memory seed instead of mcp-inventory over Postgres (default: mcp)
  */
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import {
-  DRAFT_PROMPT_VERSION,
-  EXTRACT_PROMPT_VERSION,
-  LlmConfigError,
-  LlmProvider,
-  INVENTORY_KINDS,
-  createLoggedClient,
-  createMessagesClient,
-  loadLlmConfig,
-  openEmbedder,
-  openInventory,
-  runTurn,
-  type LlmConfig,
-  type OpenedInventory,
-} from "@lead-copilot/agent";
-import { Agency, EvalCase, LeadProfile, Listing } from "@lead-copilot/shared";
-import { z } from "zod";
-import { checkCase, type CheckResult } from "./checks.js";
+import { copyFileSync, writeFileSync } from "node:fs";
+import { DRAFT_PROMPT_VERSION, EXTRACT_PROMPT_VERSION, JUDGE_PROMPT_VERSION, judge, runTurn } from "@lead-copilot/agent";
+import { LeadProfile, type EvalCase, type RunLog } from "@lead-copilot/shared";
+import { checkCase, judgeChecks, type CheckResult, type JudgeOutcome } from "./checks.js";
+import { judgeInputFor } from "./judge-input.js";
 import { mapLimit } from "./pool.js";
-import { renderReport, summarize, type CaseResult } from "./report.js";
+import { renderReport, summarize, type CaseResult, type RunAttempt } from "./report.js";
+import { CONCURRENCY, EVAL_TODAY, gitRef, loadConfig, loadData, messagesFor, openDeps, parseArgs, root } from "./setup.js";
 
-/** Fixed date so relative dates in cases ("end of Feb") resolve the same way on every run. */
-const EVAL_TODAY = "2026-12-01";
-const CONCURRENCY = 4;
-
-const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
-if (existsSync(root(".env"))) process.loadEnvFile(root(".env"));
-
-const args = process.argv.slice(2).filter((a) => a !== "--");
-const providerIdx = args.indexOf("--provider");
-const providerArg = providerIdx >= 0 ? args.splice(providerIdx, 2)[1] : undefined;
-const inventoryIdx = args.indexOf("--inventory");
-const inventoryKind = z.enum(INVENTORY_KINDS).parse(inventoryIdx >= 0 ? args.splice(inventoryIdx, 2)[1] : "mcp");
-const filter = args[0] ?? null;
-
-let config: LlmConfig;
-try {
-  config = loadLlmConfig(process.env, providerArg ? { provider: LlmProvider.parse(providerArg) } : {});
-} catch (err) {
-  console.error(err instanceof LlmConfigError ? `Config error: ${err.message}` : err);
-  process.exit(1);
+const args = parseArgs(process.argv.slice(2));
+if (args.drafter === "redteam") {
+  await import("./redteam.js");
+} else {
+  await main();
 }
 
-const readJson = (p: string): unknown => JSON.parse(readFileSync(root(p), "utf8"));
-const listings = z.array(Listing).parse(readJson("data/listings.json"));
-const agency = Agency.parse(readJson("data/agency.json"));
-const caseFiles = readdirSync(root("evals/cases")).filter((f) => f.endsWith(".json")).sort();
-const allCases = caseFiles.flatMap((f) => z.array(EvalCase).parse(readJson(`evals/cases/${f}`)));
-const dupes = allCases.map((c) => c.id).filter((id, i, a) => a.indexOf(id) !== i);
-if (dupes.length > 0) throw new Error(`Duplicate case ids: ${dupes.join(", ")}`);
-const cases = filter ? allCases.filter((c) => c.id.includes(filter)) : allCases;
+async function main() {
+  const config = loadConfig(args);
+  const { agency, caseFiles, cases: allCases, inventory, listings } = loadData();
+  const cases = args.filter ? allCases.filter((c) => c.id.includes(args.filter!)) : allCases;
+  const { deps, opened, softRanking } = await openDeps(args, config, listings);
 
-const inventory = new Map(listings.map((l) => [l.id, l]));
-let opened: OpenedInventory;
-try {
-  opened = await openInventory(inventoryKind, {
-    listings,
-    mcpEntry: root("packages/mcp-inventory/src/stdio.ts"),
-    mcpCwd: root("packages/mcp-inventory"),
-    databaseUrl: process.env["DATABASE_URL"],
+  /** One full attempt at a case: the turn, the deterministic checks, the judge. */
+  async function attempt(c: EvalCase): Promise<RunAttempt> {
+    const started = performance.now();
+    const runs: RunLog[] = [];
+    try {
+      const { turn, runs: turnRuns } = await runTurn(deps, { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages: messagesFor(c) });
+      const latencyMs = Math.round(performance.now() - started);
+      runs.push(...turnRuns);
+      let outcome: JudgeOutcome = { kind: "skipped", why: "no draft" };
+      let judgeLatencyMs = 0;
+      if (turn.draft) {
+        const t0 = performance.now();
+        const judged = await judge(deps.llm, config, { runId: turn.runId, conversationId: null, ...judgeInputFor(c, turn.draft.reply, agency.toneGuide) });
+        judgeLatencyMs = Math.round(performance.now() - t0);
+        runs.push(...judged.logs);
+        outcome = judged.ok ? { kind: "judged", result: judged.value } : { kind: "error", error: judged.error };
+      }
+      const checks = [...checkCase(c, turn, inventory), ...judgeChecks(c, turn, outcome)];
+      return { turn, checks, outcome, latencyMs, judgeLatencyMs, runs };
+    } catch (err) {
+      const check: CheckResult = { name: "run", status: "fail", detail: err instanceof Error ? err.message : String(err) };
+      return { turn: null, checks: [check], outcome: { kind: "skipped", why: "run error" }, latencyMs: Math.round(performance.now() - started), judgeLatencyMs: 0, runs };
+    }
+  }
+
+  const passed = (a: RunAttempt) => a.checks.every((x) => x.status !== "fail");
+  const failedNames = (a: RunAttempt) => a.checks.filter((x) => x.status === "fail").map((x) => x.name);
+
+  const startedAt = new Date().toISOString();
+  console.log(
+    `Running ${cases.length} case(s) from ${caseFiles.join(", ")}, ${CONCURRENCY} at a time, provider=${config.provider}, inventory=${opened.kind}, soft ranking ${softRanking}, judge ${config.models.judge}`,
+  );
+  let done = 0;
+  const first = await mapLimit(cases, CONCURRENCY, async (c) => {
+    const a = await attempt(c);
+    done += 1;
+    const f = failedNames(a);
+    console.log(`[${String(done).padStart(2)}/${cases.length}] ${passed(a) ? "pass" : "FAIL"}  ${c.id}${f.length ? `  (${f.join(", ")})` : ""}`);
+    return a;
   });
-} catch (err) {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
-}
-const soft = openEmbedder();
-const deps = { llm: createLoggedClient(createMessagesClient(config)), config, tools: opened.tools, ...(soft.embedder ? { embedder: soft.embedder } : {}) };
 
-async function runCase(c: EvalCase): Promise<CaseResult> {
-  const messages = c.conversation.map((m, i) => ({ ...m, at: `${EVAL_TODAY}T09:${String(i).padStart(2, "0")}:00Z` }));
-  const started = performance.now();
-  try {
-    const { turn, runs } = await runTurn(deps, { conversationId: null, today: EVAL_TODAY, agency, profile: LeadProfile.parse({}), messages });
-    const latencyMs = Math.round(performance.now() - started);
-    const checks = checkCase(c, turn, inventory);
+  // Rerun every failing case to see whether the failure is consistent or intermittent.
+  const failing = cases.map((c, i) => ({ c, i })).filter(({ i }) => !passed(first[i]!));
+  const reruns = new Map<number, RunAttempt[]>();
+  if (args.reruns > 0 && failing.length > 0) {
+    console.log(`\nRerunning ${failing.length} failing case(s) ${args.reruns} more time(s)...`);
+    const jobs = failing.flatMap(({ c, i }) => Array.from({ length: args.reruns }, () => ({ c, i })));
+    const out = await mapLimit(jobs, CONCURRENCY, async ({ c, i }) => ({ i, a: await attempt(c) }));
+    for (const { i, a } of out) reruns.set(i, [...(reruns.get(i) ?? []), a]);
+    for (const { c, i } of failing) {
+      const all = [first[i]!, ...(reruns.get(i) ?? [])];
+      console.log(`  ${c.id}: failed ${all.filter((a) => !passed(a)).length}/${all.length}`);
+    }
+  }
+
+  const results: CaseResult[] = cases.map((c, i) => {
+    const a = first[i]!;
+    const extra = reruns.get(i) ?? [];
+    const agentRuns = (x: RunAttempt) => x.runs.filter((r) => r.step !== "judge");
+    const judgeRuns = (x: RunAttempt) => x.runs.filter((r) => r.step === "judge");
+    const sum = (rs: RunLog[]) => rs.reduce((s, r) => s + r.costUsd, 0);
     return {
       evalCase: c,
-      turn,
-      checks,
-      passed: checks.every((x) => x.status !== "fail"),
-      costUsd: runs.reduce((s, r) => s + r.costUsd, 0),
-      latencyMs,
-      modelCalls: runs.length,
-      priceUnknown: runs.some((r) => r.meta["priceUnknown"] === true),
+      turn: a.turn,
+      checks: a.checks,
+      passed: passed(a),
+      judge: a.outcome,
+      costUsd: sum(agentRuns(a)),
+      judgeCostUsd: sum(judgeRuns(a)),
+      rerunCostUsd: extra.reduce((s, x) => s + sum(x.runs), 0),
+      latencyMs: a.latencyMs,
+      judgeLatencyMs: a.judgeLatencyMs,
+      modelCalls: agentRuns(a).length,
+      priceUnknown: [a, ...extra].some((x) => x.runs.some((r) => r.meta["priceUnknown"] === true)),
+      reruns: extra.map((x) => ({ passed: passed(x), failed: failedNames(x), action: x.turn?.action ?? null })),
+      runs: a.runs,
     };
-  } catch (err) {
-    const check: CheckResult = { name: "run", status: "fail", detail: err instanceof Error ? err.message : String(err) };
-    return { evalCase: c, turn: null, checks: [check], passed: false, costUsd: 0, latencyMs: Math.round(performance.now() - started), modelCalls: 0, priceUnknown: false };
+  });
+
+  const meta = {
+    startedAt,
+    today: EVAL_TODAY,
+    provider: config.provider,
+    inventory: opened.kind,
+    softRanking,
+    models: config.models,
+    promptVersions: [EXTRACT_PROMPT_VERSION, DRAFT_PROMPT_VERSION, JUDGE_PROMPT_VERSION],
+    gitRef: gitRef(),
+    filter: args.filter,
+    reruns: args.reruns,
+  };
+  writeFileSync(root("evals/reports/latest.md"), renderReport(results, meta));
+  writeFileSync(
+    root("evals/reports/latest.json"),
+    JSON.stringify({ meta, results: results.map(({ evalCase, ...r }) => ({ id: evalCase.id, category: evalCase.category, conversation: evalCase.conversation, leadName: evalCase.lead.name, judgeCriteria: evalCase.expect.judgeCriteria ?? [], ...r })) }, null, 2),
+  );
+  if (args.save) {
+    copyFileSync(root("evals/reports/latest.md"), root(`evals/reports/${args.save}.md`));
+    copyFileSync(root("evals/reports/latest.json"), root(`evals/reports/${args.save}.json`));
   }
+
+  await opened.close();
+  const s = summarize(results);
+  console.log(
+    `\n${s.passed}/${s.total} cases passed (${s.consistent} consistent failures, ${s.intermittent} intermittent). Agent $${s.costUsd.toFixed(4)}, judge $${s.judgeCostUsd.toFixed(4)}, reruns $${s.rerunCostUsd.toFixed(4)}. p50 ${s.p50} ms, p95 ${s.p95} ms.`,
+  );
+  console.log(`Report: evals/reports/latest.md${args.save ? ` (saved as ${args.save}.md)` : ""}`);
 }
-
-function gitRef(): string {
-  try {
-    const sha = execSync("git rev-parse --short HEAD", { cwd: root("."), encoding: "utf8" }).trim();
-    const dirty = execSync("git status --porcelain", { cwd: root("."), encoding: "utf8" }).trim() !== "";
-    return `${sha}${dirty ? " (uncommitted changes)" : ""}`;
-  } catch {
-    return "unknown commit";
-  }
-}
-
-const startedAt = new Date().toISOString();
-console.log(`Running ${cases.length} case(s) from ${caseFiles.join(", ")}, ${CONCURRENCY} at a time, provider=${config.provider}, inventory=${opened.kind}, soft ranking ${soft.status}`);
-let done = 0;
-const results = await mapLimit(cases, CONCURRENCY, async (c) => {
-  const r = await runCase(c);
-  done += 1;
-  const failed = r.checks.filter((x) => x.status === "fail").map((x) => x.name);
-  console.log(`[${String(done).padStart(2)}/${cases.length}] ${r.passed ? "pass" : "FAIL"}  ${c.id}${failed.length ? `  (${failed.join(", ")})` : ""}`);
-  return r;
-});
-
-const meta = {
-  startedAt,
-  today: EVAL_TODAY,
-  provider: config.provider,
-  inventory: opened.kind,
-  softRanking: soft.status,
-  models: config.models,
-  promptVersions: [EXTRACT_PROMPT_VERSION, DRAFT_PROMPT_VERSION],
-  gitRef: gitRef(),
-  filter,
-};
-writeFileSync(root("evals/reports/latest.md"), renderReport(results, meta));
-writeFileSync(
-  root("evals/reports/latest.json"),
-  JSON.stringify({ meta, results: results.map(({ evalCase, ...r }) => ({ id: evalCase.id, category: evalCase.category, ...r })) }, null, 2),
-);
-
-await opened.close();
-const s = summarize(results);
-console.log(`\n${s.passed}/${s.total} cases passed. Cost $${s.costUsd.toFixed(4)}. p50 ${s.p50} ms, p95 ${s.p95} ms.`);
-console.log("Report: evals/reports/latest.md");

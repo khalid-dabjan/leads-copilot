@@ -18,5 +18,7 @@ export { createMcpCrm, openCrm, type CrmTools } from "./tools/crm.js";
 export { buildCrmLead, summarizeProfile } from "./crm-lead.js";
 export { EXTRACT_PROMPT_VERSION } from "./prompts/extract.js";
 export { DRAFT_PROMPT_VERSION } from "./prompts/draft.js";
+export { judge, type JudgeInput } from "./judge.js";
+export { JUDGE_PROMPT_VERSION, buildJudgeUser, type JudgePromptInput } from "./prompts/judge.js";
 export * from "./llm/index.js";
 export * from "./embeddings/index.js";

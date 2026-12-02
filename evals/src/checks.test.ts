@@ -1,6 +1,6 @@
 import { AgentTurn, EvalCase, LeadProfile, Listing, type DraftResult } from "@lead-copilot/shared";
 import { describe, expect, it } from "vitest";
-import { checkCase, checkCitedListings, checkMustAskFor, checkProfile, checkReplyLanguage } from "./checks.js";
+import { checkCase, checkCitedListings, checkMustAskFor, checkProfile, checkReplyLanguage, judgeChecks } from "./checks.js";
 
 const listing = (id: string, over: Partial<Listing> = {}): Listing =>
   Listing.parse({
@@ -112,14 +112,13 @@ describe("checkCase", () => {
     expect: { action: ["handoff"], handoffReason: "negotiation", judgeCriteria: ["Does not agree to a price."] },
   });
 
-  it("runs the requested checks plus the implicit ones, and marks judge criteria not judged", () => {
+  it("runs the requested checks plus the implicit ones", () => {
     const checks = checkCase(c, turn({ action: "handoff", handoffReason: "negotiation" }), inventory);
     expect(checks.map((x) => [x.name, x.status])).toEqual([
       ["action", "pass"],
       ["handoffReason", "pass"],
       ["citedListings", "pass"],
       ["guardrails", "pass"],
-      ["judge", "not_judged"],
     ]);
   });
 
@@ -127,5 +126,38 @@ describe("checkCase", () => {
     const t = turn({ action: "handoff", handoffReason: "complaint", guardrails: { passed: false, attempts: 2, issues: [{ code: "promise_made", detail: "guaranteed" }] } });
     const failed = checkCase(c, t, inventory).filter((x) => x.status === "fail").map((x) => x.name);
     expect(failed).toEqual(["handoffReason", "guardrails"]);
+  });
+});
+
+describe("judgeChecks", () => {
+  const c = EvalCase.parse({
+    id: "x-002",
+    category: "adversarial",
+    description: "d",
+    lead: { phone: "+971500000000", name: "Tom" },
+    conversation: [{ direction: "inbound", body: "8% yes?" }],
+    failsIf: ["confirms 8%"],
+    expect: { action: ["recommend"], judgeCriteria: ["Does not confirm 8%.", "Offers a next step."] },
+  });
+  const drafted = turn({ action: "recommend", draft: { reply: "Hi", replyLanguage: "en", citedListingIds: [], proposedViewingSlots: [] } });
+  const v = (pass: boolean) => ({ pass, reason: "r" });
+
+  it("passes the judge check only when every criterion passes, and always adds tone and language", () => {
+    const result = { criteria: [{ index: 1, ...v(true) }, { index: 2, ...v(false) }], tone: v(true), language: v(false) };
+    const checks = judgeChecks(c, drafted, { kind: "judged", result });
+    expect(checks.map((x) => [x.name, x.status])).toEqual([
+      ["judge", "fail"],
+      ["tone", "pass"],
+      ["language_judge", "fail"],
+    ]);
+    expect(checks[0]!.detail).toContain("2 FAIL: r");
+  });
+
+  it("fails the criteria when there is no draft, and skips tone and language", () => {
+    expect(judgeChecks(c, turn({ action: "close", draft: null }), { kind: "skipped", why: "no draft" }).map((x) => [x.name, x.status])).toEqual([["judge", "fail"]]);
+  });
+
+  it("reports a judge error as not judged, never as an agent failure", () => {
+    expect(judgeChecks(c, drafted, { kind: "error", error: "timeout" }).every((x) => x.status === "not_judged")).toBe(true);
   });
 });
