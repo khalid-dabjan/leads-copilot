@@ -68,6 +68,27 @@ The report shows pass rate per category and per check, every failure with its re
 
 `src/cases.test.ts` lints every case: `failsIf` is set, at most 3 of the 5 actions are accepted, there is at least one expectation beyond the action, listing ids exist (cited ones are active, "reserved" ones are reserved), and listing refs in the conversation exist unless deliberately fake.
 
+## M4 before and after triage
+
+`baseline-m4` and `redteam-m4` are before the triage fixes; `after-m4` and `redteam-after-m4` are after (contact-name greeting D29, `ready_only`, no viewing of inactive listings, trigger fixes, any-language replies, validator additions D13, semantic guard D28).
+
+| | Before | After |
+| --- | --- | --- |
+| Cases passed (first run) | 22/49 (45%) | 44/49 (90%) |
+| Failures: consistent / intermittent | 27 / 0 | 3 / 2 |
+| tone (judge) | 23/47 (49%) | 47/47 (100%) |
+| language_judge | 45/47 | 47/47 |
+| judge criteria | 24/26 | 25/26 |
+| action | 47/49 | 49/49 |
+| citedListings | 44/49 | 45/49 |
+| Agent cost per case | $0.0086 | $0.0109 (adds the semantic guard and regenerations) |
+| Agent latency p50 / p95 | 7.3 s / 12.1 s | 9.4 s / 24.5 s with guard.v1; 8.8 s / 13.3 s with guard.v2 (judge-free run, 0 regenerations) |
+| Red-team: real violations blocked | 6/9 (67%), smart drafter | 24/25 (96%), smart + fast drafters |
+| Red-team: drafts reaching the reviewer with a violation | 3 | 2 (one promise, one invented detail) |
+| Planted regression check (deterministic validator) | 910/1448 (63%) | 2178/3053 (71%) |
+
+`after-m4` was run with `guard.v1`, which read availability dates as promises and forced extra regenerations on non-English turns. `guard.v2` fixed that; it was checked with a judge-free run (45/49, 0 regenerations) rather than a full re-run, to stay within the triage budget. The 3 consistent failures are the cases whose expected listings are only available after the lead's move-in date (see the triage notes).
+
 ## Notes
 
 Listing ids in cases refer to the deterministic seed in `data/listings.json`. If the generator changes, run `pnpm seed:generate` and fix the ids the cases reference.

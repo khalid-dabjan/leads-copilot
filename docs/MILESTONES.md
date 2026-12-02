@@ -42,7 +42,7 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 - [x] Markdown report (`evals/reports/latest.md`); baseline saved as `evals/reports/baseline-m4.md`
 - [x] Red-team mode: careless drafter, independent auditor, guardrail catch rate (D27); saved as `evals/reports/redteam-m4.md`
 - [ ] Judge calibration: `pnpm eval:calibrate` sample created (`evals/calibration/labels.json`), awaiting hand labels
-- [ ] Triage the M4 baseline and red-team failures together (nothing fixed yet)
+- [x] Triage the M4 baseline and red-team failures: product fixes, validator additions, semantic guard (D28, D29); `after-m4.md` and `redteam-after-m4.md`
 - [x] Runs dashboard: cost per conversation, p95 latency, action mix, guardrail failures
 
 ## M5. Ship
