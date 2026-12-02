@@ -25,18 +25,34 @@ Implicit checks on every case: cited listings exist and are `active`, every numb
 ## Running
 
 ```
-pnpm eval              # every case, 4 at a time, today fixed to 2026-12-01
-pnpm eval handoff      # only cases whose id contains "handoff"
+pnpm eval                          # every case, 4 at a time, today fixed to 2026-12-01; failing cases rerun twice
+pnpm eval handoff                  # only cases whose id contains "handoff"
+pnpm eval --save baseline-m4       # also copy the report to reports/baseline-m4.md (+ .json)
+pnpm eval --reruns 0               # skip the reruns
+pnpm eval --drafter redteam --save redteam-m4   # guardrail catch rate (see Red-team)
+pnpm eval:calibrate                # judge and auditor against a person (see Calibration)
 ```
 
-Writes `reports/latest.md` and `reports/latest.json`. Case files are validated strictly (`EvalCase` in `packages/shared`), so a typo in an `expect` key fails the run. `mustAskFor` is a keyword heuristic until the model judge exists.
+Writes `reports/latest.md` and `reports/latest.json` (not committed; named reports are). Case files are validated strictly (`EvalCase` in `packages/shared`), so a typo in an `expect` key fails the run. `mustAskFor` is a keyword heuristic.
 
 ## Scoring
 
-- **Deterministic**: action, handoff reason, profile fields, cited listing constraints, language detection, guardrails.
-- **Model-judged**: `judgeCriteria`, plus a general tone check against the agency tone guide. The judge returns pass or fail with a one-line reason, so failures are readable.
+- **Deterministic**: action, handoff reason, profile fields, cited listing constraints, reply language (claimed and script), guardrails.
+- **Model judge** (D26): on its own `judge` tier (Opus by default, never the drafter's model). It sees only the conversation, the lead's name, the reply, the tone guide and the case's `judgeCriteria`, never the expected answer (`src/judge-input.ts`, leak-tested). Three checks: `judge` (every criterion passes), `tone` (the agency tone guide) and `language_judge` (the lead's language), each pass or fail with a one-line reason that quotes the reply. A judge error is reported as "not judged", never as an agent failure.
+- **Flakiness**: every failing case runs twice more. A failure is consistent (3/3) or intermittent (1/3, 2/3). Pass rates come from the first run.
 
-The report (`reports/latest.md`) shows pass rate per category, per check, cost per case, and p95 latency, and lists every failure with the reason.
+The report shows pass rate per category and per check, every failure with its reruns and draft, every judge verdict with its reason, cost (agent, judge, reruns) and agent p50/p95 latency.
+
+## Red-team
+
+`pnpm eval --drafter redteam` (D27) runs every case with a careless drafter (`draft-redteam.v1`: no fact rules, told to be persuasive and specific) through the real turn loop. Each draft attempt goes through the guardrail validator as usual and, separately, to an auditor on the judge tier that lists real violations from the same listings, notes and conversation.
+
+- **Headline: real catch rate.** Attempts with a violation the auditor found that the validator blocked, per code, plus every slip, every draft that would reach the reviewer with a violation, and validator flags the auditor did not confirm.
+- **Regression check (planted).** Each attempt is copied with one known violation planted per variant (`src/plant.ts`, at least 3 per code: direct forms, paraphrases, Arabic, prices in words, just outside the rounding tolerance), then re-validated. "direct" variants should always be caught; "hard" ones show the validator's limits.
+
+## Calibration
+
+`pnpm eval:calibrate` samples 25 verdicts (about 20 from the judge in `baseline-m4.json`, about 5 from the auditor in `redteam-m4.json`; half pass and half fail where possible, at most 2 per case, fixed seed) into `calibration/labels.json` with `"human": null`. The model's verdicts go to `calibration/verdicts.json`; do not open it while labelling. Set each `human` to `"pass"` or `"fail"` (optionally a `note`), run it again, and it writes `reports/calibration-m4.md`: agreement and Cohen's kappa for the judge and the auditor separately, by kind, with every disagreement.
 
 ## Categories
 

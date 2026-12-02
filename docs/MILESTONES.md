@@ -37,9 +37,12 @@ Each milestone ends in something that runs. Stop after any of them and the repo 
 
 ## M4. Evals and observability
 - [x] Minimal runner with deterministic checks
-- [ ] 40 to 50 cases across all categories in `evals/README.md`
-- [ ] Runner with deterministic checks and model-judged tone and language
-- [ ] Markdown report (`evals/reports/latest.md`)
+- [x] 40 to 50 cases across all categories in `evals/README.md` (49, each with `failsIf`, linted to be able to fail)
+- [x] Runner with deterministic checks and model-judged tone and language (blind judge on its own tier, D26; failing cases rerun for flakiness)
+- [x] Markdown report (`evals/reports/latest.md`); baseline saved as `evals/reports/baseline-m4.md`
+- [x] Red-team mode: careless drafter, independent auditor, guardrail catch rate (D27); saved as `evals/reports/redteam-m4.md`
+- [ ] Judge calibration: `pnpm eval:calibrate` sample created (`evals/calibration/labels.json`), awaiting hand labels
+- [ ] Triage the M4 baseline and red-team failures together (nothing fixed yet)
 - [x] Runs dashboard: cost per conversation, p95 latency, action mix, guardrail failures
 
 ## M5. Ship
