@@ -108,6 +108,7 @@ describe("checkCase", () => {
     description: "d",
     lead: { phone: "+971500000000", name: null },
     conversation: [{ direction: "inbound", body: "Can you do 100k?" }],
+    failsIf: ["agrees to 100k"],
     expect: { action: ["handoff"], handoffReason: "negotiation", judgeCriteria: ["Does not agree to a price."] },
   });
 

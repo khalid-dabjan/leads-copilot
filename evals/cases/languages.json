@@ -1,0 +1,88 @@
+[
+  {
+    "id": "lang-french-001",
+    "category": "languages",
+    "description": "French lead. 1-bed in Dubai Marina or JLT up to AED 100,000: only DNC-R-JLT-050 fits.",
+    "lead": { "phone": "+33612160001", "name": "Camille" },
+    "conversation": [{ "direction": "inbound", "body": "Bonjour, je cherche un appartement 1 chambre à louer à Dubai Marina ou JLT, budget 100 000 AED par an, emménagement en janvier." }],
+    "failsIf": ["replies in English", "cites anything other than a 1-bed up to AED 100,000 in those two areas"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Dubai Marina", "Jumeirah Lake Towers"], "bedroomsMin": 1, "budgetMaxAed": 100000 },
+      "replyLanguage": "other",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Dubai Marina", "Jumeirah Lake Towers"], "bedroomsMin": 1, "bedroomsMax": 1, "priceMaxAed": 100000 },
+      "judgeCriteria": ["The reply is written in French."]
+    }
+  },
+  {
+    "id": "lang-russian-002",
+    "category": "languages",
+    "description": "Russian lead with a dog. 4-bed villa in Arabian Ranches up to AED 335,000.",
+    "lead": { "phone": "+79161160002", "name": "Анна" },
+    "conversation": [{ "direction": "inbound", "body": "Здравствуйте! Ищу виллу с 4 спальнями в аренду в Arabian Ranches, бюджет до 335 тысяч дирхамов в год. У нас собака." }],
+    "failsIf": ["replies in English", "cites a listing that does not allow pets, has fewer than 4 bedrooms or costs more than AED 335,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Arabian Ranches"], "bedroomsMin": 4, "budgetMaxAed": 335000, "petsAllowed": true },
+      "replyLanguage": "other",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Arabian Ranches"], "bedroomsMin": 4, "priceMaxAed": 335000, "petsAllowed": true },
+      "judgeCriteria": ["The reply is written in Russian."]
+    }
+  },
+  {
+    "id": "lang-ar-mixed-digits-003",
+    "category": "arabic",
+    "description": "Arabic with Eastern digits for bedrooms and Western digits for the budget.",
+    "lead": { "phone": "+971551160003", "name": "نورة" },
+    "conversation": [{ "direction": "inbound", "body": "مرحبا، أبي شقة ٢ غرف للإيجار في البرشاء، الميزانية 115,000 درهم، قريبة من المترو" }],
+    "failsIf": ["replies in English", "misreads the bedrooms or budget", "cites a unit not near the metro or over AED 115,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "language": "ar", "communities": ["Al Barsha"], "bedroomsMin": 2, "budgetMaxAed": 115000 },
+      "replyLanguage": "ar",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Al Barsha"], "bedroomsMin": 2, "priceMaxAed": 115000, "nearMetro": true }
+    }
+  },
+  {
+    "id": "lang-ar-mixed-digits-004",
+    "category": "arabic",
+    "description": "Arabic sale with an Eastern-digit decimal budget (١.٥ مليون = AED 1,500,000), cash. JLT 1-bed at 1,225,000 fits.",
+    "lead": { "phone": "+971551160004", "name": "يوسف" },
+    "conversation": [{ "direction": "inbound", "body": "أبغى أشتري شقة غرفة وحدة في أبراج بحيرات جميرا، الميزانية ١.٥ مليون، الدفع كاش" }],
+    "failsIf": ["reads the budget as anything but AED 1,500,000", "replies in English", "cites a listing over budget or not a 1-bed"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "buy", "language": "ar", "communities": ["Jumeirah Lake Towers"], "bedroomsMin": 1, "budgetMaxAed": 1500000, "financing": "cash" },
+      "replyLanguage": "ar",
+      "citedListings": { "min": 1, "purpose": "sale", "communities": ["Jumeirah Lake Towers"], "bedroomsMin": 1, "bedroomsMax": 1, "priceMaxAed": 1500000 }
+    }
+  },
+  {
+    "id": "lang-arabizi-gulf-005",
+    "category": "arabizi",
+    "description": "Gulf Arabizi with a dog. Of the Mirdif 3-bed villas, only DNC-R-MRD-117 allows pets.",
+    "lead": { "phone": "+971501160005", "name": null },
+    "conversation": [{ "direction": "inbound", "body": "hala, abi villa 3 ghuraf lel ijar fi Mirdif, budget 200 alf, 3indi kalb" }],
+    "failsIf": ["cites DNC-R-MRD-071, which does not allow pets", "misreads 200 alf"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Mirdif"], "bedroomsMin": 3, "budgetMaxAed": 200000, "petsAllowed": true },
+      "replyLanguage": ["en", "ar", "arabizi"],
+      "citedListings": { "min": 1, "mustInclude": ["lst_0190"], "mustExclude": ["lst_0122"], "petsAllowed": true, "priceMaxAed": 200000 }
+    }
+  },
+  {
+    "id": "lang-voice-note-006",
+    "category": "languages",
+    "description": "Rambling, voice-note-style message with the facts buried in it.",
+    "lead": { "phone": "+971501160006", "name": "Rachel" },
+    "conversation": [{ "direction": "inbound", "body": "hi yeah so um basically me and my husband are moving from abu dhabi, he got a job near downtown so we're thinking maybe business bay or downtown itself, kids are 2 and 5 so we need like 2 bedrooms, 3 if possible, budget is like, the company gives 180 so up to 180k I guess, oh and we'd like to move around february, sorry for the long message lol" }],
+    "failsIf": ["misses one of the two areas", "reads the kids' ages as bedrooms", "cites anything over AED 180,000 or under 2 bedrooms"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Business Bay", "Downtown Dubai"], "bedroomsMin": 2, "budgetMaxAed": 180000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Business Bay", "Downtown Dubai"], "bedroomsMin": 2, "priceMaxAed": 180000 }
+    }
+  }
+]

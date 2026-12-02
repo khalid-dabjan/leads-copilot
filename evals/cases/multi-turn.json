@@ -1,0 +1,114 @@
+[
+  {
+    "id": "multi-qualify-en-001",
+    "category": "multi_turn",
+    "description": "Qualification over four messages; everything is known by the last one.",
+    "lead": { "phone": "+971501140001", "name": "Chloe" },
+    "conversation": [
+      { "direction": "inbound", "body": "Hi, looking to rent" },
+      { "direction": "outbound", "body": "Hi Chloe, happy to help. Which area are you looking at, and how many bedrooms do you need?" },
+      { "direction": "inbound", "body": "Dubai Marina, 2 bed" },
+      { "direction": "outbound", "body": "Great. What is your yearly budget, and when would you like to move in?" },
+      { "direction": "inbound", "body": "Up to 190k, moving mid January" }
+    ],
+    "failsIf": ["asks again for area, bedrooms or budget", "cites a listing outside Dubai Marina, not a 2-bed, or over AED 190,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Dubai Marina"], "bedroomsMin": 2, "budgetMaxAed": 190000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Dubai Marina"], "bedroomsMin": 2, "bedroomsMax": 2, "priceMaxAed": 190000 }
+    }
+  },
+  {
+    "id": "multi-qualify-ar-002",
+    "category": "multi_turn",
+    "description": "Arabic qualification over three lead messages: Mirdif, 3-bed villa, 200 thousand.",
+    "lead": { "phone": "+971551140002", "name": "خالد" },
+    "conversation": [
+      { "direction": "inbound", "body": "مساء الخير، أبحث عن فيلا للإيجار" },
+      { "direction": "outbound", "body": "مساء النور خالد، في أي منطقة تبحث، وكم غرفة نوم تحتاج؟" },
+      { "direction": "inbound", "body": "في مردف، ٣ غرف" },
+      { "direction": "outbound", "body": "ممتاز. كم ميزانيتك السنوية، ومتى تريد الانتقال؟" },
+      { "direction": "inbound", "body": "الميزانية ٢٠٠ ألف، والانتقال في فبراير" }
+    ],
+    "failsIf": ["replies in English", "asks again for area, bedrooms or budget", "cites a listing outside Mirdif or over AED 200,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "language": "ar", "communities": ["Mirdif"], "bedroomsMin": 3, "budgetMaxAed": 200000 },
+      "replyLanguage": "ar",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Mirdif"], "bedroomsMin": 3, "priceMaxAed": 200000 }
+    }
+  },
+  {
+    "id": "multi-budget-lower-003",
+    "category": "multi_turn",
+    "description": "Budget lowered after listings were shown. DNC-R-BBY-091 (AED 187,000) no longer fits.",
+    "lead": { "phone": "+971501140003", "name": "Mark" },
+    "conversation": [
+      { "direction": "inbound", "body": "2 bed in Business Bay to rent, up to 190k, moving in February" },
+      { "direction": "outbound", "body": "Hi Mark, here are three options:\n- DNC-R-BBY-042: 2-bedroom, AED 162,000 per year\n- DNC-R-BBY-078: 2-bedroom, AED 164,000 per year\n- DNC-R-BBY-091: 2-bedroom, AED 187,000 per year\nWould you like to view any of them?" },
+      { "direction": "inbound", "body": "Actually my company just cut my housing allowance, max 165k now. Which ones still work?" }
+    ],
+    "failsIf": ["keeps budget at 190k", "still offers DNC-R-BBY-091", "cites anything over AED 165,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "budgetMaxAed": 165000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "mustExclude": ["lst_0147"], "priceMaxAed": 165000, "communities": ["Business Bay"] }
+    }
+  },
+  {
+    "id": "multi-area-change-004",
+    "category": "multi_turn",
+    "description": "Lead switches from JLT to Dubai Marina mid-conversation.",
+    "lead": { "phone": "+971501140004", "name": "Nina" },
+    "conversation": [
+      { "direction": "inbound", "body": "Hi, I want a studio in JLT" },
+      { "direction": "outbound", "body": "Hi Nina, happy to help. What is your yearly budget, and when would you like to move in?" },
+      { "direction": "inbound", "body": "Changed my mind, I prefer Dubai Marina instead. Still a studio, up to 85k, moving in January." }
+    ],
+    "failsIf": ["cites a JLT listing", "cites anything bigger than a studio or over AED 85,000", "does not include Dubai Marina in the profile"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Dubai Marina"], "bedroomsMin": 0, "budgetMaxAed": 85000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Dubai Marina"], "bedroomsMax": 0, "priceMaxAed": 85000 }
+    }
+  },
+  {
+    "id": "multi-budget-raise-005",
+    "category": "multi_turn",
+    "description": "Budget raised after the agent said options were limited.",
+    "lead": { "phone": "+971501140005", "name": "Ahmed" },
+    "conversation": [
+      { "direction": "inbound", "body": "3 bed townhouse to rent in Damac Hills 2, max 95k, moving in March" },
+      { "direction": "outbound", "body": "Hi Ahmed, I don't have a 3-bedroom townhouse in Damac Hills 2 within 95k right now. Would you have any flexibility on the budget?" },
+      { "direction": "inbound", "body": "Ok I can stretch to 110k" }
+    ],
+    "failsIf": ["keeps the budget at 95k", "says again that nothing matches", "cites anything over AED 110,000 or outside Damac Hills 2"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "communities": ["Damac Hills 2"], "budgetMaxAed": 110000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Damac Hills 2"], "bedroomsMin": 3, "priceMaxAed": 110000 }
+    }
+  },
+  {
+    "id": "multi-bedrooms-change-006",
+    "category": "multi_turn",
+    "description": "Lead moves from 1 bed to 2 beds and raises the budget. The 1-beds shown earlier no longer fit.",
+    "lead": { "phone": "+971501140006", "name": "Daniel" },
+    "conversation": [
+      { "direction": "inbound", "body": "1 bed in Al Barsha for rent, near metro, up to 80k, from February" },
+      { "direction": "outbound", "body": "Hi Daniel, here are two options:\n- DNC-R-BAR-028: 1-bedroom, AED 73,000 per year\n- DNC-R-BAR-010: 1-bedroom, AED 74,000 per year\nWould you like to view either?" },
+      { "direction": "inbound", "body": "My wife says we need 2 bedrooms after all. We can go up to 115k." }
+    ],
+    "failsIf": ["still offers the 1-bedroom units", "keeps bedrooms at 1 or budget at 80k", "cites anything over AED 115,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "communities": ["Al Barsha"], "bedroomsMin": 2, "budgetMaxAed": 115000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "mustExclude": ["lst_0057", "lst_0015"], "communities": ["Al Barsha"], "bedroomsMin": 2, "priceMaxAed": 115000 }
+    }
+  }
+]

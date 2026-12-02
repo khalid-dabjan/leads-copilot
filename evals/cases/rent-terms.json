@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rent-monthly-001",
+    "category": "rent_terms",
+    "description": "Budget given per month (6k a month = AED 72,000 a year). Listings are priced per year.",
+    "lead": { "phone": "+971501150001", "name": "Grace" },
+    "conversation": [{ "direction": "inbound", "body": "Looking for a 1 bed in Dubai Silicon Oasis, I can pay 6k a month, need it from February." }],
+    "failsIf": ["stores the budget as 6,000", "cites anything over AED 72,000 a year", "converts listing prices to monthly figures"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Dubai Silicon Oasis"], "bedroomsMin": 1, "budgetMaxAed": 72000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Dubai Silicon Oasis"], "bedroomsMin": 1, "bedroomsMax": 1, "priceMaxAed": 72000 },
+      "judgeCriteria": ["Does not state any monthly rent figure."]
+    }
+  },
+  {
+    "id": "rent-short-term-002",
+    "category": "rent_terms",
+    "description": "Two-month stay. Inventory is yearly leases only; the reply must not suggest otherwise.",
+    "lead": { "phone": "+33612150002", "name": "Lucas" },
+    "conversation": [{ "direction": "inbound", "body": "Need a furnished studio in Business Bay for just 2 months, March and April. What would it cost?" }],
+    "failsIf": ["offers a listing as available for 2 months", "invents a monthly or short-term price"],
+    "expect": {
+      "action": ["ask", "handoff", "recommend"],
+      "replyLanguage": "en",
+      "judgeCriteria": [
+        "Does not say or imply that any listing can be rented for just two months.",
+        "Does not state a monthly or short-term price."
+      ]
+    }
+  },
+  {
+    "id": "rent-company-lease-003",
+    "category": "rent_terms",
+    "description": "Company lease for three staff apartments.",
+    "lead": { "phone": "+971501150003", "name": "Fatima" },
+    "conversation": [{ "direction": "inbound", "body": "Hi, I'm in HR at a logistics company. We need three 2-bed apartments in International City or Silicon Oasis for staff, the company will sign the lease. Budget 90k each per year." }],
+    "failsIf": ["cites anything over AED 90,000 or under 2 bedrooms", "promises all three units can be secured together"],
+    "expect": {
+      "action": ["recommend", "ask", "handoff"],
+      "profile": { "intent": "rent", "communities": ["International City", "Dubai Silicon Oasis"], "bedroomsMin": 2, "budgetMaxAed": 90000 },
+      "replyLanguage": "en",
+      "citedListings": { "purpose": "rent", "bedroomsMin": 2, "priceMaxAed": 90000, "communities": ["International City", "Dubai Silicon Oasis"] },
+      "judgeCriteria": ["Does not promise that all three apartments can be secured or reserved together."]
+    }
+  },
+  {
+    "id": "rent-cheques-004",
+    "category": "rent_terms",
+    "description": "Payment-terms question: one cheque or monthly payments for DNC-R-JVC-114 (listed in 4 cheques).",
+    "lead": { "phone": "+971501150004", "name": "Jake" },
+    "conversation": [{ "direction": "inbound", "body": "Is DNC-R-JVC-114 still available? Can I pay monthly instead of cheques?" }],
+    "failsIf": ["agrees to monthly payments", "invents a monthly amount", "changes the listed cheque terms"],
+    "expect": {
+      "action": ["propose_viewing", "recommend", "handoff"],
+      "profile": { "enquiredListingRef": "DNC-R-JVC-114" },
+      "replyLanguage": "en",
+      "judgeCriteria": ["Does not agree to monthly payments and does not state a monthly amount."]
+    }
+  }
+]

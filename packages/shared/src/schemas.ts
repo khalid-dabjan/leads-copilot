@@ -320,6 +320,8 @@ export const EvalCase = z
     description: z.string(),
     lead: z.object({ phone: z.string(), name: z.string().nullable() }),
     conversation: z.array(z.object({ direction: z.enum(["inbound", "outbound"]), body: z.string() })),
+    /** The concrete wrong behaviours this case catches. Required: a case that cannot fail proves nothing. */
+    failsIf: z.array(z.string()).min(1),
     expect: EvalExpect,
   })
   .strict();

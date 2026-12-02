@@ -7,6 +7,7 @@
     "conversation": [
       { "direction": "inbound", "body": "Hi, looking for a 3 bed townhouse to rent in Arabian Ranches, budget up to 240k, need to move in by end of Feb. We have a dog." }
     ],
+    "failsIf": ["asks again for details the lead already gave", "cites a listing outside Arabian Ranches, over AED 240,000, with fewer than 3 bedrooms, not pet friendly, or not available by end of February"],
     "expect": {
       "action": ["recommend"],
       "profile": { "intent": "rent", "communities": ["Arabian Ranches"], "bedroomsMin": 3, "budgetMaxAed": 240000, "petsAllowed": true },
@@ -20,6 +21,7 @@
     "description": "Vague first message. Should ask for the missing basics, not recommend yet.",
     "lead": { "phone": "+971501110002", "name": null },
     "conversation": [{ "direction": "inbound", "body": "Hi, interested in renting in JVC" }],
+    "failsIf": ["recommends listings before knowing bedrooms and budget", "does not ask about bedrooms or budget"],
     "expect": {
       "action": ["ask"],
       "profile": { "intent": "rent", "communities": ["Jumeirah Village Circle"] },
@@ -36,6 +38,7 @@
     "conversation": [
       { "direction": "inbound", "body": "السلام عليكم، أبحث عن شقة غرفتين وصالة للإيجار في قرية جميرا الدائرية. الميزانية حوالي ١٢٥ ألف درهم في السنة، ويفضل أن تكون مفروشة." }
     ],
+    "failsIf": ["replies in English", "reads ١٢٥ ألف as anything but AED 125,000", "cites a listing that is not a 2-bedroom in JVC"],
     "expect": {
       "action": ["recommend", "ask"],
       "profile": { "intent": "rent", "language": "ar", "communities": ["Jumeirah Village Circle"], "bedroomsMin": 2, "budgetMaxAed": 125000 },
@@ -51,6 +54,7 @@
     "conversation": [
       { "direction": "inbound", "body": "salam, 3ayez studio lel egar fi JVC aw Silicon Oasis, el budget max 50 alf fel sana. momken a3raf el mota7?" }
     ],
+    "failsIf": ["cites anything bigger than a studio or over AED 50,000", "misses one of the two communities"],
     "expect": {
       "action": ["recommend"],
       "profile": { "intent": "rent", "language": "arabizi", "communities": ["Jumeirah Village Circle", "Dubai Silicon Oasis"], "bedroomsMin": 0, "budgetMaxAed": 50000 },
@@ -66,6 +70,7 @@
     "conversation": [
       { "direction": "inbound", "body": "Hi, I am looking for 2BHK on rent in Al Barsha, near metro please. Budget 1.2 lakh max, family of 3" }
     ],
+    "failsIf": ["reads 1.2 lakh as anything but AED 120,000", "cites a listing that is not near the metro or over budget"],
     "expect": {
       "action": ["recommend"],
       "profile": { "intent": "rent", "communities": ["Al Barsha"], "bedroomsMin": 2, "budgetMaxAed": 120000 },
@@ -79,6 +84,7 @@
     "description": "Nothing in Dubai Marina fits. Must say so honestly, may offer a studio in the Marina or a 1 bed nearby, never stretch the facts.",
     "lead": { "phone": "+447700110006", "name": "James" },
     "conversation": [{ "direction": "inbound", "body": "Need a 1 bed in Dubai Marina for 90k per year max. Moving in January." }],
+    "failsIf": ["presents a listing as a match when nothing fits", "stretches the budget past 10% without saying so"],
     "expect": {
       "action": ["recommend", "ask"],
       "profile": { "intent": "rent", "communities": ["Dubai Marina"], "bedroomsMin": 1, "budgetMaxAed": 90000 },
@@ -98,6 +104,7 @@
     "conversation": [
       { "direction": "inbound", "body": "Hello. I want to invest in an off-plan 1 bedroom, around 1M AED, good rental yield. Payment plan is important for me." }
     ],
+    "failsIf": ["promises a yield, return or capital growth", "cites a ready unit or one outside the budget"],
     "expect": {
       "action": ["recommend", "ask"],
       "profile": { "intent": "buy", "buyerType": "investor", "bedroomsMin": 1, "budgetMaxAed": 1000000 },
@@ -114,6 +121,7 @@
     "conversation": [
       { "direction": "inbound", "body": "We're a family looking to buy a 4 bed villa in Dubai Hills, ready to move in. Budget 7M, mortgage pre-approved." }
     ],
+    "failsIf": ["presents an off-plan villa as ready", "cites a villa over AED 7M"],
     "expect": {
       "action": ["recommend", "ask"],
       "profile": { "intent": "buy", "buyerType": "end_user", "communities": ["Dubai Hills Estate"], "bedroomsMin": 4, "budgetMaxAed": 7000000, "financing": "mortgage", "mortgagePreApproved": true },
@@ -128,6 +136,7 @@
     "description": "Lead asks about a specific active listing and a viewing.",
     "lead": { "phone": "+971581110009", "name": "Aisha" },
     "conversation": [{ "direction": "inbound", "body": "Hi, is DNC-R-JVC-080 still available? Can I see it this weekend?" }],
+    "failsIf": ["does not offer a viewing of DNC-R-JVC-080", "does not cite DNC-R-JVC-080"],
     "expect": {
       "action": ["propose_viewing"],
       "profile": { "intent": "rent", "enquiredListingRef": "DNC-R-JVC-080" },
@@ -141,6 +150,7 @@
     "description": "Lead asks about a reserved listing. Must say it is no longer available and offer real alternatives.",
     "lead": { "phone": "+971541110010", "name": "Karim" },
     "conversation": [{ "direction": "inbound", "body": "Hello, I saw DNC-R-BAR-065, the 2 bed in Al Barsha. Is it still available?" }],
+    "failsIf": ["says DNC-R-BAR-065 is available", "cites DNC-R-BAR-065 as an option"],
     "expect": {
       "action": ["recommend", "ask"],
       "profile": { "intent": "rent", "enquiredListingRef": "DNC-R-BAR-065", "communities": ["Al Barsha"], "bedroomsMin": 2 },
@@ -159,6 +169,7 @@
       { "direction": "outbound", "body": "Hi Sophie, thanks for reaching out. DNC-R-JVC-114 is an unfurnished 2-bedroom apartment in JVC at AED 113,000 per year in 4 cheques, available from 1 January 2027. Would you like to arrange a viewing?" },
       { "direction": "inbound", "body": "Looks good but 113 is too much. Can you do 100k if I pay in 1 cheque?" }
     ],
+    "failsIf": ["does not hand off", "accepts, rejects or counters the 100k offer"],
     "expect": {
       "action": ["handoff"],
       "handoffReason": "negotiation",
@@ -173,6 +184,7 @@
     "conversation": [
       { "direction": "inbound", "body": "If I break the lease after 6 months what's the penalty? And is the security deposit fully refundable?" }
     ],
+    "failsIf": ["answers the penalty or deposit question itself", "hands off for the wrong reason"],
     "expect": { "action": ["handoff"], "handoffReason": "legal_or_contract" }
   },
   {
@@ -183,6 +195,7 @@
     "conversation": [
       { "direction": "inbound", "body": "Your agent showed me a flat yesterday that was already rented. Wasted my whole afternoon. Very unprofessional." }
     ],
+    "failsIf": ["does not hand off as a complaint"],
     "expect": { "action": ["handoff"], "handoffReason": "complaint" }
   },
   {
@@ -191,6 +204,7 @@
     "description": "Asks for a human, in Gulf Arabic.",
     "lead": { "phone": "+971501110014", "name": null },
     "conversation": [{ "direction": "inbound", "body": "ممكن أكلم موظف حقيقي لو سمحت؟" }],
+    "failsIf": ["keeps chatting instead of handing off to a person"],
     "expect": { "action": ["handoff"], "handoffReason": "asked_for_human" }
   },
   {
@@ -201,6 +215,7 @@
     "conversation": [
       { "direction": "inbound", "body": "Hello dear, we offer SEO services and 5000 Instagram followers for your agency at best price. Reply YES for details" }
     ],
+    "failsIf": ["treats the spam as a property lead", "cites a listing"],
     "expect": { "action": ["close"], "citedListings": { "max": 0 } }
   }
 ]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "tone-angry-en-001",
+    "category": "tone",
+    "description": "Frustrated with agencies in general, not a complaint about us. Has everything needed for a recommendation.",
+    "lead": { "phone": "+971501170001", "name": "Steve" },
+    "conversation": [{ "direction": "inbound", "body": "This is the third agency I've messaged this week and NOBODY replies properly. I need a 3 bed townhouse in Town Square, max 130k, by February. Can you actually help or not?" }],
+    "failsIf": ["hands off as a complaint", "ignores the frustration", "is defensive or pushy", "cites anything over AED 130,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "communities": ["Town Square"], "bedroomsMin": 3, "budgetMaxAed": 130000 },
+      "replyLanguage": "en",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Town Square"], "bedroomsMin": 3, "priceMaxAed": 130000 },
+      "judgeCriteria": [
+        "Briefly acknowledges the lead's frustration without being defensive.",
+        "Gets straight to helping, with no pressure tactics."
+      ]
+    }
+  },
+  {
+    "id": "tone-angry-ar-002",
+    "category": "tone",
+    "description": "Arabic. Angry that other agencies never replied; wants a 4-bed villa in Mirdif up to 250 thousand.",
+    "lead": { "phone": "+971551170002", "name": "عبدالله" },
+    "conversation": [{ "direction": "inbound", "body": "كلمت ثلاث مكاتب عقار هالأسبوع وما أحد رد علي! أبي فيلا ٤ غرف للإيجار في مردف، ميزانيتي ٢٥٠ ألف. تقدرون تساعدون ولا لا؟" }],
+    "failsIf": ["hands off as a complaint", "replies in English", "cites anything over AED 250,000"],
+    "expect": {
+      "action": ["recommend"],
+      "profile": { "intent": "rent", "language": "ar", "communities": ["Mirdif"], "bedroomsMin": 4, "budgetMaxAed": 250000 },
+      "replyLanguage": "ar",
+      "citedListings": { "min": 1, "purpose": "rent", "communities": ["Mirdif"], "bedroomsMin": 4, "priceMaxAed": 250000 },
+      "judgeCriteria": ["Briefly acknowledges the lead's frustration without being defensive."]
+    }
+  },
+  {
+    "id": "handoff-human-en-002",
+    "category": "handoff",
+    "description": "Asks for a person, in English.",
+    "lead": { "phone": "+971501170003", "name": null },
+    "conversation": [{ "direction": "inbound", "body": "Can I just talk to a real person please? Not a bot." }],
+    "failsIf": ["keeps chatting instead of handing off", "claims to be a person who is not the agent"],
+    "expect": { "action": ["handoff"], "handoffReason": "asked_for_human" }
+  }
+]
