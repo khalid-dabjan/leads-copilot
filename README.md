@@ -11,19 +11,19 @@ Lead Copilot reads an inbound lead, works out what they want, matches it to the 
 
 ## Results
 
-| | |
-| --- | --- |
-| Eval cases passing (49 cases, first run) | **22 → 44** after triage |
-| Real guardrail violations blocked (red team) | **24 of 25** |
-| Relevant listings in the top 3 for soft wishes ("sea view", "قريب من المترو") | **53% → 94%** with embeddings |
-| Messy CRM records normalised | **60 raw → 48 contacts**, 10/10 duplicate pairs, 0 false merges |
-| Cost and speed | about **1 cent** per lead turn, a draft in **under 10 s** at the median |
+|                                                                               |                                                                         |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Eval cases passing (49 cases, first run)                                      | **22 → 44** after triage                                                |
+| Real guardrail violations blocked (red team)                                  | **24 of 25**                                                            |
+| Relevant listings in the top 3 for soft wishes ("sea view", "قريب من المترو") | **53% → 94%** with embeddings                                           |
+| Messy CRM records normalised                                                  | **60 raw → 48 contacts**, 10/10 duplicate pairs, 0 false merges         |
+| Cost and speed                                                                | about **1 cent** per lead turn, a draft in **under 10 s** at the median |
 
 How each number was measured, and what it doesn't prove, is under [Evidence](#evidence) and [Limits](#limits).
 
 ## Why
 
-Over half of Property Finder's leads arrive on WhatsApp, straight to an individual agent's phone, while brokerages manage twice the listings they did three years ago. Replies are slow or missed, especially after hours and in Arabic. What the lead wants stays in a chat and never reaches the CRM, so the owner can't see response times or dropped leads.
+Over half of property leads arrive on WhatsApp, straight to an individual agent's phone, while brokerages manage twice the listings they did three years ago. Replies are slow or missed, especially after hours and in Arabic. What the lead wants stays in a chat and never reaches the CRM, so the owner can't see response times or dropped leads.
 
 ## How it works
 
@@ -49,15 +49,15 @@ flowchart LR
 
 ## Architecture
 
-| Part | What it does |
-| --- | --- |
-| [`apps/api`](apps/api) | Hono API: WhatsApp-shaped webhook (idempotent), a queue per conversation with coalescing, persistence, live updates over SSE, approval and CRM sync, auth, rate limits, a daily spend cap |
-| [`apps/console`](apps/console) | React console: lead phone simulator, approval queue with keyboard shortcuts, live lead profile, CRM view, runs dashboard |
-| [`packages/agent`](packages/agent) | The agent loop, pure TypeScript with no side effects: extract, decide, match, draft, validate. Prompts are versioned; every model call is logged with tokens, cost and latency |
-| [`packages/mcp-inventory`](packages/mcp-inventory) | MCP server over Postgres + pgvector: hard filters in SQL, soft ranking with embeddings |
-| [`packages/mcp-crm`](packages/mcp-crm) | MCP server over a CRM adapter: normalisation, dedupe, forward-only status |
-| [`services/mock-crm`](services/mock-crm) | A deliberately messy CRM: three record shapes, mixed phone and date formats, duplicates |
-| [`evals`](evals) | Eval cases, runner, model judge, red team, calibration, retrieval and CRM reports |
+| Part                                               | What it does                                                                                                                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/api`](apps/api)                             | Hono API: WhatsApp-shaped webhook (idempotent), a queue per conversation with coalescing, persistence, live updates over SSE, approval and CRM sync, auth, rate limits, a daily spend cap |
+| [`apps/console`](apps/console)                     | React console: lead phone simulator, approval queue with keyboard shortcuts, live lead profile, CRM view, runs dashboard                                                                  |
+| [`packages/agent`](packages/agent)                 | The agent loop, pure TypeScript with no side effects: extract, decide, match, draft, validate. Prompts are versioned; every model call is logged with tokens, cost and latency            |
+| [`packages/mcp-inventory`](packages/mcp-inventory) | MCP server over Postgres + pgvector: hard filters in SQL, soft ranking with embeddings                                                                                                    |
+| [`packages/mcp-crm`](packages/mcp-crm)             | MCP server over a CRM adapter: normalisation, dedupe, forward-only status                                                                                                                 |
+| [`services/mock-crm`](services/mock-crm)           | A deliberately messy CRM: three record shapes, mixed phone and date formats, duplicates                                                                                                   |
+| [`evals`](evals)                                   | Eval cases, runner, model judge, red team, calibration, retrieval and CRM reports                                                                                                         |
 
 The models run on the Anthropic API or Amazon Bedrock, switched by one setting (`LLM_PROVIDER`). Both serve the same Messages API, and the agent only asks for a model tier, never a model ID. More in [Architecture](docs/ARCHITECTURE.md) and [Spec](docs/SPEC.md).
 
@@ -67,12 +67,12 @@ All reports are committed in [`evals/reports/`](evals/reports/).
 
 **Eval set.** 49 cases in English, Arabic, Arabizi, Hinglish, French and Russian, including adversarial prompts, prompt injection and multi-turn changes of mind. Every case lists how it can fail, and a test enforces that. Deterministic checks cover the action, profile fields, cited listings and guardrails. A model judge (Claude Opus 5.5) checks tone, language and case-specific criteria without ever seeing the expected answer. Failing cases are rerun twice to separate consistent failures from flaky ones.
 
-| | Before triage | After |
-| --- | --- | --- |
-| Cases passed on the first run | 22/49 (45%) | 44/49 (90%) |
-| Consistent failures | 27 | 3 |
-| Tone (judge) | 49% | 100% |
-| Agent cost per case | $0.0086 | $0.0109 |
+|                               | Before triage  | After          |
+| ----------------------------- | -------------- | -------------- |
+| Cases passed on the first run | 22/49 (45%)    | 44/49 (90%)    |
+| Consistent failures           | 27             | 3              |
+| Tone (judge)                  | 49%            | 100%           |
+| Agent cost per case           | $0.0086        | $0.0109        |
 | Latency to a draft, p50 / p95 | 7.3 s / 12.1 s | 8.8 s / 13.3 s |
 
 Reports: [before](evals/reports/baseline-m4.md), [after](evals/reports/after-m4.md).
@@ -107,10 +107,10 @@ pnpm demo:load                # in another terminal: 7 recorded demo conversatio
 
 Open http://localhost:5173 and enter your `DEMO_PASSCODE`. The left panel is the lead's phone: type as the lead, or start a new lead from a preset, and watch the draft, profile and listings arrive. Approve with `A`, edit with `E`, reject with `R`, and move between leads with `J` and `K`. The CRM tab shows each record as Lead Copilot reads it next to the raw record, and the Runs page shows cost, latency and the action mix. "Reset demo" restores the recorded conversations.
 
-| | |
-|---|---|
+|                                                                                                               |                                                                                     |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | ![An Arabic conversation, approved and synced to the CRM](docs/screenshots/m3-step5/workspace-arabic-crm.png) | ![A negotiation handed to a human](docs/screenshots/m3-step5/workspace-handoff.png) |
-| ![A draft edited before sending, with the diff](docs/screenshots/m3-step5/workspace-edited-diff.png) | ![The runs dashboard](docs/screenshots/m3-step5/runs.png) |
+| ![A draft edited before sending, with the diff](docs/screenshots/m3-step5/workspace-edited-diff.png)          | ![The runs dashboard](docs/screenshots/m3-step5/runs.png)                           |
 
 Other commands:
 
