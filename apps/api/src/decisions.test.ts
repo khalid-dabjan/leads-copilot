@@ -236,6 +236,7 @@ describe.skipIf(!url)("decisions, CRM sync, summary, auth, limits", () => {
       const h = open();
       const login = (passcode: string) => h.app.request("/api/auth/login", { method: "POST", body: JSON.stringify({ passcode }), headers: { "content-type": "application/json" } });
       expect((await login("wrong")).status).toBe(401);
+      expect((await login("second-door")).status).toBe(200);
       const ok = await login("open-sesame");
       expect(ok.status).toBe(200);
       const cookie = ok.headers.get("set-cookie") ?? "";

@@ -80,6 +80,16 @@ describe("production config", () => {
     expect(productionProblems(loadApiConfig({ DATABASE_URL: "postgres://x" }))).toEqual([]);
   });
 
+  it("checks DEMO_PASSCODE_2 only when it is set", () => {
+    const ok = { SESSION_SECRET: "s".repeat(64), DEMO_PASSCODE: "a-real-passcode", WHATSAPP_APP_SECRET: "w".repeat(32) };
+    const prod = (env: Record<string, string>) => productionProblems(loadApiConfig({ DATABASE_URL: "postgres://x", NODE_ENV: "production", ...ok, ...env }));
+    expect(prod({})).toEqual([]);
+    expect(prod({ DEMO_PASSCODE_2: "  " })).toEqual([]);
+    expect(prod({ DEMO_PASSCODE_2: "short" })).toEqual(["DEMO_PASSCODE_2 is too short (at least 8 characters)"]);
+    expect(prod({ DEMO_PASSCODE_2: "change-me" })).toEqual(["DEMO_PASSCODE_2 is a development default; set a real value in the site's .env"]);
+    expect(loadApiConfig({ DATABASE_URL: "postgres://x", DEMO_PASSCODE_2: " second-pass " }).demoPasscode2).toBe("second-pass");
+  });
+
   it("listens on 127.0.0.1 by default", () => {
     expect(loadApiConfig({ DATABASE_URL: "postgres://x" })).toMatchObject({ host: "127.0.0.1", port: 4000, production: false });
   });

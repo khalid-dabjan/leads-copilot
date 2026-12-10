@@ -40,6 +40,13 @@ export function passcodeMatches(expected: string, given: unknown): boolean {
   return timingSafeEqual(a, b);
 }
 
+/** True when `given` matches any configured passcode. Checks every candidate so timing does not reveal which one matched. */
+export function anyPasscodeMatches(expected: (string | undefined)[], given: unknown): boolean {
+  let ok = false;
+  for (const e of expected) if (e !== undefined && passcodeMatches(e, given)) ok = true;
+  return ok;
+}
+
 /** Secure always in production (D30); otherwise only when the request came over HTTPS. */
 export function startSession(c: Context, secret: string, production = false): void {
   setCookie(c, SESSION_COOKIE, createSessionToken(secret), {

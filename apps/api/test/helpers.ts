@@ -69,7 +69,7 @@ export type HarnessOptions = {
 };
 
 export function harness(url: string, client: MessagesClient, extra: Partial<RunnerDeps> = {}, sql = connectDb(url, { max: 5 }), opts: HarnessOptions = {}): Harness {
-  const config = loadApiConfig({ DATABASE_URL: url, WHATSAPP_APP_SECRET: "test-secret", DEMO_PASSCODE: "open-sesame", SESSION_SECRET: "test-session-secret" });
+  const config = loadApiConfig({ DATABASE_URL: url, WHATSAPP_APP_SECRET: "test-secret", DEMO_PASSCODE: "open-sesame", DEMO_PASSCODE_2: "second-door", SESSION_SECRET: "test-session-secret" });
   const bus = createEventBus();
   const events: ApiEvent[] = [];
   bus.subscribe((e) => events.push(e));

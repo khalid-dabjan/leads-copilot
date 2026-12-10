@@ -25,6 +25,7 @@ const Env = z.object({
   WHATSAPP_APP_SECRET: optional,
   WHATSAPP_VERIFY_TOKEN: optional,
   DEMO_PASSCODE: optional,
+  DEMO_PASSCODE_2: optional,
   SESSION_SECRET: optional,
   MOCK_CRM_URL: optional,
   DEMO_DAILY_BUDGET_USD: num(0),
@@ -43,6 +44,8 @@ export type ApiConfig = {
   whatsappAppSecret: string;
   whatsappVerifyToken: string;
   demoPasscode: string;
+  /** Optional second passcode that also opens the login page. */
+  demoPasscode2?: string;
   sessionSecret: string;
   mockCrmUrl: string;
   dailyBudgetUsd: number;
@@ -61,6 +64,7 @@ export function loadApiConfig(env: Record<string, string | undefined> = process.
     whatsappAppSecret: e.WHATSAPP_APP_SECRET ?? "dev-whatsapp-secret",
     whatsappVerifyToken: e.WHATSAPP_VERIFY_TOKEN ?? "dev-verify-token",
     demoPasscode: e.DEMO_PASSCODE ?? "change-me",
+    demoPasscode2: e.DEMO_PASSCODE_2,
     sessionSecret: e.SESSION_SECRET ?? "dev-session-secret-change-me",
     mockCrmUrl: e.MOCK_CRM_URL ?? "http://localhost:4010",
     dailyBudgetUsd: e.DEMO_DAILY_BUDGET_USD ?? 2,
@@ -80,6 +84,7 @@ export function productionProblems(c: ApiConfig): string[] {
   };
   check("SESSION_SECRET", c.sessionSecret, 32);
   check("DEMO_PASSCODE", c.demoPasscode, 8);
+  if (c.demoPasscode2 !== undefined) check("DEMO_PASSCODE_2", c.demoPasscode2, 8);
   check("WHATSAPP_APP_SECRET", c.whatsappAppSecret, 16);
   return problems;
 }

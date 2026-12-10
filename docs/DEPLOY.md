@@ -99,6 +99,7 @@ Forge: site > Environment. Paste `.env.production.example` and fill it in.
 **Values to generate.** Generate the secrets on the server and paste the output:
 ```
 openssl rand -base64 12   # DEMO_PASSCODE: what visitors type on the login page
+openssl rand -base64 12   # DEMO_PASSCODE_2 (optional): a second passcode that also works
 openssl rand -hex 32      # SESSION_SECRET
 openssl rand -hex 32      # WHATSAPP_APP_SECRET
 ```
